@@ -38,6 +38,39 @@ Testleri ve CI'ı baştan kurardım; bu depoda yakın zamana kadar CI yoktu.
 - **Seviye filtresi:** Zor ve anlamı farklı cümle çıkıyordu → aynı yazım ve en fazla bir üst seviye → bazı kelimede örnek cümleye dönülüyor.
 - **İlerleme cihazda:** Hesap yok, gizlilik yüksek → cihaz değişince yedek dosyası gerekiyor.
 - **Boş soru paketi:** Soru bankası (`exb.js`) eksik yüklenince sıfır soruluk sınavın süresi başlıyor, pratikte sayfa hata veriyordu → `exVar()` soru yoksa sınavı hiç açmaz, uyarı gösterir (denetim D10, `tests/bos_sinav_test.py`) → kullanıcı sayfayı yenilemek zorunda.
+- **Sabit kutulardan FSRS-6'ya (30 Kasım 2026):** Eski sistem Leitner kutusuydu: her doğru cevap kelimeyi bir kutu ileri atar, aralıklar sabittir (10 dk, 1, 3, 7, 21, 60 gün). Kolay kelime de zor kelime de aynı takvimde döner → FSRS-6 (`ts-fsrs` 5.4.2, MIT, `vendor/ts-fsrs`): her kelimenin **kararlılığı** (hatırlama %90'a düşene kadar geçen gün) ve **zorluğu** (1–10) ayrı tutulur. Bir sonraki tekrar, hatırlama olasılığı hedefe (varsayılan %90) indiği güne konur. → Bedel: 72 KB'lık ek betik, kelime başına birkaç alan daha.
+
+### FSRS katmanı nasıl çalışıyor (`tekrar.js`)
+
+```
+cevap ──► award(w, ok)          app.js
+            │  vakti gelmemiş doğru cevap?  → zamanlama değişmez (eski kural da böyleydi)
+            ▼
+         SRF.puanla(s, ok, şimdi, S.rr)   tekrar.js
+            │  s.f yok mu? → kart(): eski kutudan kart kur (kutu 4 → kararlılık 7 gün,
+            │                zorluk = yanlış/tekrar oranından, son tekrar = due − aralık)
+            ▼
+         ts-fsrs next(kart, şimdi, Good|Again)
+            ▼
+         s.f = {s,d,st,n,l,lr}, s.due = kart.due, s.b = kutu(kararlılık)
+```
+
+- **Kayıt biçimi bozulmadı, genişledi.** `b` (kutu) alanı artık kararlılıktan türetiliyor; "öğrenildi" sayımı (`b>=4` ≈ 7 gün kararlılık), taşıma bağlantısı ve yedek dosyası eskisi gibi çalışıyor. Eski bir yedek yüklenirse kelimeler ilk tekrarlarında karta çevriliyor; toplu bir göç adımı yok.
+- **Kısa vadeli adımlar kapalı** (`enable_short_term:false`): oturum içinde yanlış kelimenin 3 dakika ve 4 soru sonra geri gelmesini uygulamanın kendi kuyruğu (`RQ`) zaten yapıyor; iki mekanizma çakışmasın diye.
+- **Fuzz açık:** aynı gün öğrenilen 30 kelime 28 gün sonra aynı güne yığılmasın diye aralıklara küçük rastgele sapma ekleniyor.
+- **Hedef hatırlama ayarı:** Ana sayfa > "Kelime dersi ayarları" (%85 / %90 / %95). Hedef yükseldikçe tekrar sıklaşır; %90'dan %95'e çıkınca günlük tekrar yükü belirgin artar.
+- **Yedek yol:** `vendor/ts-fsrs` yüklenemezse `award()` eski kutu kuralına düşüyor; uygulama çalışmaya devam ediyor.
+- **Test (örneklem):** `node tools/fsrs-kontrol.mjs` (6 test, CI'da): yeni kelime, eski kutunun içe alınması, unutma, hedefin etkisi, hatırlama eğrisi, kutu eşikleri.
+
+> **Şöyle daha iyi olur:** FSRS'in 21 ağırlığı milyonlarca Anki tekrarından eğitilmiş varsayılanlar. Kullanıcı başına birkaç yüz tekrar birikince ağırlıklar kişiye göre optimize edilebilir (`fsrs-rs` / `@open-spaced-repetition/binding`); bunun için her tekrarın kaydı (tarih, puan) tutulmalı. Şu an yalnız son durum tutuluyor.
+>
+> **Burada bir test daha yapalım:** Telefonda bir hafta kullanılmış gerçek bir kayıtla (`kv1`) içe alma sonrası "bugünkü tekrar" sayısının birden fırlamadığını kontrol et.
+
+**Mülakat soruları (FSRS)**
+- *Leitner ile FSRS farkı?* Leitner kelimeyi sabit basamaklarda ilerletir; FSRS her kelime için unutma eğrisini modelleyip tekrarı hatırlama olasılığı hedefe düştüğü güne koyar.
+- *Kararlılık ve zorluk nedir?* Kararlılık: hatırlama olasılığının %90'a düşmesi için geçen gün. Zorluk: kararlılığın her başarılı tekrarda ne kadar arttığını belirleyen 1–10 arası değer.
+- *Eski kullanıcı verisini nasıl taşıdın?* Toplu göç yerine tembel dönüşüm: kayıt ilk kez tekrar edildiğinde kutusundan kart kurulur; böylece yedekten gelen eski veri de aynı yoldan geçer.
+- *Neden kütüphane, neden kendi uygulaman değil?* FSRS-6'nın 21 parametreli formülleri ve ağırlık sınırları hataya açık; bakımı yapılan MIT lisanslı resmî uygulama (`ts-fsrs`) vendor'a alındı, sürümü sabit.
 
 ---
-Son güncelleme: 23 Kasım 2026.
+Son güncelleme: 30 Kasım 2026.

@@ -20,7 +20,7 @@ Uygulama Türkçe konuşanlar için yazıldığından arayüz Türkçe kalır. �
 | --- | --- |
 | A1–C2 müfredatı | 75 tema ünitesi ve 193 dilbilgisi konusu |
 | Kelime ve bağlam | 15.000'den fazla kelime ve kalıp, 155 hikâye, 175 diyalog ve dinleme etkinlikleri |
-| Tekrar ve ilerleme | Aralıklı tekrar, tarayıcıda saklanan ilerleme ve dosyadan yedekleme |
+| Tekrar ve ilerleme | FSRS-6 aralıklı tekrar (hedef hatırlama %85/%90/%95), tarayıcıda saklanan ilerleme ve dosyadan yedekleme |
 | Sınav hazırlığı | YDS, e-YDS ve YÖKDİL için özgün denemeler ve 4.702 kayıtlı sınav sözlüğü |
 
 ## Dinlemede kaçırılan kelime (Kasım 2026)
