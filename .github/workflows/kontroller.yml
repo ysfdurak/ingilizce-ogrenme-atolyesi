@@ -17,9 +17,11 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '26'
       - name: JavaScript sözdizimi
         run: for f in *.js tools/*.mjs; do node --check "$f"; done
+      - name: FSRS-6 tekrar katmanı (örneklem)
+        run: node tools/fsrs-kontrol.mjs
       - name: Sınav soru bankası (exb.js) ile EXFULL uyumu
         run: node tools/exb-kontrol.mjs
       - name: Önbellek adı (sw.js) güncel mi
