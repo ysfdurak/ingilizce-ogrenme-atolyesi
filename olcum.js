@@ -8,6 +8,8 @@
   function it(t,a){if(!ACIK)return;if(window.olcum&&window.olcum[t])window.olcum[t](a);else(window.olcumKuyruk=window.olcumKuyruk||[]).push([t,a])}
   // Uygulama her bölüm değişiminde çağırır. Yalnız bölüm adı gider; ayrıntı (ünite kimliği vb.) gönderilmez.
   window.dkScreen=function(m){if(m&&/^[a-z0-9_-]{1,40}$/.test(m))it('ekran',m)};
+  // Adlandırılmış işlem (ör. kurulum.js: "kurulum:tamam"). Yalnız ad gider.
+  window.dkOlay=function(a){if(a&&/^[a-z0-9_:-]{1,48}$/.test(a))it('olay',a)};
   window.dkOlcumSifirla=function(){if(window.olcum&&window.olcum.kapat)window.olcum.kapat();else location.search='?olcum=kapat'};
   if(!ACIK)return;
   var s=document.createElement('script');s.src='https://olcum.ysfdurak.com/olcum.js';s.defer=true;

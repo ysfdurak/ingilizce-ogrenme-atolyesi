@@ -26,6 +26,8 @@ jobs:
         run: node tools/exb-kontrol.mjs
       - name: Kelime içeriği tutarlılığı (CEFR kiti, GH-027)
         run: node tools/cefr-ornek.mjs --kontrol
+      - name: Konu sayfalarının başlık, açıklama ve özet kutusu güncel mi
+        run: node tools/seo-konu.mjs --kontrol
       - name: Önbellek adı (sw.js) güncel mi
         run: node tools/sw-kontrol.mjs "${{ github.event.before || github.event.pull_request.base.sha }}"
       - uses: actions/setup-python@v7

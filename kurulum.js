@@ -1,0 +1,95 @@
+/* İngilizce Öğrenme Atölyesi: telefona / bilgisayara uygulama olarak kurma (PWA) ve kurulum ölçümü.
+   Uygulamada ve bütün statik sayfalarda (dilbilgisi, YDS kelimeleri, Hakkında, Geri bildirim) yüklenir.
+
+   Ne yapar:
+   - Service worker'ı kaydeder (statik sayfalardan gelen ziyaretçi de kurabilsin diye).
+   - Tarayıcı kurmayı önerebiliyorsa (Chrome, Edge, Samsung Internet: beforeinstallprompt) üst çubukta
+     "Uygulamayı yükle" düğmesini gösterir. iPhone / iPad Safari bu olayı vermez; orada düğme
+     "Paylaş › Ana Ekrana Ekle" yönergesini açar.
+   - Ölçüme yalnız olay adı gider (olcum.js → dkOlay; resmî adres dışında ve DNT/GPC açıkken hiçbir şey gitmez):
+       kurulum:teklif        tarayıcı kurmayı önerebilir durumda (oturumda bir kez)
+       kurulum:tikla         ziyaretçi "Uygulamayı yükle"ye bastı
+       kurulum:kabul / red   tarayıcının kurulum penceresinde verilen cevap
+       kurulum:tamam         kurulum bitti (tarayıcı menüsünden kurulsa da gelir)
+       kurulum:ios_yardim    iPhone / iPad'de yönerge açıldı
+       kurulum:kurulu_acilis uygulama kurulu hâliyle (tam ekran) açıldı (oturumda bir kez)
+     Kurulu açılışlar ayrıca manifestteki start_url (?utm_source=pwa) sayesinde ölçümde "pwa" kaynağıyla görünür. */
+(function(){
+  var KOK;try{KOK=new URL('.',document.currentScript.src).href}catch(e){KOK=window.DK_ROOT||''}
+  function olay(ad){try{if(window.dkOlay)window.dkOlay(ad)}catch(e){}}
+  function birKez(anahtar,f){try{if(sessionStorage.getItem(anahtar))return;sessionStorage.setItem(anahtar,'1')}catch(e){}f()}
+  function sakla(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function oku(k){try{return localStorage.getItem(k)}catch(e){return null}}
+
+  if('serviceWorker' in navigator&&location.protocol==='https:'){
+    addEventListener('load',function(){navigator.serviceWorker.register(KOK+'sw.js').catch(function(){})});
+  }
+
+  var kurulu=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  if(kurulu){birKez('dk-kurulu-acilis',function(){olay('kurulum:kurulu_acilis')});return}
+
+  // Ziyaretçi tarayıcı penceresinde "hayır" dediyse 14 gün düğmeyi gösterme.
+  var red=+oku('dk-kurulum-red')||0;if(Date.now()-red<14*864e5)return;
+
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var safari=ios&&!/crios|fxios|edgios/i.test(navigator.userAgent);
+  var bekleyen=null,dugme=null;
+
+  function stil(){
+    if(document.getElementById('dk-kurulum-stil'))return;
+    var s=document.createElement('style');s.id='dk-kurulum-stil';
+    s.textContent='.dk-kur{font:800 14px Nunito,system-ui,sans-serif;cursor:pointer;border:1px solid var(--line,#f0e2d4);background:var(--surf,#fff);color:var(--ink,#2b2140);border-radius:12px;padding:7px 12px;white-space:nowrap}'+
+      '.dk-kur .kisa{display:none}@media (max-width:520px){header.top .dk-kur{width:36px;height:36px;padding:0;border-radius:20px;font-size:16px}header.top .dk-kur .uzun{display:none}header.top .dk-kur .kisa{display:inline}}'+
+      '.dk-kur-ic{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border-radius:20px;font-size:15px}'+
+      '.dk-kur-yardim{position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;max-width:460px;margin:0 auto;background:var(--surf,#fff);color:var(--ink,#2b2140);border:1px solid var(--line,#f0e2d4);border-radius:16px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.18);font:16px/1.5 Nunito,system-ui,sans-serif}'+
+      '.dk-kur-yardim button{float:right;border:0;background:none;font-size:20px;cursor:pointer;color:inherit}';
+    document.head.appendChild(s);
+  }
+
+  function goster(){
+    if(dugme)return;stil();
+    var ust=document.querySelector('header.top'),uygulama=document.querySelector('header .hcs');
+    dugme=document.createElement('button');dugme.type='button';
+    if(ust){dugme.className='dk-kur';dugme.innerHTML='<span class="uzun">Uygulamayı yükle</span><span class="kisa" aria-hidden="true">⬇</span>';dugme.title='Uygulamayı yükle';dugme.setAttribute('aria-label','Uygulamayı telefona yükle');
+      var git=ust.querySelector('.go');var kutu=document.createElement('span');kutu.style.cssText='display:flex;gap:8px;align-items:center';
+      if(git){ust.insertBefore(kutu,git);kutu.appendChild(dugme);kutu.appendChild(git)}else ust.appendChild(dugme);
+    }else if(uygulama){dugme.className='dk-kur dk-kur-ic fbk';dugme.textContent='⬇';dugme.title='Uygulamayı yükle';dugme.setAttribute('aria-label','Uygulamayı telefona yükle');
+      uygulama.insertBefore(dugme,uygulama.firstChild);
+    }else{dugme=null;return}
+    dugme.addEventListener('click',tikla);
+  }
+
+  function tikla(){
+    olay('kurulum:tikla');
+    if(bekleyen){var p=bekleyen;bekleyen=null;
+      p.prompt();p.userChoice.then(function(c){
+        if(c&&c.outcome==='accepted')olay('kurulum:kabul');else{olay('kurulum:red');sakla('dk-kurulum-red',String(Date.now()))}
+        if(dugme){dugme.remove();dugme=null}
+      }).catch(function(){});
+      return;
+    }
+    if(ios)iosYardim();
+  }
+
+  function iosYardim(){
+    olay('kurulum:ios_yardim');
+    if(document.querySelector('.dk-kur-yardim'))return;
+    var k=document.createElement('div');k.className='dk-kur-yardim';k.setAttribute('role','dialog');k.setAttribute('aria-label','Ana ekrana ekleme');
+    k.innerHTML=safari
+      ?'<button type="button" aria-label="Kapat">×</button><b>Ana ekrana ekle</b><br>Alttaki <b>Paylaş</b> düğmesine (kare ve yukarı ok) dokun, sonra <b>Ana Ekrana Ekle</b>\'yi seç. Uygulama simgesi ana ekranına gelir.'
+      :'<button type="button" aria-label="Kapat">×</button><b>Ana ekrana ekle</b><br>iPhone ve iPad\'de kurulum Safari\'den yapılır: bu sayfayı Safari\'de aç, <b>Paylaş</b> › <b>Ana Ekrana Ekle</b>.';
+    k.querySelector('button').onclick=function(){k.remove()};
+    document.body.appendChild(k);
+  }
+
+  addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();bekleyen=e;
+    birKez('dk-kurulum-teklif',function(){olay('kurulum:teklif')});
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',goster);else goster();
+  });
+  addEventListener('appinstalled',function(){
+    olay('kurulum:tamam');bekleyen=null;if(dugme){dugme.remove();dugme=null}
+  });
+  // iPhone / iPad: tarayıcı olay vermez, düğme yönergeyi açar.
+  if(ios){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',goster);else goster()}
+})();

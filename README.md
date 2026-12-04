@@ -28,6 +28,16 @@ Dinleme sorusunda yanlış şık seçilince kelime yavaş okunur ve "Kaçırdı�
 
 **Yeni bağlamda dinleme (Kasım 2026, dış inceleme):** Kaçırılan kelime boşluk doldurma yerine **dinleyerek** yeniden sorulur (`lnew`): cümle `altSent()` ile seçilir ve **başka bir sesle** okunur (öteki aksan ya da aynı aksanda başka ses; cihazda tek ses varsa farklı hız ve perde, `sayAlt`). Dinlemede kaçırılan kelimeler kaydedilir (`S.km`); ertesi günlerdeki ilk derste en çok üç tanesi aynı biçimde sorulur. **Başarı göstergesi yalnız ilk kez duyulan cümledir:** cümle kelimenin kendi örneği değilse ve o kelime için daha önce seslendirilmediyse sayılır (`S.tr`); aynı cümleyi ikinci kez bilmek ezber olabilir, ekranda "ölçüme sayılmaz" yazar. Sonuç ders sonunda ve İstatistik ekranında görünür. Test: `tests/dinleme_aktarim_test.py`.
 
+## Arama görünümü ve uygulama olarak kurma (4 Aralık 2026)
+
+**Neden:** Search Console (son 28 gün, 3 Aralık) konu sayfalarının 160 gösterim alıp hiç tıklanmadığını, popüler konularda 50–90. sırada kalındığını gösterdi. Aramalar Türkçe kalıplarla geliyor: "past continuous konu anlatımı", "must have to farkı", "can ne demek", "already nerede kullanılır".
+
+- **Başlık ve açıklama:** `tools/seo-konu.mjs` 193 konu sayfasının başlığını "<Konu> Konu Anlatımı: <Türkçe adı> | A1 İngilizce" (karşılaştırma konularında "<Konu> Farkı ve Konu Anlatımı") biçimine, açıklamasını "<konu> nedir / ne demek, nasıl kullanılır?" ile başlayan kısa cevaba çevirir. Karşılaştırma konuları `FARK` listesinde.
+- **Kısaca kutusu:** Sayfanın başında 1–3 maddelik kısa cevap. Gösterim alan 12 konuda elle yazıldı (`OZEL`), diğerlerinde bölümlerin ilk cümlelerinden üretilir.
+- Betik tekrar çalıştırılabilir; CI `node tools/seo-konu.mjs --kontrol` ile sayfaların güncel olduğunu denetler. Konu sayfası değişince `node tools/seo-konu.mjs` çalıştır (sitemap `lastmod` da güncellenir).
+- **Uygulama olarak kurma (PWA):** `kurulum.js` bütün sayfalarda (uygulama, dilbilgisi, YDS kelimeleri, Hakkında, Geri bildirim) service worker'ı kaydeder; tarayıcı kurmayı önerebiliyorsa üst çubukta "Uygulamayı yükle" düğmesini gösterir (telefonda ⬇ simgesi). iPhone / iPad'de düğme "Paylaş › Ana Ekrana Ekle" yönergesini açar. Statik sayfalar da manifesti bağlar, yani konu sayfasından da kurulabilir.
+- **Kurulum ölçümü:** `olcum.js` → `dkOlay(ad)` ile yalnız olay adı gider: `kurulum:teklif`, `kurulum:tikla`, `kurulum:kabul`, `kurulum:red`, `kurulum:tamam` (tarayıcı menüsünden kurulsa da), `kurulum:ios_yardim`, `kurulum:kurulu_acilis`. Manifestte `start_url` `./?utm_source=pwa` (kimlik `id: ./` ile eskisiyle aynı), bu yüzden kurulu açılışlar ölçüm panelinde "pwa" kaynağıyla görünür. Red cevabından sonra düğme 14 gün gösterilmez.
+
 ## Kullanım ölçümü (25 Kasım 2026)
 
 Ölçüm Google Analytics'ten (izne bağlıydı, kimlik hiç girilmemişti) ortak ölçüm servisine (olcum.ysfdurak.com, ysfdurak.com → `sunucu/olcum`) geçti. `olcum.js` yalnız `ingilizce-atolyesi.ysfdurak.com` adresinde servisin betiğini yükler; uygulama her bölüm değişiminde `dkScreen(bölümAdı)` çağırır, yalnız bölüm adı gider (ünite kimliği, kelime, cevap gitmez). Çerez yok, izin penceresi yok, DNT/GPC'ye uyulur, `?olcum=kapat` ile o tarayıcıda kapanır. CSP (`_headers`) yalnız `script-src` ve `connect-src` için bu adrese açık. Panel: olcum.ysfdurak.com/yonetim → İngilizce Atölyesi.

@@ -6,8 +6,8 @@ Her sürümde ya da doğrulamada güncellenir; `tools/durum-kontrol.mjs` CI'da t
 | Alan | Değer |
 |---|---|
 | **Sürüm** | sürüm numarası yok, yayın tarihleri sürüm notlarında / commit geçmişinde |
-| **Son doğrulama** | 2026-12-01 · GitHub proje denetim kaydı (GH-001…038) gözden geçirmesi, CI yeşil |
-| **Test** | Sözdizimi + Chrome taşıma testi + CEFR örneklem aracı |
+| **Son doğrulama** | 2026-12-04 · konu sayfası başlık/özet güncellemesi ve PWA kurulum ölçümü; yerel Chrome testleri ve CI kontrolleri geçti |
+| **Test** | Sözdizimi + Chrome taşıma testi + CEFR örneklem aracı + konu sayfası başlık denetimi (`seo-konu.mjs --kontrol`) |
 | **Demo** | https://ingilizce-atolyesi.ysfdurak.com/ |
 | **Yayın** | Cloudflare Workers (statik varlık, `cf-derleme.yml`) |
 | **Bilinen sınır** | CEFR düzey etiketleri öğretmen onayı bekliyor (`docs/CEFR_INCELEME.md`). |
