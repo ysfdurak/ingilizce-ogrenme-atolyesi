@@ -21,13 +21,15 @@
   if(typeof cur!=='string'){
     var y=location.pathname.replace(/\/index\.html$/,'/');
     var tur=/^\/dilbilgisi\/[^/]+\/?$/.test(y)?'web-dilbilgisi-konu':/^\/dilbilgisi\/?$/.test(y)?'web-dilbilgisi':
-      /^\/yds-kelimeleri\/[^/]+\/?$/.test(y)?'web-yds-harf':/^\/yds-kelimeleri\/?$/.test(y)?'web-yds':
+      /^\/yds-kelimeleri\/[a-z]\/[^/]+\/?$/.test(y)?'web-yds-kelime':/^\/yds-kelimeleri\/[^/]+\/?$/.test(y)?'web-yds-harf':/^\/yds-kelimeleri\/?$/.test(y)?'web-yds':
       /\/hakkinda(\.html)?$/.test(y)?'hakkinda':/\/geri-bildirim(\.html)?$/.test(y)?'geri-bildirim':'web-diger';
     window.dkScreen(tur);
     // Konu sayfasından uygulamaya geçiş: aramadan gelenin uygulamayı açıp açmadığı (huni) görünsün.
     document.addEventListener('click',function(e){
       var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;
-      try{var u=new URL(a.href,location.href);if(u.hostname===location.hostname&&(u.pathname==='/'||u.pathname==='/index.html'))it('olay','islem:uygulamaya_gecis')}catch(x){}
+      try{var u=new URL(a.href,location.href);if(u.hostname===location.hostname&&(u.pathname==='/'||u.pathname==='/index.html'))it('olay','islem:uygulamaya_gecis');else if(/\.pdf$/.test(u.pathname))it('olay','islem:pdf_indir')}catch(x){}
     },true);
+    // Konu sayfasını çalışma kâğıdı olarak yazdırma.
+    addEventListener('beforeprint',function(){it('olay','islem:yazdir')});
   }
 })();

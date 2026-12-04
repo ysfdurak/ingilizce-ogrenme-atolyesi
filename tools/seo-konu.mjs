@@ -104,14 +104,34 @@ function yap(slug, html) {
     .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${aciklama}">`)
     .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${baslik}">`)
     .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${aciklama}">`)
+    .replace(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${existsSync(`${KOK}/${slug}/og.png`) ? `${SITE}/${KOK}/${slug}/og.png` : `${SITE}/og.png`}">`)
     .replace(/<div class="ozet">[\s\S]*?<\/div>/, '')
-    .replace(/(<p class="sub">.*?<\/p>)/, `$1${kutu}`);
+    .replace(/(<p class="sub">.*?<\/p>)/, `$1${kutu}`)
+    .replace(/<section class="karis">[\s\S]*?<\/section>/, '')
+    .replace(/<p class="yazdir">[\s\S]*?<\/p>/, '')
+    .replace(/(<h2>Kendini dene<\/h2>)/, `${YAZDIR}$1`)
+    .replace(/(<nav class="nav">)/, `${karisBlok(slug)}$1`);
   return out;
 }
 
+const KARIS = JSON.parse(readFileSync('tools/karistirilanlar.json', 'utf8')).kumeler;
 const sluglar = readdirSync(KOK, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name).sort();
 const eksikFark = [...FARK, ...Object.keys(OZEL)].filter(s => !sluglar.includes(s));
 if (eksikFark.length) { console.error('FARK listesinde olmayan sayfa:', eksikFark.join(', ')); process.exit(1); }
+
+// Karıştırılanlar: kümelerden komşu listesi (kısa kimlik -> tam sayfa adı).
+const tam = k => { const m = sluglar.filter(s => s.startsWith(k + '-')); if (m.length !== 1) { console.error(`karistirilanlar.json: ${k} için ${m.length} sayfa`); process.exit(1); } return m[0]; };
+const komsu = new Map();
+for (const kume of KARIS) { const t = kume.map(tam); for (const a of t) { const l = komsu.get(a) || []; for (const b of t) if (b !== a && !l.includes(b)) l.push(b); komsu.set(a, l); } }
+const bilgi = new Map(sluglar.filter(s => existsSync(`${KOK}/${s}/index.html`)).map(s => {
+  const h = readFileSync(`${KOK}/${s}/index.html`, 'utf8');
+  return [s, { en: (h.match(/<h1>(.*?)<\/h1>/) || [])[1], tr: ((h.match(/<p class="sub">(.*?)<\/p>/) || [])[1] || '').split(' · ')[0] }];
+}));
+function karisBlok(slug) {
+  const l = (komsu.get(slug) || []).slice(0, 5); if (!l.length) return '';
+  return `<section class="karis"><h2>Karıştırılanlar</h2><ul class="grid">${l.map(b => `<li><a href="../${b}/">${bilgi.get(b).en}<small>${b.slice(0, 2).toUpperCase()} · ${bilgi.get(b).tr}</small></a></li>`).join('')}</ul></section>`;
+}
+const YAZDIR = '<p class="yazdir"><button type="button" onclick="print()">🖨 Çalışma kâğıdı olarak yazdır</button></p>';
 
 let degisen = [];
 for (const slug of sluglar) {

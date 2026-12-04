@@ -28,6 +28,27 @@ Dinleme sorusunda yanlış şık seçilince kelime yavaş okunur ve "Kaçırdı�
 
 **Yeni bağlamda dinleme (Kasım 2026, dış inceleme):** Kaçırılan kelime boşluk doldurma yerine **dinleyerek** yeniden sorulur (`lnew`): cümle `altSent()` ile seçilir ve **başka bir sesle** okunur (öteki aksan ya da aynı aksanda başka ses; cihazda tek ses varsa farklı hız ve perde, `sayAlt`). Dinlemede kaçırılan kelimeler kaydedilir (`S.km`); ertesi günlerdeki ilk derste en çok üç tanesi aynı biçimde sorulur. **Başarı göstergesi yalnız ilk kez duyulan cümledir:** cümle kelimenin kendi örneği değilse ve o kelime için daha önce seslendirilmediyse sayılır (`S.tr`); aynı cümleyi ikinci kez bilmek ezber olabilir, ekranda "ölçüme sayılmaz" yazar. Sonuç ders sonunda ve İstatistik ekranında görünür. Test: `tests/dinleme_aktarim_test.py`.
 
+## Trafik ve geri dönüş (4 Aralık 2026, ikinci tur)
+
+Google Trends (Türkiye) ve Search Console'a göre seçildi: "yds puan hesaplama", "2027 yds ne zaman" (yeni yükselen), "yds pdf", "X ne demek" aramaları.
+
+| Ne | Nerede | Nasıl güncellenir |
+|---|---|---|
+| **Karıştırılanlar** bloğu (162 konu) | konu sayfasının sonu | `tools/karistirilanlar.json` kümeleri → `node tools/seo-konu.mjs` |
+| **Çalışma kâğıdı yazdırma** | konu sayfası, "Kendini dene" üstü | baskı CSS'i `site.css`; yazdırırken seçenekler açılır, cevaplar gizlenir (`kurulum.js`) |
+| **Konuya özel paylaşım görseli** (193) | `dilbilgisi/<konu>/og.png` | `python3 tools/og-gorsel.py` → `node tools/seo-konu.mjs` |
+| **YDS tek kelime sayfaları** (300 sık kelime) | `yds-kelimeleri/<harf>/<kelime>/` | `node tools/yds-kelime-sayfalari.mjs` (sayı: `SAYI`); CI `--kontrol` |
+| **PDF kelime listeleri** | `yds-kelimeleri/pdf/` | `python3 tools/yds-pdf.py` (sözlük değişince) |
+| **Günün kelimesi** | YDS kelimeleri ana sayfası | kelime sayfası üreticisi yazar; tarih Türkiye saatine göre |
+| **YDS ve YÖKDİL 2027** tarihleri, kalan gün, 8 haftalık plan | `yds-2027/` | elle; ÖSYM takvimi değişirse tabloyu güncelle |
+| **YDS puan hesaplama** | `yds-puan-hesaplama/` | elle (doğru × 1,25; A 90+, B 80+, C 70+, D 60+, E 50+) |
+| **Tekrar hatırlatma çubuğu** | bütün statik sayfalar | `kurulum.js`: bu tarayıcıda tekrar zamanı gelen kelime varsa üstte çıkar |
+| Uygulamaya **kelime bağlantısı** | `?kelime=abandon` | `app.js` açılış bloğu: YDS sözlüğünü o kelimeyle açar |
+
+Ölçüm olayları: `islem:pdf_indir`, `islem:yazdir`, `donus:goster`, `donus:tikla`; kelime sayfaları `web-yds-kelime` türüyle sayılır.
+
+**Bilinçli olarak yapılmayanlar:** (1) Günlük bildirim: sunucu (abonelik kaydı, VAPID anahtarı, zamanlayıcı) gerektirir; VPS'te ortak ölçüm servisinin yanına kurulmalı. (2) `app.js` bölme: ölçümde 4 kat yavaş işlemcide bile açılış ~0,9 sn, asıl maliyet ilk ziyaretteki ~3,2 MB (gzip) indirme. Aramadan gelenler statik sayfalara düştüğü ve bu sayfalar `app.js` yüklemediği için öncelik düşük; ekran verilerini (GU, STX, DLG, IDD, WRT…) ihtiyaçta yüklemek ayrı ve testli bir iş.
+
 ## Arama görünümü ve uygulama olarak kurma (4 Aralık 2026)
 
 **Neden:** Search Console (son 28 gün, 3 Aralık) konu sayfalarının 160 gösterim alıp hiç tıklanmadığını, popüler konularda 50–90. sırada kalındığını gösterdi. Aramalar Türkçe kalıplarla geliyor: "past continuous konu anlatımı", "must have to farkı", "can ne demek", "already nerede kullanılır".
