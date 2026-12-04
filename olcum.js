@@ -1,6 +1,6 @@
 /* İngilizce Öğrenme Atölyesi ölçümü ve geri bildirim düğmesi: ortak servis (olcum.ysfdurak.com; kaynak: ysfdurak.com → sunucu/olcum).
    Yalnız resmî adreste (ingilizce-atolyesi.ysfdurak.com) yüklenir; kopyalar dışarıya istek atmaz.
-   Gönderilen: açılan bölümün adı (ör. "kelimeler", "ydstest"), o bölümde etkin geçen süre, cihaz türü, dil.
+   Gönderilen: açılan bölümün adı (ör. "kelimeler", "ydstest"; statik sayfalarda sayfa türü, ör. "web-dilbilgisi-konu"), o bölümde etkin geçen süre, cihaz türü, dil.
    Ad, cevap, kelime, yazdıkların, ilerleme gönderilmez. Çerez yok; tarayıcıda DNT/GPC açıksa hiçbir şey gönderilmez.
    Kapatmak için adrese ?olcum=kapat ekle ya da Hakkında sayfasındaki düğmeyi kullan. */
 (function(){
@@ -13,4 +13,19 @@
   var s=document.createElement('script');s.src='https://olcum.ysfdurak.com/olcum.js';s.defer=true;
   s.dataset.proje='ingilizce';s.dataset.renk='#2f6bff';document.head.appendChild(s);
   try{if(typeof cur==='string')window.dkScreen(cur)}catch(e){}
+  // Statik sayfalar (dilbilgisi konuları, YDS kelimeleri, Hakkında, Geri bildirim) uygulamanın bölüm değişimini
+  // çağırmaz. Bölüm adı verilmezse ortak ölçüm süreyi hiçbir yere yazamaz: aramadan gelen ziyaretçi görünür
+  // ama süresi 0 olur. Bu sayfalarda bölüm adı adres yapısından çıkarılır (yalnız sayfa türü, konu adı değil).
+  if(typeof cur!=='string'){
+    var y=location.pathname.replace(/\/index\.html$/,'/');
+    var tur=/^\/dilbilgisi\/[^/]+\/?$/.test(y)?'web-dilbilgisi-konu':/^\/dilbilgisi\/?$/.test(y)?'web-dilbilgisi':
+      /^\/yds-kelimeleri\/[^/]+\/?$/.test(y)?'web-yds-harf':/^\/yds-kelimeleri\/?$/.test(y)?'web-yds':
+      /\/hakkinda(\.html)?$/.test(y)?'hakkinda':/\/geri-bildirim(\.html)?$/.test(y)?'geri-bildirim':'web-diger';
+    window.dkScreen(tur);
+    // Konu sayfasından uygulamaya geçiş: aramadan gelenin uygulamayı açıp açmadığı (huni) görünsün.
+    document.addEventListener('click',function(e){
+      var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;
+      try{var u=new URL(a.href,location.href);if(u.hostname===location.hostname&&(u.pathname==='/'||u.pathname==='/index.html'))it('olay','islem:uygulamaya_gecis')}catch(x){}
+    },true);
+  }
 })();
