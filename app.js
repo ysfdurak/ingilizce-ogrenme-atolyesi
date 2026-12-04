@@ -2605,4 +2605,4 @@ setInterval(()=>{if(document.visibilityState==='visible'&&Date.now()-lastAct<6e4
 if(!filt().length){S.f.t='';if(!filt().length)S.f.l=''}
 if(['quiz','fill'].includes(S.m))S.m='test';if(['typing','listen'].includes(S.m))S.m='yaz';if(!['card','test','yaz','match'].includes(S.m))S.m='test';
 if(S.v!==2){S.v=2;S.started=false;save()}
-hud();(()=>{const q=new URLSearchParams(location.search),d=q.get('ders'),e=q.get('ekran');if(d&&GU[d])return gGoUnit(d);if(e==='sinav')return go('sinav');if(e==='sozluk')return go('ydsozluk');go('home')})();
+hud();(()=>{const q=new URLSearchParams(location.search),d=q.get('ders'),e=q.get('ekran');if(d&&GU[d])return gGoUnit(d);const k=q.get('kelime');if(k){YDZ.q=k.slice(0,60);return go('ydsozluk')}if(e==='sinav')return go('sinav');if(e==='sozluk')return go('ydsozluk');go('home')})();

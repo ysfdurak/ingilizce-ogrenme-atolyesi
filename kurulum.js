@@ -25,6 +25,13 @@
     addEventListener('load',function(){navigator.serviceWorker.register(KOK+'sw.js').catch(function(){})});
   }
 
+  // Çalışma kâğıdı: yazdırırken soruların seçenekleri görünsün (cevaplar baskı CSS'iyle gizli), sonra eski hâline dön.
+  var acilan=[];
+  addEventListener('beforeprint',function(){acilan=[].slice.call(document.querySelectorAll('details:not([open])'));acilan.forEach(function(d){d.open=true})});
+  addEventListener('afterprint',function(){acilan.forEach(function(d){d.open=false});acilan=[]});
+
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',donusCubugu);else donusCubugu();
+
   var kurulu=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
   if(kurulu){birKez('dk-kurulu-acilis',function(){olay('kurulum:kurulu_acilis')});return}
 
@@ -42,6 +49,7 @@
       '.dk-kur .kisa{display:none}@media (max-width:520px){header.top .dk-kur{width:36px;height:36px;padding:0;border-radius:20px;font-size:16px}header.top .dk-kur .uzun{display:none}header.top .dk-kur .kisa{display:inline}}'+
       '.dk-kur-ic{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border-radius:20px;font-size:15px}'+
       '.dk-kur-yardim{position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;max-width:460px;margin:0 auto;background:var(--surf,#fff);color:var(--ink,#2b2140);border:1px solid var(--line,#f0e2d4);border-radius:16px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.18);font:16px/1.5 Nunito,system-ui,sans-serif}'+
+      '.dk-donus{display:block;max-width:760px;margin:6px auto 0;padding:9px 14px;background:#e7f0ff;color:#1a3d7a;border:1px solid #c9dafc;border-radius:12px;text-decoration:none;font:700 15px Nunito,system-ui,sans-serif}@media (max-width:792px){.dk-donus{margin:6px 16px 0}}'+
       '.dk-kur-yardim button{float:right;border:0;background:none;font-size:20px;cursor:pointer;color:inherit}';
     document.head.appendChild(s);
   }
@@ -78,8 +86,25 @@
     k.innerHTML=safari
       ?'<button type="button" aria-label="Kapat">×</button><b>Ana ekrana ekle</b><br>Alttaki <b>Paylaş</b> düğmesine (kare ve yukarı ok) dokun, sonra <b>Ana Ekrana Ekle</b>\'yi seç. Uygulama simgesi ana ekranına gelir.'
       :'<button type="button" aria-label="Kapat">×</button><b>Ana ekrana ekle</b><br>iPhone ve iPad\'de kurulum Safari\'den yapılır: bu sayfayı Safari\'de aç, <b>Paylaş</b> › <b>Ana Ekrana Ekle</b>.';
+    // iPhone'da ana ekran uygulaması Safari'den ayrı bir depolama kullanır: Safari'deki ilerleme kendiliğinden gelmez.
+    if(ilerlemeVar())k.insertAdjacentHTML('beforeend','<p style="margin:8px 0 0;font-size:15px">Bu tarayıcıda ilerlemen var. iPhone\'da ana ekran uygulaması ilerlemeyi kendiliğinden almaz: önce <b>Profil › Yedekleme</b>\'den yedekle, sonra ana ekrandaki uygulamada aynı yerden geri yükle.</p>');
     k.querySelector('button').onclick=function(){k.remove()};
     document.body.appendChild(k);
+  }
+
+  function kayit(){try{return JSON.parse(localStorage.getItem('kv1'))||null}catch(e){return null}}
+  function ilerlemeVar(){var d=kayit();return !!(d&&((d.tt||0)>0||Object.keys(d.sr||{}).length))}
+  // Statik sayfalarda (aramadan gelen sayfa) daha önce uygulamayı kullanmış ziyaretçiye tekrar zamanı gelen
+  // kelimeleri hatırlat: geri dönüşün en güçlü nedeni. Kayıt bu tarayıcıda, aynı adreste; dışarı bir şey gitmez.
+  function donusCubugu(){
+    var ust=document.querySelector('header.top');if(!ust||document.querySelector('.dk-donus'))return;
+    var d=kayit();if(!d||!d.sr)return;var simdi=Date.now(),n=0;
+    for(var k in d.sr){var x=d.sr[k];if(x&&x.b>0&&x.due&&x.due<=simdi)n++}
+    if(!n)return;stil();
+    var c=document.createElement('a');c.className='dk-donus';c.href=KOK+'?utm_source=donus';
+    c.innerHTML='🔁 Tekrar zamanı gelen <b>'+n+' kelimen</b> var · Uygulamada tekrar et ›';
+    c.addEventListener('click',function(){olay('donus:tikla')});
+    ust.insertAdjacentElement('afterend',c);birKez('dk-donus-gor',function(){olay('donus:goster')});
   }
 
   addEventListener('beforeinstallprompt',function(e){
