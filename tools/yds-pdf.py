@@ -3,7 +3,7 @@
 Neden: Search Console'da "yds kelime listesi pdf" aranıyor. İki dosya üretilir:
   yds-kelime-listesi.pdf          YDS sözlüğündeki bütün kelimeler (A-Z)
   yds-en-sik-kelimeler.pdf        sınavlarda en sık çıkanlar (sıklık 3)
-Sütunlar: kelime, tür, seviye, Türkçe anlam, eş anlamlılar. Veri app.js içindeki YDSW dizisi.
+Sütunlar: kelime, tür, seviye, Türkçe anlam, eş anlamlılar. Veri veri/yds.js içindeki YDSW dizisi.
 
 Kullanım (sözlük değişince yeniden çalıştır; CI'da çalışmaz, PDF'ler depoya konur):
   python3 tools/yds-pdf.py
@@ -29,7 +29,7 @@ TUR = {'verb': 'fiil', 'noun': 'isim', 'adjective': 'sıfat', 'adverb': 'zarf', 
 
 
 def ydsw():
-    s = open('app.js', encoding='utf-8').read()
+    s = open('veri/yds.js', encoding='utf-8').read()
     i = s.index('YDSW=[') + 5
     d, j = 0, i
     while j < len(s):
