@@ -297,12 +297,17 @@ header h1 .beta{font:800 11px Nunito,system-ui,sans-serif;letter-spacing:.04em;c
 </head>
 <body>
 <div class="wrap">
-<header><h1>İngilizce Atölyesi <span class="beta">beta</span></h1><div class="stats hcs"><a class="fbk" href="geri-bildirim.html" aria-label="Geri bildirim gönder" title="Geri bildirim">💬</a><a class="fbk" href="tanitim/" aria-label="Proje tanıtımı" title="Proje tanıtımı">ⓘ</a><span id="st"></span><span id="xp"></span></div></header>
+<header><h1>İngilizce Atölyesi <span class="beta">beta</span></h1><div class="stats hcs"><a class="fbk" href="geri-bildirim.html" aria-label="Geri bildirim gönder" title="Geri bildirim">💬</a><a class="fbk" href="tanitim/" aria-label="Proje tanıtımı" title="Proje tanıtımı">ⓘ</a><span id="st"><span class="hc fl">🔥 0</span></span><span id="xp"><span class="hc xp">⚡ 0</span></span></div></header>
 <nav class="tb">
 <button data-m="home"><i>🏠</i>Bugün</button><button data-m="uniteler"><i>📚</i>Üniteler</button><button data-m="tekrar"><i>🔁</i>Tekrar</button><button data-m="dersler"><i>🧭</i>Keşfet</button><button data-m="stats"><i>👤</i>Profil</button>
 </nav>
 <aside id="cnt" class="stats" aria-label="İlerleme özeti" style="margin-bottom:10px"></aside>
-<main id="main"><div id="boot">
+<main id="main"><!-- Yeni ziyaretçinin ilk ekranı ("hoş geldin", ilk adım) HTML'de hazır: app.js inmeden görünür (LCP).
+app.js'teki hosgeldin() aynısını üretirse kartı yerinde bırakır, yalnız düğmeleri bağlar; farklıysa yeniden çizer.
+hosgeldin() ilk adımının metni değişirse bu kopya da güncellenmeli (güncellenmezse yalnız bu hız kazancı kaybolur). -->
+<div class="card onb" data-statik><div class="onbd"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></div><div class="onbm"><svg viewBox="0 0 64 64" width="110" height="110" aria-hidden="true" class="mvs"><path d="M30 9q2-6 7-6q-2 3-1 6z" fill="#1a6fd8"></path><path d="M11 34q-8-10-3-18q5 6 9 14z" fill="#1a6fd8"></path><path d="M53 34q8-10 3-18q-5 6-9 14z" fill="#1a6fd8"></path><ellipse cx="32" cy="36" rx="21" ry="22" fill="#2e8bff"></ellipse><ellipse cx="32" cy="44" rx="13" ry="11" fill="#cfe6ff"></ellipse><circle cx="18" cy="37" r="3.2" fill="#ff9db0" opacity=".7"></circle><circle cx="46" cy="37" r="3.2" fill="#ff9db0" opacity=".7"></circle><path d="M21 29q4-5 8 0M35 29q4-5 8 0" stroke="#1b1530" stroke-width="2.6" fill="none" stroke-linecap="round"></path><path d="M28 35l4 5 4-5z" fill="#ff8a2b"></path><path d="M25 57l-2 4M39 57l2 4" stroke="#ff8a2b" stroke-width="2.6" stroke-linecap="round"></path></svg></div><p class="big">Merhaba! Ben Mavi.</p><p class="se">Türkçe düşünen İngilizce arkadaşınım. Hatalarının nedenini Türkçe anlatır, her gün sana göre kısa bir plan hazırlarım. İstersen hemen bir örnekle başla.</p><button class="btn" id="onquick">Hemen 1 dakikalık örnek dene ›</button><button class="btn no" id="onlevel" style="margin-top:8px">Seviyemi bul · 10-15 dk sınav</button><button class="lnk" id="onplan" style="margin-top:6px">Önce planımı kişiselleştir (1 dk)</button></div>
+<script>try{var kd=JSON.parse(localStorage.getItem('kv1')||'{}');if((kd.gm&&kd.gm.onb)||/[?&](ders|kelime|ekran)=/.test(location.search)){var kk=document.querySelector('#main [data-statik]');if(kk)kk.remove()}}catch(e){}</script>
+<div id="boot">
 <h2>Türkçe anlatımlı İngilizce ve YDS hazırlığı</h2>
 <p>A1'den C2'ye dilbilgisi, kelime, hikâye, dinleme ve aralıklı tekrar; YDS, e-YDS ve YÖKDİL için özgün denemeler. Hesap gerekmez.</p>
 <p id="bootm">Uygulama yükleniyor, ilk açılış birkaç saniye sürebilir…</p>
@@ -310,11 +315,11 @@ header h1 .beta{font:800 11px Nunito,system-ui,sans-serif;letter-spacing:.04em;c
 <p><a href="dilbilgisi/">Dilbilgisi konuları</a> · <a href="yds-kelimeleri/">YDS kelimeleri</a> · <a href="yds-2027/">YDS 2027 tarihleri</a> · <a href="yds-puan-hesaplama/">YDS puan hesaplama</a> · <a href="tanitim/">Proje tanıtımı</a> · <a href="hakkinda.html">Hakkında</a></p>
 </div></main>
 </div>
-<script src="config.js"></script>
-<script src="vendor/ts-fsrs/ts-fsrs.umd.js"></script>
-<script src="tekrar.js"></script>
-<script src="app.js"></script>
-<script src="olcum.js"></script><script src="kurulum.js"></script>
+<script defer src="config.js"></script>
+<script defer src="vendor/ts-fsrs/ts-fsrs.umd.js"></script>
+<script defer src="tekrar.js"></script>
+<script defer src="app.js"></script>
+<script defer src="olcum.js"></script><script defer src="kurulum.js"></script>
 <script defer src="en-tour.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
