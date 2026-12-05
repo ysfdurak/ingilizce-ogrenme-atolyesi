@@ -1,6 +1,7 @@
-/* İngilizce Öğrenme Atölyesi: önce ağ, ağ yoksa son kaydedilen kopya. */
-const CACHE='ingilizce-ogrenme-atolyesi-v20';
-const CORE=['./','index.html','tasima.js','vendor/ts-fsrs/ts-fsrs.umd.js','tekrar.js','app.js','veri/dilbilgisi.js','veri/okuma.js','veri/gorevler.js','veri/konusma.js','veri/deyim.js','veri/beceri.js','exb.js','config.js','hakkinda.html','olcum.js','kurulum.js','manifest.webmanifest','en-tour.js','geri-bildirim.html','vendor/fonts.css','favicon.svg','vendor/fonts/nunito-latin-wght-normal.woff2','vendor/fonts/nunito-latin-ext-wght-normal.woff2','vendor/fonts/baloo-2-latin-wght-normal.woff2','vendor/fonts/baloo-2-latin-ext-wght-normal.woff2'];
+/* İngilizce Öğrenme Atölyesi: önce ağ, ağ yoksa son kaydedilen kopya.
+   Ders verisi (veri/*.js) kurulumda indirilmez: sayfa ilk kullandığında iner ve aşağıdaki fetch adımıyla önbelleğe girer. */
+const CACHE='ingilizce-ogrenme-atolyesi-v21';
+const CORE=['./','index.html','tasima.js','vendor/ts-fsrs/ts-fsrs.umd.js','tekrar.js','app.js','exb.js','config.js','hakkinda.html','olcum.js','kurulum.js','manifest.webmanifest','en-tour.js','geri-bildirim.html','vendor/fonts.css','favicon.svg','vendor/fonts/nunito-latin-wght-normal.woff2','vendor/fonts/nunito-latin-ext-wght-normal.woff2','vendor/fonts/baloo-2-latin-wght-normal.woff2','vendor/fonts/baloo-2-latin-ext-wght-normal.woff2'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET'||new URL(q.url).origin!==self.location.origin)return;
