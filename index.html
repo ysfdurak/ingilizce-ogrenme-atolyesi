@@ -19,7 +19,7 @@
 <meta property="og:image" content="https://ingilizce-atolyesi.ysfdurak.com/og.png">
 <meta property="og:url" content="https://ingilizce-atolyesi.ysfdurak.com/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="vendor/fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="vendor/fonts/nunito-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/fonts.css">
 <style>
 
@@ -315,12 +315,11 @@ hosgeldin() ilk adımının metni değişirse bu kopya da güncellenmeli (günce
 <p><a href="dilbilgisi/">Dilbilgisi konuları</a> · <a href="yds-kelimeleri/">YDS kelimeleri</a> · <a href="yds-2027/">YDS 2027 tarihleri</a> · <a href="yds-puan-hesaplama/">YDS puan hesaplama</a> · <a href="tanitim/">Proje tanıtımı</a> · <a href="hakkinda.html">Hakkında</a></p>
 </div></main>
 </div>
-<script defer src="config.js"></script>
-<script defer src="vendor/ts-fsrs/ts-fsrs.umd.js"></script>
-<script defer src="tekrar.js"></script>
-<script defer src="app.js"></script>
-<script defer src="olcum.js"></script><script defer src="kurulum.js"></script>
-<script defer src="en-tour.js"></script>
+<!-- Uygulama betikleri ilk boyamadan sonra, bu sırayla yüklenir (async=false sırayı korur). defer betikleri önbellekten ya da
+     hızlı ağdan erken gelince tarayıcı ilk çizimi app.js'in (~0,4 sn) çalışmasına bekletiyordu. Hazır karşılama kartı bu sürede görünür. -->
+<script>(function(){var L=['config.js','vendor/ts-fsrs/ts-fsrs.umd.js','tekrar.js','app.js','olcum.js','kurulum.js','en-tour.js'],ok=0;
+function y(){if(ok)return;ok=1;for(var i=0;i<L.length;i++){var s=document.createElement('script');s.src=L[i];s.async=false;document.body.appendChild(s)}}
+if(window.requestAnimationFrame)requestAnimationFrame(function(){setTimeout(y,0)});setTimeout(y,1000)})();</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
