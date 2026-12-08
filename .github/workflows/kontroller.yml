@@ -49,3 +49,5 @@ jobs:
         run: python3 tests/tekrar_motoru_test.py "$(which google-chrome)"
       - name: Bugün akışı, Üniteler sekmeleri, seri, ünite testi, A1 çekirdek (Chrome)
         run: python3 tests/akis_test.py "$(which google-chrome)"
+      - name: Sınav özellikleri ve hatırlatıcı (süre, tahmin, alan kelimeleri, .ics, geri dönüş)
+        run: python3 tests/sinav_ozellik_test.py "$(which google-chrome)"

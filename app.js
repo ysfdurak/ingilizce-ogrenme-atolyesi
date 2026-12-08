@@ -2059,7 +2059,7 @@ function planCard(){const st=planSteps(),L=S.lvl||'A1',nx=st.find(x=>!x.done),dn
  ${st.map((x,i)=>`<div class="plst ${esc(x.done?'ok':'')} ${x===nx?'cur':''}"><span class="pln">${x.done?'✓':i+1}</span><div class="plx"><b>${x.i} ${esc(x.t)}</b><small>${esc(x.d||'')}</small>${x.side&&!x.done?`<button class="lnk plside" data-ps="${esc(x.side.i)}">${x.side.t==='ep'?'📜 Yolda bir hikâye bölümü var: '+esc(x.side.e.t):'🎁 Yolda bir hazine sandığı var'} ›</button>`:''}</div>${x.done||x===nx?'':`<button class="lnk" data-pl="${esc(i)}">${esc(x.b)} ›</button>`}</div>`).join('')}
  ${nx?`<button class="btn" id="plgo">${esc(nx.b)}${/: /.test(nx.t)?': '+esc(nx.t.replace(/^.*?: /,'')):''}</button>${nx.alt?`<button class="lnk" id="plalt" style="margin-top:6px">${esc(nx.alt[0])}</button>`:''}`:`<div class="pldone"><b>🎉 Bugünkü planı tamamladın!</b><p class="ex" style="margin:4px 0 0">Daha fazla çalışmak istersen Dersler'den istediğin bölümü seçebilir ya da seviye planına göz atabilirsin.</p></div>`}
  </div>`}
-function planBind(){const st=planSteps(),nx=st.find(x=>!x.done);document.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>st[+b.dataset.pl].go());const g=$('#plgo');if(g)g.onclick=()=>nx.go();const a=$('#plalt');if(a)a.onclick=()=>nx.alt[1]();document.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>yolTap(+b.dataset.ps))}
+function planBind(){try{rozetGuncelle(rvCounts().t)}catch(e){}const st=planSteps(),nx=st.find(x=>!x.done);document.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>st[+b.dataset.pl].go());const g=$('#plgo');if(g)g.onclick=()=>nx.go();const a=$('#plalt');if(a)a.onclick=()=>nx.alt[1]();document.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>yolTap(+b.dataset.ps))}
 function home(){if(!S.fdef){S.fdef=1;S.f=S.f||{};if(!S.f.l)S.f.l=S.lvl||'A1';save()}
  const g=GMD();gmQuests();const td=gmToday(),lv=gmLevel(S.xp||0),r=gmRank(lv),QL2=gmQList(),L=S.lvl||'A1';
  $('#cnt').textContent='';
@@ -2102,6 +2102,21 @@ function stats(){statsBody();gmProfile();karneCard();hedefCard();backupCard();rp
  document.querySelectorAll('[data-ptb]').forEach(b=>b.onclick=()=>{S.ptab=b.dataset.ptb;save();document.querySelectorAll('[data-ptb]').forEach(x=>x.classList.toggle('on',x===b));M.querySelectorAll('[data-pt]').forEach(c=>c.hidden=c.dataset.pt!==S.ptab)})}
 
 
+// ---------- Sunucusuz hatırlatma ve geri dönüş ölçümü (Aralık 2026) ----------
+// Bildirim sunucusu kurulmadı (abonelik kaydı kişisel veri, anahtar ve zamanlayıcı bakımı ister). Yerine:
+// 1) telefonun kendi takvimine eklenen günlük hatırlatıcı (.ics), 2) kurulu uygulamada simgede bekleyen tekrar sayısı,
+// 3) ölçüm: ilk açılış ve 7-13. günlerde geri geliş olayları (yalnız olay adı gider). Oran düşük kalırsa bildirim yeniden düşünülür.
+function icsIndir(saat){const [hh,mm]=(saat||'20:30').split(':').map(Number),d=new Date(),p=n=>String(n).padStart(2,'0'),bas=new Date(d.getFullYear(),d.getMonth(),d.getDate(),hh,mm),fz=x=>`${x.getFullYear()}${p(x.getMonth()+1)}${p(x.getDate())}T${p(x.getHours())}${p(x.getMinutes())}00`,
+ url=location.origin+location.pathname.replace(/[^/]*$/,'')+'?ekran=tekrar&utm_source=takvim',nz=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ysfdurak//Ingilizce Atolyesi//TR','BEGIN:VEVENT','UID:ia-tekrar-'+nz+'@ysfdurak.com','DTSTAMP:'+nz,
+  'DTSTART:'+fz(bas),'DTEND:'+fz(new Date(bas.getTime()+6e5)),'RRULE:FREQ=DAILY',
+  'SUMMARY:İngilizce: bugünkü tekrar (10 dk)','DESCRIPTION:Unutmak üzere olduğun kelimeler seni bekliyor: '+url,'URL:'+url,
+  'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:İngilizce tekrar zamanı','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='ingilizce-tekrar-hatirlatici.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}catch(e){}
+ S.ics=saat;save();try{window.dkOlay&&dkOlay('hatirlatici:ics')}catch(e){}}
+function rozetGuncelle(n){try{if(!navigator.setAppBadge)return;if(n>0)navigator.setAppBadge(n);else navigator.clearAppBadge()}catch(e){}}
+function donusOlc(){try{const g=864e5,now=Date.now();if(!S.ilk){S.ilk=now;save();window.dkOlay&&dkOlay('donus:ilk');return}const d=Math.floor((now-S.ilk)/g);
+ if(d>=7&&d<=13&&!S.d7){S.d7=1;save();window.dkOlay&&dkOlay('donus:7gun')}if(d>=28&&d<=41&&!S.d30){S.d30=1;save();window.dkOlay&&dkOlay('donus:30gun')}}catch(e){}}
 // ---------- Tek tekrar motoru (Aralık 2026) ----------
 // Bütün tekrar türleri FSRS-6 kartıdır: S.kart['tür|kimlik'] = {b,due,w,r,f} (biçim S.sr ile aynı, bkz. tekrar.js).
 // Türler: gq yanlış yapılan dilbilgisi sorusu · g %80 ile bitirilen dilbilgisi ünitesi · i deyim · x deneme yanlışı ·
@@ -2171,8 +2186,10 @@ function tekrar(){$('#cnt').textContent='';const C=rvCounts(),D=rqDue(),by={};D.
  :`<p class="se" style="margin:0">Şu an tekrar edilecek bir şey yok ✓</p><p class="ex" style="margin:4px 0 0">${kNext(/./)||(Object.values(S.sr||{}).some(s=>s.due>Date.now())?'Sıradaki kelime tekrarı yakında':'')}${kNext(/./)?`Sıradaki tekrar ${kNext(/./)}.`:''}</p>`}</div>
  <div class="card left">${row('🃏','Kelimeler',C.w,'Kelime dersinde ve burada sorulur')}${row('📘','Dilbilgisi',C.g,'Yanlış yaptığın sorular ve bitirdiğin üniteler')}${row('💬','Deyimler',C.i,'Öğrendiğin deyim ve atasözleri')}${row('🔁','Diğer bölümler',C.o,Object.keys(by).length?Object.entries(by).map(([a,b])=>`${a} ${b}`).join(' · '):'Deneme yanlışları, kalıplar, kelime aileleri, sık hatalar, telaffuz, sayılar, yazma')}</div>
  ${U.length?`<div class="card left"><p class="gal" style="margin:0 0 6px">Sık unuttukların</p><p class="ex" style="margin:0 0 8px">Bunlara bir çağrışım eklemek kalıcılığı artırır (kelimeye dokun, "Çağrışım ekle").</p><p style="margin:0 0 8px">${U.map(w=>`<b>${esc(w.w)}</b> <span class="ex">${esc(w.tr)}</span>`).join(' · ')}</p><button class="btn no sm2" id="rvun" style="margin:0;width:auto">Bunları şimdi çalış ›</button></div>`:''}
+ <div class="card left"><p class="gal" style="margin:0 0 4px">📅 Günlük hatırlatıcı</p><p class="ex" style="margin:0 0 8px">Telefonunun takvimine her gün aynı saatte "bugünkü tekrar" etkinliği eklenir; dokununca buraya açılır. Hesap ya da bildirim izni gerekmez, kaldırmak için takvimden silmen yeter.${S.ics?` Son eklediğin saat: ${esc(S.ics)}.`:''}</p><div class="gbar" style="gap:8px;justify-content:flex-start"><select id="icss" style="width:auto">${['07:30','08:30','12:30','18:30','20:30','21:30','22:30'].map(t=>`<option ${(S.ics||'20:30')===t?'selected':''}>${t}</option>`).join('')}</select><button class="btn sm2" id="icsb" style="margin:0;width:auto">Takvime ekle</button></div></div>
  <button class="scard" onclick="go('practice')"><span class="cv">🎮</span><span class="sx"><small>Serbest pratik</small><b>Kart, test, yaz, eşleştir</b><small>Kelimeleri istediğin gibi çalış</small></span></button>`;
- const on=(id,f)=>{const b=$('#'+id);if(b)b.onclick=f};on('rvgo',()=>{RVQ=null;RVW=null;go('rvplay')});on('rvls',()=>{DOPEN=false;go('lesson')});on('rvun',()=>{RVQ=null;RVW=U;go('rvplay')})}
+ rozetGuncelle(C.t);
+ const on=(id,f)=>{const b=$('#'+id);if(b)b.onclick=f};on('icsb',()=>icsIndir($('#icss').value));on('rvgo',()=>{RVQ=null;RVW=null;go('rvplay')});on('rvls',()=>{DOPEN=false;go('lesson')});on('rvun',()=>{RVQ=null;RVW=U;go('rvplay')})}
 function rvplay(){$('#cnt').textContent='';const M=$('#main');
  if(!RVQ){const ks=kDueKeys(/./);if(!EXB&&ks.some(k=>k[0]==='x'&&k[1]==='|')&&typeof exYukle==='function'){M.innerHTML='<div class="card"><p class="ex">Deneme soruları yükleniyor…</p></div>';return exYukle().then(()=>rvplay(),()=>{EXB=EXB||null;RVQ=null;rvplayKur(ks.filter(k=>k[0]!=='x'));rvplayGoster()})}
   rvplayKur(ks)}
@@ -2498,16 +2515,34 @@ function exPick(t,n,f){const D=EXD(),pool=exPool().filter(x=>x.t===t&&(!f||x.f==
 const EXMIX={kel:3,dil:5,cloze:1,tam:6,ent:2,tre:1,oku:2,diy:3,yak:2,par:2,ala:3};
 // Soru paketi eksik ya da boşsa sınav (ve süresi) başlamaz; 0/0 puan yazılmaz.
 function exVar(qs){if(qs&&qs.length)return true;gmToast('Bu bölüm için soru bulunamadı; soru paketi eksik yüklenmiş olabilir. Sayfayı yenileyip tekrar dene.');return false}
-function exStart(mode,t){if(!EXB)return exHazir(()=>exStart(mode,t));const h=HD(),f=h.w==='yds'&&h.st==='yok'?(h.sf||null):null;let items;
+function exStart(mode,t,ff){if(!EXB)return exHazir(()=>exStart(mode,t,ff));const h=HD(),f=ff||(h.w==='yds'&&h.st==='yok'?(h.sf||null):null);let items;
  if(mode==='d'){items=[];EXK.forEach(k=>{let n=EXMIX[k];if(k==='diy'&&h.st==='yok'){n=0}items.push(...exPick(k,n,f))});if(h.st==='yok')items.push(...exPick('tam',2,f))}
  else{const n=t==='cloze'?2:t==='oku'?2:10;items=exPick(t,n,f)}
  const qs=exFlat(items);if(!exVar(qs))return;EXS={m:mode,t,qs,ans:qs.map(()=>null),mk:{},i:0,t0:Date.now(),end:mode==='d'?Date.now()+Math.round(qs.length*2.25)*60000:null,fb:false,done:false};go('sinavq')}
+// --- zaman, tahmin, alan ---
+// YDS ve YÖKDİL: 80 soru, 180 dakika → soru başı ortalama 2,25 dk (ÖSYM kılavuzu).
+const EXDK=180/80;
+const exDk=ms=>(ms/60000).toFixed(1).replace('.',',')+' dk';
+function exZamanNot(ms,n){if(!ms||!n)return '';const dk=ms/n/60000,top=Math.round(dk*80);
+ return `<p class="ex" style="margin:10px 0 0">⏱️ Soru başına ortalama <b>${exDk(ms/n)}</b>. ${dk<=EXDK?`Bu hızla 80 soru yaklaşık ${top} dakika sürer; 180 dakikaya sığar ✓`:`Bu hızla 80 soru yaklaşık <b>${top} dakika</b> sürer; 180 dakikaya sığmak için soru başı ${exDk(EXDK*60000)} gerekir. Kelime ve dilbilgisi sorularında hız kazanıp paragrafa zaman bırak.`}</p>`}
+// Puan tahmini: son üç denemenin aralığı; hedef ve sınav tarihine göre öneri. Puan = doğru × 1,25.
+function exTahmin(D,h,n){const son=D.h.slice(-3).map(x=>x.sc);if(!son.length)return '';const ort=Math.round(son.reduce((a,b)=>a+b,0)/son.length),lo=Math.min(...son),hi=Math.max(...son);
+ const ac=k=>{const r=D.ty[k];return r&&r.n?r.ok/r.n:1},zayif=EXK.filter(k=>D.ty[k]&&D.ty[k].n).sort((a,b)=>ac(a)-ac(b))[0];
+ const tS=EXK.reduce((a,k)=>a+((D.ty[k]&&D.ty[k].s)||0),0),tN=EXK.reduce((a,k)=>a+((D.ty[k]&&D.ty[k].sn)||0),0);
+ const hedef=h.sp?`<p class="ex" style="margin:6px 0 0">Hedef ${h.sp} için 80 soruda <b>${Math.ceil(h.sp/1.25)} doğru</b> gerekir; son denemelerde ortalaman ${Math.round(ort/1.25)} doğru.${ort>=h.sp?' Hedef aralığındasın, haftalık denemeyle koru.':` Arada ${Math.ceil((h.sp-ort)/1.25)} doğru var.`}</p>`:'';
+ const plan=n!=null&&n>0?`<p class="ex" style="margin:6px 0 0">Sınava ${n} gün: haftada 1 deneme, günde ${typeof ydsGunluk==='function'?ydsGunluk():10} YDS kelimesi${zayif?` ve en zayıf türün (<b>${EXT[zayif][0]}</b>) için 10 soru`:''}.</p>`:'';
+ return `<div class="card left"><p class="gal" style="margin:0 0 6px">Puan tahmini</p><p class="se" style="margin:0">Son ${son.length} denemene göre <b>${lo===hi?ort:lo+'–'+hi}</b> civarı (ortalama ${ort}).</p>${hedef}${plan}${tN?`<p class="ex" style="margin:6px 0 0">Bütün denemelerde soru başı ${exDk(tS/tN)} (sınavda ortalama ${exDk(EXDK*60000)}).</p>`:''}<p class="ex" style="margin:6px 0 0">Tahmin bu uygulamadaki özgün denemelere dayanır; gerçek sınav puanını öngörmek için doğrulanmamıştır.</p></div>`}
+// YÖKDİL alan kelimeleri: seçilen alanın sorularında diğer alanlardan belirgin biçimde daha sık geçen sınav kelimeleri.
+const EXAK={};
+function exAlanKelime(f){if(EXAK[f])return EXAK[f];if(!EXB||!YDS_HAZIR)return [];const F=['saglik','sosyal','fen'],C={};
+ EXB.forEach(it=>{if(!F.includes(it.f))return;const t=[it.x||'',it.q||'',(it.o||[]).join(' '),(it.qs||[]).map(q=>q.q+' '+q.o.join(' ')).join(' ')].join(' ');exWordsIn(t).forEach(w=>{const k=key(w),c=C[k]=C[k]||{w,saglik:0,sosyal:0,fen:0};c[it.f]++})});
+ return EXAK[f]=Object.values(C).filter(c=>c[f]>=2).map(c=>[c,c[f]/(1+(F.filter(x=>x!==f).reduce((a,x)=>a+c[x],0))/2)]).sort((a,b)=>b[1]-a[1]).slice(0,60).map(x=>x[0].w)}
 // --- merkez ---
 function sinav(){$('#cnt').textContent='';const D=EXD(),h=HD(),n=typeof hdDays==='function'?hdDays():null,last=D.h[D.h.length-1],best=D.h.reduce((m,x)=>Math.max(m,x.sc),0);
  const acc=k=>{const r=D.ty[k];return r&&r.n?Math.round(r.ok/r.n*100):null};const weak=EXK.filter(k=>acc(k)!=null&&acc(k)<80).sort((a,b)=>acc(a)-acc(b)).slice(0,2);
  $('#main').innerHTML=`<div class="card left exhd"><div class="unhd">${MVSVG('n',52)}<div><p class="big sm" style="margin:0">Sınav merkezi</p><p class="ex" style="margin:4px 0 0">YDS, e-YDS ve YÖKDİL tarzı özgün sorular. ${h.w==='yds'?`${HDX[h.st]||'YDS'}${h.sp?' · hedef '+h.sp:''}${n!=null&&n>=0?` · <b>${n} gün kaldı</b>`:''}`:'Hedefini Profil > Ayarlar > Hedefim bölümünden belirleyebilirsin.'}</p></div></div>
  ${D.h.length?`<div class="exsc"><div><b>${last.sc}</b><small>son deneme</small></div><div><b>${best}</b><small>en iyi puan</small></div><div><b>${D.h.length}</b><small>deneme</small></div></div>`:''}</div>
- ${h.w==='yds'&&h.st==='yok'?`<div class="card left"><label class="ex" for="exf">YÖKDİL alanın</label><div class="seg" id="exf">${[['saglik','Sağlık'],['sosyal','Sosyal'],['fen','Fen']].map(([k,t])=>`<button data-exf="${esc(k)}" class="${esc(h.sf===k?'on':'')}">${t}</button>`).join('')}</div><p class="ex" style="margin:0">Okuma ve paragraf soruları seçtiğin alandan gelir.</p></div>`:''}
+ ${exTahmin(D,h,n)}<div class="card left"><label class="ex" for="exf">YÖKDİL alanın${h.st==='yok'?'':' (YÖKDİL\'e hazırlanıyorsan)'}</label><div class="seg" id="exf">${[['saglik','Sağlık'],['sosyal','Sosyal'],['fen','Fen']].map(([k,t])=>`<button data-exf="${esc(k)}" class="${esc(h.sf===k?'on':'')}">${t}</button>`).join('')}</div>${h.sf?(()=>{const ak=exAlanKelime(h.sf);return `<p class="ex" style="margin:0 0 8px">${h.st==='yok'?'Okuma ve paragraf soruları bu alandan gelir. ':''}Bu alanın sorularında öne çıkan ${ak.length} sınav kelimesi:</p>${ak.length?`<div class="exvg" style="margin:0 0 10px">${ak.slice(0,12).map(w=>`<span class="exwt">${esc(w.w)}</span>`).join('')}${ak.length>12?`<span class="exwt">+${ak.length-12}</span>`:''}</div><div class="gbar" style="gap:8px"><button class="btn sm2" id="exak" style="margin:0;width:auto">Alan kelimeleriyle ders</button><button class="btn no sm2" id="exap" style="margin:0;width:auto">Alan paragrafı çöz</button></div>`:'<p class="ex">Kelimeler yükleniyor…</p>'}`})():'<p class="ex" style="margin:0">Alanını seçince o alanın kelimeleri ve paragrafları gelir.</p>'}</div>
 ${exVocCard()}
  <button class="scard exd" id="exgo"><span class="cv">⏱️</span><span class="sx"><small>Süreli mini deneme</small><b>40 soru · 90 dakika</b><small>Gerçek sınavın yarısı; bütün soru türleri, sınav sonunda puan ve konu raporu</small></span></button>
  ${exFullCard()}
@@ -2516,11 +2551,16 @@ ${exVocCard()}
  <p class="gal unsec">Bölüm pratiği <small class="ex">anında açıklamalı, süresiz</small></p><div class="hub">${EXK.map(k=>{const a=acc(k);return `<button class="hbt" data-exb="${esc(k)}"><i>${EXT[k][1]}</i><b>${EXT[k][0]}</b>${a!=null?`<span class="hbp">%${a}</span>`:''}<span class="ex">${EXT[k][2]}</span></button>`}).join('')}</div>
  <p class="ex" style="margin:14px 2px">Sorular bu uygulama için özgün olarak yazıldı; ÖSYM'nin çıkmış sorularını içermez ve uygulamanın ÖSYM ile bağı yoktur. Puan, doğru sayısının 100 üzerinden karşılığıdır, yanlışlar doğruyu götürmez; gerçek sınav puanını öngörmek için doğrulanmamıştır.</p>`;
  $('#exgo').onclick=()=>exStart('d');exVocBind();document.querySelectorAll('[data-exfull]').forEach(b=>b.onclick=()=>exStartFull(b.dataset.exfull));document.querySelectorAll('[data-exb]').forEach(b=>b.onclick=()=>exStart('b',b.dataset.exb));
- document.querySelectorAll('[data-exf]').forEach(b=>b.onclick=()=>{h.sf=b.dataset.exf;save();sinav()})}
+ document.querySelectorAll('[data-exf]').forEach(b=>b.onclick=()=>{h.sf=b.dataset.exf;if(h.w==='yds')h.st='yok';save();sinav()});
+ const ak=$('#exak');if(ak)ak.onclick=()=>{UWL=exAlanKelime(h.sf).filter(isNewW).concat(exAlanKelime(h.sf).filter(w=>!isNewW(w)));UWL.gunluk=10;LS=null;DOPEN=false;go('lesson')};
+ const ap=$('#exap');if(ap)ap.onclick=()=>exStart('b','oku',h.sf);
+ if(h.sf&&!EXAK[h.sf]&&(!EXB||!YDS_HAZIR))Promise.all([EXB?null:exYukle(),YDS_HAZIR?null:ydsYukle()]).then(()=>{if(cur==='sinav')sinav()},()=>{})}
 // --- oturum ---
 function exTick(){if(cur!=='sinavq'||!EXS||EXS.done||!EXS.end){clearInterval(EXI);EXI=null;return}const r=EXS.end-Date.now(),el=$('#exT');if(r<=0){exFinish();return}if(el){const m=Math.floor(r/60000),s=Math.floor(r%60000/1000);el.textContent=`${m}:${String(s).padStart(2,'0')}`;el.classList.toggle('lo',r<5*60000)}}
 function exHL(x){return esc(x).replace(/\((\d)\)\s*-{3,}/g,'<b class="exbl">($1) ----</b>').replace(/-{4,}/g,'<b class="exbl">----</b>')}
-function sinavq(){$('#cnt').textContent='';if(!EXS)return go('sinav');const E=EXS,M=$('#main'),Q=E.qs[E.i],n=E.qs.length,dm=E.m==='d',A=E.ans[E.i],shown=!dm&&A!=null;
+// Soru başı süre (Aralık 2026): ekranda geçen süre sorunun hanesine yazılır; geri dönülen soruya eklenir.
+function exSure(E,bitir){const now=Date.now();if(E.son!=null&&E.ts){(E.sure=E.sure||[])[E.son]=(E.sure[E.son]||0)+(now-E.ts)}E.son=bitir?null:E.i;E.ts=now}
+function sinavq(){$('#cnt').textContent='';if(!EXS)return go('sinav');if(!EXS.done)exSure(EXS);const E=EXS,M=$('#main'),Q=E.qs[E.i],n=E.qs.length,dm=E.m==='d',A=E.ans[E.i],shown=!dm&&A!=null;
  const grp=Q.it.qs?`<div class="card left expas"><p class="gal" style="margin:0 0 6px">${EXT[Q.t][1]} ${esc(Q.it.ti||EXT[Q.t][0])}${Q.it.f&&Q.it.f!=='gen'?` <small class="ex">· ${({saglik:'Sağlık',sosyal:'Sosyal',fen:'Fen'})[Q.it.f]}</small>`:''}</p>${String(Q.it.x).split(/\n+/).map(p=>`<p class="gp">${exHL(p)}</p>`).join('')}</div>`:'';
  M.innerHTML=`<div class="gbar exbar"><button class="lnk" id="exq">‹ ${dm?'Sınavı bırak':'Çık'}</button><span class="ex">${E.full?exName(E.full):dm?'Mini deneme':EXT[E.t][0]} · ${E.i+1} / ${n}</span>${dm?`<b id="exT" class="exT">--:--</b>`:''}</div><div id="exqc"></div>
  <div class="tk" style="margin-bottom:10px"><i style="width:${esc((E.ans.filter(x=>x!=null).length)/n*100)}%"></i></div>${grp}
@@ -2535,15 +2575,16 @@ function sinavq(){$('#cnt').textContent='';if(!EXS)return go('sinav');const E=EX
  on('exf2',dm?ask:exFinish);on('exf3',ask);document.querySelectorAll('[data-exj]').forEach(b=>b.onclick=()=>to(+b.dataset.exj));
  on('exq',()=>{if(!dm||E.ans.every(x=>x==null)){EXS=null;return go('sinav')}$('#exqc').innerHTML=`<div class="card left exconf"><p style="margin:0 0 8px"><b>Sınavdan çıkarsan cevapların kaydedilmez.</b></p><div class="exnav"><button class="btn no" id="exc0">Sınava dön</button><button class="btn" id="exc2">Çık</button></div></div>`;on('exc0',()=>$('#exqc').innerHTML='');on('exc2',()=>{EXS=null;go('sinav')})});
  if(dm&&!EXI){EXI=setInterval(exTick,1000)}if(dm)exTick()}
-function exFinish(){const E=EXS;if(!E||E.done)return;E.done=true;clearInterval(EXI);EXI=null;const D=EXD(),ty={};let ok=0;
- E.qs.forEach((q,j)=>{const r=ty[q.t]=ty[q.t]||{n:0,ok:0};r.n++;const g=E.ans[j]===q.a;if(g){r.ok++;ok++}D.seen[q.it.id]=1;const xk='x|'+q.it.id+'|'+q.qi;if(!g)kRec(xk,false);else if(KS()[xk])kRec(xk,true,'mc')});
- Object.entries(ty).forEach(([k,r])=>{const R=D.ty[k]=D.ty[k]||{n:0,ok:0};R.n+=r.n;R.ok+=r.ok});
+function exFinish(){const E=EXS;if(!E||E.done)return;exSure(E,true);E.done=true;clearInterval(EXI);EXI=null;const D=EXD(),ty={};let ok=0;
+ E.qs.forEach((q,j)=>{const r=ty[q.t]=ty[q.t]||{n:0,ok:0,s:0};r.n++;r.s+=(E.sure&&E.sure[j])||0;const g=E.ans[j]===q.a;if(g){r.ok++;ok++}D.seen[q.it.id]=1;const xk='x|'+q.it.id+'|'+q.qi;if(!g)kRec(xk,false);else if(KS()[xk])kRec(xk,true,'mc')});
+ Object.entries(ty).forEach(([k,r])=>{const R=D.ty[k]=D.ty[k]||{n:0,ok:0};R.n+=r.n;R.ok+=r.ok;if(r.s){R.s=(R.s||0)+r.s;R.sn=(R.sn||0)+r.n}});
  const sc=Math.round(ok/E.qs.length*100);E.res={ok,sc,ty,bos:E.ans.filter(x=>x==null).length,dur:Math.round((Date.now()-E.t0)/60000)};
  if(E.m==='d')D.h.push({d:Date.now(),sc,ok,n:E.qs.length,dur:E.res.dur,full:E.full||null});if(E.full){D.full=D.full||{};D.full[E.full]={sc,d:Date.now()}}save();gmDone(E.m==='d'?'ex':'exb',sc);go('sinavr')}
 function sinavr(){$('#cnt').textContent='';const E=EXS;if(!E||!E.res)return go('sinav');const R=E.res,n=E.qs.length,h=HD(),dm=E.m==='d';
  const rows=Object.entries(R.ty).map(([k,r])=>[k,r,Math.round(r.ok/r.n*100)]).sort((a,b)=>a[2]-b[2]);
  $('#main').innerHTML=`<div class="card m3res">${MVSVG(R.sc>=(h.sp||60)?'c':'n',R.sc>=(h.sp||60)?96:72)}<p class="ex" style="margin:0">${E.full?exName(E.full)+' · puanın':dm?'Tahmini puanın':'Sonuç'}</p><p class="big" style="font-size:52px;margin:0">${R.sc}</p><p>${R.ok} doğru · ${n-R.ok-R.bos} yanlış · ${R.bos} boş${dm?` · ${R.dur} dk`:''}</p>${dm&&h.sp?`<p class="ex">${R.sc>=h.sp?`Hedefin olan ${h.sp} puanı geçtin! 🎉`:`Hedefin ${h.sp}: ${Math.ceil((h.sp-R.sc)*n/100)} doğru daha gerekiyordu.`}</p>`:''}</div>
- <div class="card left"><p class="gal" style="margin:0 0 8px">Soru türlerine göre</p>${rows.map(([k,r,p])=>`<div class="exty"><span>${EXT[k][1]} ${EXT[k][0]}</span><span class="tk"><i style="width:${esc(p)}%"></i></span><b>${r.ok}/${r.n}</b></div>`).join('')}
+ <div class="card left"><p class="gal" style="margin:0 0 8px">Soru türlerine göre</p>${rows.map(([k,r,p])=>`<div class="exty"><span>${EXT[k][1]} ${EXT[k][0]}</span><span class="tk"><i style="width:${esc(p)}%"></i></span><b>${r.ok}/${r.n}${r.s?` <small class="ex">${exDk(r.s/r.n)}</small>`:''}</b></div>`).join('')}
+ ${exZamanNot(Object.values(R.ty).reduce((a,r)=>a+(r.s||0),0),n)}
  ${rows.length&&rows[0][2]<70?`<p class="ex" style="margin:10px 0 6px">En çok zorlandığın tür: <b>${EXT[rows[0][0]][0]}</b>. İpucu: ${EXT[rows[0][0]][3]}</p><button class="btn no" id="exw">${EXT[rows[0][0]][0]}: 10 soruluk pratik</button>`:''}</div>
  ${(()=>{const ww=exWrongWords(E);E.ww=ww;return ww.length?`<div class="card left"><p class="gal" style="margin:0 0 6px">📚 Sınav kelimeleri</p><p class="ex" style="margin:0 0 8px">Yanlış yaptığın ya da boş bıraktığın sorularda henüz öğrenmediğin <b>${ww.length}</b> sınav kelimesi geçiyor. Önce soruda sınanan kelimeler gelir; her derste 10 kelime çalışırsın.</p><div class="exvg" style="margin:0 0 10px">${ww.slice(0,14).map(w=>`<span class="exwt">${esc(w.w)}</span>`).join('')}${ww.length>14?`<span class="exwt">+${ww.length-14}</span>`:''}</div><button class="btn" id="exwl">Bu kelimeleri çalış</button></div>`:''})()}<div class="card left"><p class="gal" style="margin:0 0 6px">Cevapların</p><div class="exg">${E.qs.map((q,j)=>`<button data-exr="${esc(j)}" class="${esc(E.ans[j]==null?'':E.ans[j]===q.a?'ok':'no')}">${j+1}</button>`).join('')}</div><div id="exrv"></div></div>
  <button class="btn" id="exa">Sınav merkezine dön</button>`;
@@ -2712,7 +2753,7 @@ function icerikBekle(fn){if(ICERIK_HAZIR)return fn();gmToast('Dersler yükleniyo
 function ilkAcilis(){if(!filt().length){S.f.t='';if(!filt().length)S.f.l=''}
 if(['quiz','fill'].includes(S.m))S.m='test';if(['typing','listen'].includes(S.m))S.m='yaz';if(!['card','test','yaz','match'].includes(S.m))S.m='test';
 if(S.v!==2){S.v=2;S.started=false;save()}
-hud();(()=>{const q=new URLSearchParams(location.search),d=q.get('ders'),e=q.get('ekran');if(d&&GU[d])return gGoUnit(d);const k=q.get('kelime');if(k){YDZ.q=k.slice(0,60);return go('ydsozluk')}if(e==='sinav')return go('sinav');if(e==='sozluk')return go('ydsozluk');go('home')})();}
+hud();(()=>{const q=new URLSearchParams(location.search),d=q.get('ders'),e=q.get('ekran');if(d&&GU[d])return gGoUnit(d);const k=q.get('kelime');if(k){YDZ.q=k.slice(0,60);return go('ydsozluk')}if(e==='sinav')return go('sinav');if(e==='sozluk')return go('ydsozluk');if(e==='tekrar')return go('tekrar');go('home')})();donusOlc();}
 // YDS kelimeleri gerekiyorsa (bkz. ydsGerek) ilk çizimden önce yüklenir; filtre sıfırlama da onları görmeli.
 // Açılışta bir kez: kullanıcının YDS listesine ihtiyacı var mı (alan, hedef ya da önceki YDS ilerlemesi)?
 const YDS_GEREK=ydsGerek();
