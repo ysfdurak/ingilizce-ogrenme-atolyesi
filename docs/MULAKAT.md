@@ -40,6 +40,10 @@ Testleri ve CI'ı baştan kurardım; bu depoda yakın zamana kadar CI yoktu.
 - **Boş soru paketi:** Soru bankası (`exb.js`) eksik yüklenince sıfır soruluk sınavın süresi başlıyor, pratikte sayfa hata veriyordu → `exVar()` soru yoksa sınavı hiç açmaz, uyarı gösterir (denetim D10, `tests/bos_sinav_test.py`) → kullanıcı sayfayı yenilemek zorunda.
 - **Sabit kutulardan FSRS-6'ya (30 Kasım 2026):** Eski sistem Leitner kutusuydu: her doğru cevap kelimeyi bir kutu ileri atar, aralıklar sabittir (10 dk, 1, 3, 7, 21, 60 gün). Kolay kelime de zor kelime de aynı takvimde döner → FSRS-6 (`ts-fsrs` 5.4.2, MIT, `vendor/ts-fsrs`): her kelimenin **kararlılığı** (hatırlama %90'a düşene kadar geçen gün) ve **zorluğu** (1–10) ayrı tutulur. Bir sonraki tekrar, hatırlama olasılığı hedefe (varsayılan %90) indiği güne konur. → Bedel: 72 KB'lık ek betik, kelime başına birkaç alan daha.
 
+- **Üç tekrar kuralından tek motora (8 Aralık 2026):** Kelimeler FSRS ile, dilbilgisi ve deyimler sabit aralıkla dönüyordu; doğru öğrenilen dilbilgisi konusu hiç geri gelmiyordu → bütün türler aynı FSRS kartı, dilbilgisinde birim soru değil konu (her tekrarda ünitenin başka bir sorusu) → Bedel: eski kayıtların göçü ve göç testi; sabit aralık davranışı bitti.
+- **Notu öğrenciye sormamak:** Anki gibi dört düğme yerine not soru türü ve süreden türetilir (yanlış 1, seçerek 2, yazarak 3, hızlı yazarak 4) → öğrenci karar yüküne girmez, tanıma başarısı kararlılığı şişirmez → Bedel: "kolay" eşiği (5 sn) tahmini bir sabit.
+- **Bildirim yerine takvim:** Bildirim sunucusu abonelik kaydı (kişisel veri), anahtar ve zamanlayıcı bakımı ister → telefonun takvimine günlük .ics etkinliği ve 7. gün geri dönüş ölçümü → Bedel: hatırlatma tekrar sayısını bilmez; oran düşük kalırsa bildirim yeniden değerlendirilecek.
+
 ### FSRS katmanı nasıl çalışıyor (`tekrar.js`)
 
 ```

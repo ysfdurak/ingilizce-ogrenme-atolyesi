@@ -23,6 +23,26 @@ Uygulama Türkçe konuşanlar için yazıldığından arayüz Türkçe kalır. �
 | Tekrar ve ilerleme | Tek FSRS-6 tekrar motoru: kelimeler, dilbilgisi konuları, deyimler ve yanlış yapılan sorular aynı "Bugünkü tekrar" oturumunda; tarayıcıda saklanan ilerleme ve dosyadan yedekleme |
 | Sınav hazırlığı | YDS, e-YDS ve YÖKDİL için özgün denemeler ve 4.702 kayıtlı sınav sözlüğü |
 
+## Öğrenme akışı ve tek tekrar motoru (8 Aralık 2026)
+
+Öğrenme deneyimi incelemesinden çıkan iki kök sorun düzeltildi: tekrar üç ayrı kurala bölünmüştü, "neredeyim" sorusuna dört ekran cevap veriyordu.
+
+| Ne | Nasıl | Nerede |
+|---|---|---|
+| **Tek tekrar motoru** | Kelime, dilbilgisi konusu ve yanlış soruları, deyim, kalıp/aile/sık hata/telaffuz/sayılar/yazma ve deneme yanlışları aynı FSRS-6 kartı (`S.kart`); eski sabit aralıklı kuyruklar bir kez göçer, silinmez | `app.js` "Tek tekrar motoru", `kGoc()` |
+| **Otomatik not** | Öğrenci not seçmez: yanlış 1, seçerek doğru 2, yazarak doğru 3, yazarak ve 5 sn'den hızlı 4 | `tekrar.js` `not()` |
+| **Ders içi ilk sınama** | Tanıtımdan hemen sonraki çoktan seçmeli soru zamanlamaya yazılmaz; ilk not yazma adımından | `award()` |
+| **Tekrar borcu** | Bekleyen tekrar günlük hedefin 3 katını aşarsa yeni kelime yarıya, 5 katında sıfıra iner | `yeniKota()` |
+| **Bugün** | Tekrar → Yeni (kelime + ünite adımı) → Uygula (bugünkü kelimelerin hikâyesi ya da 7/30 gün sonra yeniden okuma); başlıkta tahmini süre | `planSteps()` |
+| **Üniteler** | Seviye özeti ve dilbilgisi haritası Üniteler'in sekmeleri; Keşfet'ten kaldırıldı | `unSek()` |
+| **Motivasyon** | Haftada bir seri dondurma, haftalık gün hedefi, kalıcı kelime (kararlılık ≥ 21 gün) | `seriGuncelle()`, `kaliciHafta()` |
+| **Ünite testi** | Okuma/dinleme: metnin kendi İngilizce sorusu; kelime soruları 4 şık; 2 yazma sorusu | `unLQ()`, `unRQ()`, `unTestQs()` |
+| **A1 çekirdek** | 522 çekirdek (241 ünite + 281 çok sık), 725 kelime tema paketinde; YDS hedefinde somut kelimeler eke geçer | `tools/a1-cekirdek.py` → `cekirdek.js` |
+| **Sınav** | Soru başı süre ve 80 soru/180 dk uyarısı; son üç denemeden puan aralığı ve hedef için gereken doğru; YÖKDİL alan kelimeleri | `exSure()`, `exTahmin()`, `exAlanKelime()` |
+| **Hatırlatma** | Bildirim sunucusu yerine günlük takvim etkinliği (.ics) ve kurulu uygulamada simgede tekrar sayısı | `icsIndir()`, `rozetGuncelle()` |
+
+Ölçüm olayları: `donus:ilk`, `donus:7gun`, `donus:30gun`, `hatirlatici:ics`. Testler: `tests/tekrar_motoru_test.py`, `tests/akis_test.py`, `tests/sinav_ozellik_test.py`, `node tools/fsrs-kontrol.mjs`.
+
 ## Dinlemede kaçırılan kelime (Kasım 2026)
 Dinleme sorusunda yanlış şık seçilince kelime yavaş okunur ve "Kaçırdığın kelime" kutusunda yeniden, yavaş ve cümle içinde dinleme düğmeleri çıkar (`missBox`). Derste aynı kelime iki adım sonra boşluk doldurma olarak yeniden sorulur (`lsNext`). Cümle, `altSent()` ile seçilir: kelimenin aynı biçimini içeren, öğrencinin seviyesini en çok bir basamak aşan **başka** bir kelimenin örnek cümlesi; yoksa kelimenin kendi örneği (ekrandaki not buna göre değişir).
 
