@@ -53,5 +53,9 @@ jobs:
         run: python3 tests/sinav_ozellik_test.py "$(which google-chrome)"
       - name: Kurdurma ve geri getirme (kurma kartı, liste düğmesi, paylaş, toparlama, günün kelimesi)
         run: python3 tests/donus_test.py "$(which google-chrome)"
+      - name: İçerik bütünlüğü ve yazma kontrolü (seviye sayıları, kimlik, dikte, sık hata taraması)
+        run: python3 tests/icerik_yazma_test.py "$(which google-chrome)"
+      - name: Kurum paketi (içerik, sunucu örneklerinin CSP'si, ölçüm yalnız resmî adreste)
+        run: python3 tests/kurum_paketi_test.py
       - name: YÖKDİL alan kelimeleri (alan-kelimeleri.js) güncel mi
         run: python3 tools/alan-kelimeleri.py "$(which google-chrome)" --kontrol

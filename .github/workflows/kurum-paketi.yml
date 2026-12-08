@@ -1,0 +1,30 @@
+# Kurum paketi: Actions → Kurum paketi → Run workflow (main). İç ağda yayınlamak için statik dosyaların zip'i,
+# SHA256 özeti ile birlikte GitHub Releases'e "kurum-YYYY-AA-GG" etiketiyle yüklenir.
+# Sürüm numarası yok: canlı site her birleştirmede güncellenir, kurum paketi tarihle anılır.
+name: Kurum paketi
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: kurum-paketi
+jobs:
+  paket:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Yalnız main
+        run: test "$GITHUB_REF_NAME" = main || { echo "Elle çalıştırma yalnız main dalından"; exit 1; }
+      - name: Paket testi
+        run: python3 tests/kurum_paketi_test.py
+      - name: Paketle ve yayımla
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          T="kurum-$(TZ=Europe/Istanbul date +%F)"
+          if gh release view "$T" >/dev/null 2>&1; then echo "$T zaten var; yarın yeniden deneyin ya da eskisini silin"; exit 1; fi
+          bash kurulum/paketle.sh ingilizce-atolyesi-kurum.zip
+          sha256sum ingilizce-atolyesi-kurum.zip > SHA256SUMS.txt
+          gh release create "$T" ingilizce-atolyesi-kurum.zip SHA256SUMS.txt --title "Kurum paketi $T" \
+            --notes "İç ağdaki bir web sunucusuna (IIS, nginx) açılacak statik paket. Kurulum: docs/KURUMA_HAZIR.md. Ölçüm ve dış istek yok."
