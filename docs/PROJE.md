@@ -20,6 +20,7 @@ Bu doküman projeyi kodu açmadan anlatabilmen, mülakatta savunabilmen ve kodda
 | 5.4 Ders akışı | ☐ | ☐ | ☐ |
 | 5.5 A1 çekirdek | ☐ | ☐ | ☐ |
 | 5.6 Sınav merkezi | ☐ | ☐ | ☐ |
+| 5.7 Kurdurma ve geri getirme | ☐ | ☐ | ☐ |
 | 7 Testler | ☐ | ☐ | ☐ |
 
 ## 1. Bir bakışta
@@ -181,6 +182,24 @@ Yeni kelime için: tanıtım → (araya bir başka kelimenin sorusu) → çoktan
 - `exAlanKelime(f)`: seçilen YÖKDİL alanının sorularında diğer alanlara göre öne çıkan 60 sınav kelimesi (örnek sağlık: patient, chronic, medication, symptom…).
 - Deneme yanlışları `x|soru` kartı olarak tekrar motoruna girer (yanlış defteri).
 
+### 5.7 Kurdurma ve geri getirme
+
+**Neden var:** Aramadan gelen ziyaretçi bir konu sayfasını okuyup gidiyordu; kurma düğmesi bağlamsız duruyordu. Geri dönüşün en güçlü nedeni "yarın seni bekleyen bir şey olması"dır.
+
+**İçeride ne oluyor:**
+- `kurulum.js` her sayfada çalışır; `window.dkKur` ile uygulamaya "kurulabilir mi / kur" kapısı açar. Ders sonunda `kurKart()` bunu kullanır.
+- Konu ve kelime sayfasında `listeDugmesi()` doğrudan `localStorage`'daki `kv1` kaydına yazar: konu için `kart['g|a1-05']` (yarın vadeli), kelime için `sr['hamper|verb'].q=1`. Uygulama açılınca bunları kendi motorunda görür.
+- Paylaş hedefi: manifestteki `share_target` metni `?paylas=1&text=…` olarak getirir; `payBul()` önce 2-3 kelimelik kalıp, sonra en üst seviyeli içerik kelimesini seçer (I, the gibi işlev kelimeleri atlanır).
+- Arka planda simge sayısı: service worker `localStorage` okuyamaz. Sayfa vade zamanlarını `ia-durum` önbelleğine yazar (`vadeYaz()`), `sw.js` `periodicsync` olayında sayar ve `setAppBadge` çağırır. Yalnız kurulu uygulamada ve Chrome'un izin verdiği sıklıkta çalışır.
+- Toparlama (`toparla()`): 3+ günlük aradan sonra hatırlama olasılığı en düşük 10 öğe bugün kalır, diğerlerinin vadesi günde 15 olacak şekilde ileri alınır. Benzetme: tatil dönüşü birikmiş siparişleri tek vardiyaya yığmak yerine öncelik sırasıyla günlere dağıtmak.
+- Günün kelimesi (`gununKelimesi()`): hedef YÖKDİL ise alanın 60 kelimesi (`alan-kelimeleri.js`, soru bankasından bir kez hesaplanır), YDS ise sıklığı en yüksek 600 sınav kelimesi, değilse seviyenin çekirdek kelimeleri; gün numarasına göre seçilir, öğrenilmiş olanlar atlanır.
+
+**Yanlış / doğru:** Kurma önerisini sayfa açılır açılmaz göstermek ziyaretçinin henüz değer görmediği anda istemektir; doğrusu ilk ders bittiğinde, "yarın tekrarların hazır" cümlesiyle sormaktır.
+
+**Kontrol soruları:**
+<details><summary>Service worker neden localStorage'dan okumuyor?</summary>Service worker'da localStorage yoktur; yalnız Cache ve IndexedDB vardır. Bu yüzden sayfa yalnız vade zamanlarını önbelleğe yazar.</details>
+<details><summary>Toparlama FSRS'i bozmaz mı?</summary>Vade ileri alınan kartın hatırlama olasılığı biraz daha düşer; FSRS bir sonraki cevapta bunu hesaba katar. Bedel küçük, kazanç (öğrencinin geri gelmesi) büyük.</details>
+
 ### 5a. "Şunu değiştirmek istersem"
 
 | Değişiklik | Dokunulacak yer | Sonra |
@@ -295,4 +314,5 @@ Tek tekrar motoru; otomatik not; tekrar borcu; A1 çekirdek; neden bildirim yok.
 ## 14. Değişiklik günlüğü
 | Tarih | Değişiklik |
 |---|---|
+| 2026-12-08 | Kurdurma ve geri getirme (5.7): ders sonu kurma kartı, konu/kelime sayfasında tekrar listesi, paylaş hedefi, kısayollar, arka planda simge sayısı, toparlama, hedefe göre günün kelimesi (YÖKDİL alanı dahil). |
 | 2026-12-08 | Doküman oluşturuldu. Öğrenme akışı sürümü (PR #27): tek FSRS tekrar motoru, otomatik not, tekrar borcu, Bugün akışı, Üniteler sekmeleri, seri dondurma, ünite testi, A1 çekirdek, metin tekrarı, konuşma hedef ifade, sınav süresi/tahmini/alan kelimeleri, takvim hatırlatıcısı, bildirim gizleme düzeltmesi |

@@ -25,6 +25,20 @@ Uygulama Türkçe konuşanlar için yazıldığından arayüz Türkçe kalır. �
 | Tekrar ve ilerleme | Tek FSRS-6 tekrar motoru: kelimeler, dilbilgisi konuları, deyimler ve yanlış yapılan sorular aynı "Bugünkü tekrar" oturumunda; tarayıcıda saklanan ilerleme ve dosyadan yedekleme |
 | Sınav hazırlığı | YDS, e-YDS ve YÖKDİL için özgün denemeler ve 4.702 kayıtlı sınav sözlüğü |
 
+## Kurdurma ve geri getirme (8 Aralık 2026, ikinci tur)
+
+| Ne | Nasıl |
+|---|---|
+| **Kurma önerisi değer anında** | Ders bitince "Tekrarların yarın hazır, ana ekrana ekle" kartı; kurunca açılanlar listelenir (en çok 3 kez) |
+| **Konu ve kelime sayfasında "Tekrar listeme ekle"** | Aramadan gelen ziyaretçi konuyu (yarın sorulur) ya da YDS kelimesini (öğrenme listesine) ekler; ardından kurma önerisi |
+| **Paylaş menüsünden kelime** | Android'de kurulu uygulamaya herhangi bir uygulamadan metin paylaşılır; içindeki kelime bulunup listeye eklenir (`share_target`) |
+| **Kısayollar** | Simgeye uzun basınca Bugünkü tekrar, Sınav merkezi, YDS sözlüğü |
+| **Simgede sayı arka planda** | Kurulu uygulamada service worker 12 saatte bir vadesi gelen tekrarı sayar (Chrome periyodik eşitleme); sayfa yalnız vade zamanlarını önbelleğe yazar |
+| **Uzun aradan sonra toparlama** | 3+ gün gelmeyen için hatırlama olasılığı en düşük 10 öğe bugün, kalanı günde 15 olarak yayılır; "Hoş geldin" kartı |
+| **Günün kelimesi** | Hedefe göre: YÖKDİL adayına alanının kelimesi (`alan-kelimeleri.js`, `tools/alan-kelimeleri.py`), YDS adayına sık çıkan sınav kelimesi, diğerlerine seviyesinin çekirdek kelimesi |
+
+Ölçüm olayları: `ders:bitti`, `kurulum:kart_goster`, `kurulum:kart_tikla`, `liste:konu`, `liste:kelime`, `paylas:geldi`, `paylas:ekle`, `donus:toparla`, `gunun:goster`, `gunun:ekle`. Ölçüm panelindeki huni: geldi → ilk ders → kurma önerisi → kurdu → 7. gün → 30. gün. Test: `tests/donus_test.py`.
+
 ## Öğrenme akışı ve tek tekrar motoru (8 Aralık 2026)
 
 Öğrenme deneyimi incelemesinden çıkan iki kök sorun düzeltildi: tekrar üç ayrı kurala bölünmüştü, "neredeyim" sorusuna dört ekran cevap veriyordu.

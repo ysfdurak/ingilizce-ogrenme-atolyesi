@@ -30,7 +30,10 @@
   addEventListener('beforeprint',function(){acilan=[].slice.call(document.querySelectorAll('details:not([open])'));acilan.forEach(function(d){d.open=true})});
   addEventListener('afterprint',function(){acilan.forEach(function(d){d.open=false});acilan=[]});
 
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',donusCubugu);else donusCubugu();
+  // Uygulama (app.js) kurma önerisini değer anında, ders sonunda göstermek için: dkKur.mumkun() / dkKur.ac().
+  var dkKur=window.dkKur={mumkun:function(){return false},ac:function(){}};
+  function hazirOlunca(f){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f()}
+  hazirOlunca(donusCubugu);hazirOlunca(listeDugmesi);
 
   var kurulu=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
   if(kurulu){birKez('dk-kurulu-acilis',function(){olay('kurulum:kurulu_acilis')});return}
@@ -41,6 +44,7 @@
   var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   var safari=ios&&!/crios|fxios|edgios/i.test(navigator.userAgent);
   var bekleyen=null,dugme=null;
+  dkKur.mumkun=function(){return !!bekleyen||ios};dkKur.ac=function(){tikla()};
 
   function stil(){
     if(document.getElementById('dk-kurulum-stil'))return;
@@ -50,7 +54,8 @@
       '.dk-kur-ic{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border-radius:20px;font-size:15px}'+
       '.dk-kur-yardim{position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;max-width:460px;margin:0 auto;background:var(--surf,#fff);color:var(--ink,#2b2140);border:1px solid var(--line,#f0e2d4);border-radius:16px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.18);font:16px/1.5 Nunito,system-ui,sans-serif}'+
       '.dk-donus{display:block;max-width:760px;margin:6px auto 0;padding:9px 14px;background:#e7f0ff;color:#1a3d7a;border:1px solid #c9dafc;border-radius:12px;text-decoration:none;font:700 15px Nunito,system-ui,sans-serif}@media (max-width:792px){.dk-donus{margin:6px 16px 0}}'+
-      '.dk-kur-yardim button{float:right;border:0;background:none;font-size:20px;cursor:pointer;color:inherit}';
+      '.dk-kur-yardim button{float:right;border:0;background:none;font-size:20px;cursor:pointer;color:inherit}'+
+      '.dk-liste{margin:10px 0 14px;padding:10px 14px;background:#fff4e6;border:1px solid #f6d8b4;border-radius:12px;font:15px/1.5 Nunito,system-ui,sans-serif}.dk-liste button{font:800 15px Nunito,system-ui,sans-serif;cursor:pointer;border:0;border-radius:10px;padding:7px 12px;background:#c2410c;color:#fff;margin-right:6px}.dk-liste .dk-kur-k{background:none;color:#1a6fd8;padding:0;text-decoration:underline}.dk-liste a{color:#1a6fd8;font-weight:800}';
     document.head.appendChild(s);
   }
 
@@ -98,14 +103,34 @@
   // kelimeleri hatırlat: geri dönüşün en güçlü nedeni. Kayıt bu tarayıcıda, aynı adreste; dışarı bir şey gitmez.
   function donusCubugu(){
     var ust=document.querySelector('header.top');if(!ust||document.querySelector('.dk-donus'))return;
-    var d=kayit();if(!d||!d.sr)return;var simdi=Date.now(),n=0;
-    for(var k in d.sr){var x=d.sr[k];if(x&&x.b>0&&x.due&&x.due<=simdi)n++}
+    var d=kayit();if(!d||(!d.sr&&!d.kart))return;var simdi=Date.now(),n=0;
+    for(var k in d.sr||{}){var x=d.sr[k];if(x&&x.b>0&&x.due&&x.due<=simdi)n++}
+    for(var j in d.kart||{}){var y=d.kart[j];if(y&&y.due&&y.due<=simdi)n++}
     if(!n)return;stil();
-    var c=document.createElement('a');c.className='dk-donus';c.href=KOK+'?utm_source=donus';
-    c.innerHTML='🔁 Tekrar zamanı gelen <b>'+n+' kelimen</b> var · Uygulamada tekrar et ›';
+    var c=document.createElement('a');c.className='dk-donus';c.href=KOK+'?ekran=tekrar&utm_source=donus';
+    c.innerHTML='🔁 Tekrar zamanı gelen <b>'+n+'</b> öğen var · Uygulamada tekrar et ›';
     c.addEventListener('click',function(){olay('donus:tikla')});
     ust.insertAdjacentElement('afterend',c);birKez('dk-donus-gor',function(){olay('donus:goster')});
   }
+
+  // Konu ve YDS kelime sayfasında "Tekrar listeme ekle" (Aralık 2026): aramadan gelen ziyaretçiye geri dönmek için bir sebep.
+  // Konu: uygulamadaki dilbilgisi konu kartı (g|ünite), yarın sorulur. Kelime: öğrenme listesi (sıradaki derste ilk gelir).
+  // Kayıt bu tarayıcıda (kv1); dışarı yalnız olay adı gider (liste:konu, liste:kelime).
+  function listeDugmesi(){
+    var yol=location.pathname,m=yol.match(/\/dilbilgisi\/([abc][12]-\d\d)-[^/]+\/?(index\.html)?$/),h1=document.querySelector('h1');
+    if(!h1||document.querySelector('.dk-liste'))return;
+    var tur,anahtar;if(m){tur='konu';anahtar='g|'+m[1]}else if(h1.getAttribute('data-kelime')){tur='kelime';anahtar=h1.getAttribute('data-kelime')}else return;
+    stil();var d=kayit()||{},var_=tur==='konu'?!!(d.kart&&d.kart[anahtar]):!!(d.sr&&d.sr[anahtar]);
+    var k=document.createElement('div');k.className='dk-liste';
+    function yaz(){k.innerHTML=var_?'✓ <b>Tekrar listende.</b> '+(tur==='konu'?'Zamanı gelince uygulamada bu konudan soru gelir.':'Sıradaki kelime dersinde ilk sırada.')+' <a href="'+KOK+'?ekran=tekrar">Uygulamayı aç ›</a>'
+      :'<button type="button">🔁 Tekrar listeme ekle</button> <span>'+(tur==='konu'?'Yarın bu konudan birkaç soru sorulur; unutmadan pekişir.':'Bu kelime uygulamadaki öğrenme listene girer.')+'</span>';
+      var b=k.querySelector('button');if(b)b.onclick=ekle}
+    function ekle(){var x=kayit()||{};try{if(tur==='konu'){x.kart=x.kart||{};if(!x.kart[anahtar])x.kart[anahtar]={b:0,due:Date.now()+864e5,w:0}}
+      else{x.sr=x.sr||{};var s=x.sr[anahtar]||(x.sr[anahtar]={b:0,due:0,w:0});s.q=1}
+      localStorage.setItem('kv1',JSON.stringify(x))}catch(e){return}
+      var_=true;yaz();olay('liste:'+tur);
+      if(dkKur.mumkun())k.insertAdjacentHTML('beforeend','<p style="margin:8px 0 0">📲 Zamanı gelince kolayca dönmek için <button type="button" class="dk-kur-k">uygulamayı ana ekrana ekle</button></p>'),k.querySelector('.dk-kur-k').onclick=function(){olay('kurulum:kart_tikla');dkKur.ac()}}
+    yaz();h1.insertAdjacentElement('afterend',k)}
 
   addEventListener('beforeinstallprompt',function(e){
     e.preventDefault();bekleyen=e;

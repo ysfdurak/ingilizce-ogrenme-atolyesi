@@ -89,7 +89,7 @@ ${ld.map(x => `<script type="application/ld+json">${JSON.stringify(x).replace(/<
 </head><body>
 <header class="top"><a class="brand" href="${R}"><img src="${R}favicon.svg" width="30" height="30" alt="">İngilizce Öğrenme Atölyesi</a><a class="go" href="${R}">Uygulamayı aç</a></header>
 <main><nav class="crumb" aria-label="Konum"><a href="${R}">İngilizce Öğrenme Atölyesi</a> › <a href="../../">YDS kelimeleri</a> › <a href="../">${H.toUpperCase()}</a> › ${esc(w.w)}</nav>
-<h1 lang="en">${esc(w.w)}</h1><p class="sub">${esc(tur)} · ${esc(w.l)} seviye${alan ? ' · ' + esc(alan) : ''} · YDS ve YÖKDİL'de sık çıkan kelime</p>
+<h1 lang="en" data-kelime="${esc(w.w + "|" + w.p)}">${esc(w.w)}</h1><p class="sub">${esc(tur)} · ${esc(w.l)} seviye${alan ? ' · ' + esc(alan) : ''} · YDS ve YÖKDİL'de sık çıkan kelime</p>
 <div class="ozet"><b>Kısaca</b><ul><li><b lang="en">${esc(w.w)}</b> Türkçede <b>${esc(w.tr)}</b> demektir.</li><li lang="en">${esc(w.en)}</li></ul></div>
 ${(w.syn || []).length ? `<h2>Eş anlamlıları</h2><p lang="en">${w.syn.map(x => bag(x, '../../')).join(', ')}</p><p class="m">Sınavda boşluk doldurma ve eş anlam sorularında bu kelimeler sıkça birbirinin yerine sorulur.</p>` : ''}
 <h2>Örnek cümleler</h2><ul class="eg">${ornekler.map(([en, tr]) => `<li lang="en">${esc(en)}<span lang="tr">${esc(tr)}</span></li>`).join('')}</ul>
