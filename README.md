@@ -139,6 +139,8 @@ Bu proje [PolyForm Shield 1.0.0](LICENSE.md) lisansıyla yayınlanır. Kaynak ko
 - Üçüncü taraf bileşenler kendi lisanslarına tabidir.
 - Kelime listeleri gibi üçüncü taraf kaynaklar ve koşulları: [UCUNCU-TARAF.md](UCUNCU-TARAF.md).
 
+**Kurumda kurulum:** iç ağdaki bir web sunucusuna (IIS, nginx) açılan statik paket; Docker, veritabanı ve hesap gerekmez, ölçüm ve dış istek yoktur. Paket: [Releases](https://github.com/ysfdurak/ingilizce-ogrenme-atolyesi/releases) (`kurum-YYYY-AA-GG`), rehber: [docs/KURUMA_HAZIR.md](docs/KURUMA_HAZIR.md).
+
 Kurumunuzda kullanıyorsanız haber verirseniz sevinirim: kurulumda yardımcı olabilir, kurumunuza özel ihtiyaçları birlikte değerlendirebiliriz. İletişim: iletisim@ysfdurak.com
 
 ### License (English)

@@ -238,6 +238,8 @@ Yeni kelime için: tanıtım → (araya bir başka kelimenin sorusu) → çoktan
 
 Sunucu yok. `main` dalına her birleştirmede Cloudflare Workers derler ve yayınlar (`wrangler.jsonc`, `cf-derleme.yml` bildirimi). Başlıklar `_headers` dosyasında (CSP yalnız ölçüm adresine açık). Ortak altyapı: ysfdurak.com `docs/ogrenme/kitapcik/cloudflare.md`, `pwa-mobil.md`.
 
+**Kurumda kurulum:** statik olduğu için Docker paketi yok; `.assetsignore` dışındaki dosyalar zip'lenir (`kurulum/paketle.sh`), iç ağdaki nginx ya da IIS'e açılır. Örnek sunucu ayarları `_headers` ile aynı CSP'yi taşır ama ölçüm adresini içermez; ölçüm kodu zaten yalnız resmî adreste yüklenir. **Neden Docker değil:** sunucu tarafında çalışan kod yok; nginx imajı eklemek kuruma yalnız bakım yükü getirirdi. Ayrıntı: `docs/KURUMA_HAZIR.md`.
+
 ## 7. Testler ve kontroller
 
 | Kontrol | Ne doğrular | Komut |
@@ -337,6 +339,7 @@ Tek tekrar motoru; otomatik not; tekrar borcu; A1 çekirdek; neden bildirim yok.
 ## 14. Değişiklik günlüğü
 | Tarih | Değişiklik |
 |---|---|
+| 2026-12-08 | Kurum paketi: `kurulum/paketle.sh`, nginx ve IIS örnekleri (CSP canlıyla eş, ölçüm adresi yok), `docs/KURUMA_HAZIR.md`, elle çalıştırılan Release iş akışı, `tests/kurum_paketi_test.py`. |
 | 2026-12-08 | İçerik genişletme ve yazma kontrolü (5.8): A1 10 hikâye, 6 sık hata, 4 kalıp, 2 telaffuz seti; B1/B2 20 dinleme; 15 kurallı sık hata taraması ve görev kalıbı sayımı; ölü `*_old` işlevleri silindi; `tests/icerik_yazma_test.py`. |
 | 2026-12-08 | Kurdurma ve geri getirme (5.7): ders sonu kurma kartı, konu/kelime sayfasında tekrar listesi, paylaş hedefi, kısayollar, arka planda simge sayısı, toparlama, hedefe göre günün kelimesi (YÖKDİL alanı dahil). |
 | 2026-12-08 | Doküman oluşturuldu. Öğrenme akışı sürümü (PR #27): tek FSRS tekrar motoru, otomatik not, tekrar borcu, Bugün akışı, Üniteler sekmeleri, seri dondurma, ünite testi, A1 çekirdek, metin tekrarı, konuşma hedef ifade, sınav süresi/tahmini/alan kelimeleri, takvim hatırlatıcısı, bildirim gizleme düzeltmesi |
