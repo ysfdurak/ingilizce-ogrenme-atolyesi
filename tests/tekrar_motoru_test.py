@@ -36,7 +36,9 @@ with sync_playwright() as p:
     n=pg.evaluate("RVQ&&RVQ.qs.length"); tur=pg.evaluate("RVQ.qs.map(x=>x.w?'kelime':x.key.split('|')[0])")
     ok('oturum karışık: kelime ve kelime dışı türler birlikte', n and n<=20 and 'kelime' in tur and any(t!='kelime' for t in tur), tur)
     once=pg.evaluate("JSON.stringify(S.kart)")
-    for i in range(n):
+    # Bazı soru türleri ilk tıklamada ilerlemeyebilir (yazma kutusu, ses): sabit sayı değil koşul beklenir (hata defteri: sabit süre değil koşul).
+    for i in range(n*3):
+        if pg.evaluate("RVQ.i>=RVQ.qs.length"): break
         pg.evaluate("""()=>{const o=document.querySelector('#m3card .opt, #m3card [data-qo]');if(o){o.click();return}
           const inp=document.querySelector('#m3card input');if(inp){inp.value='xyz';const b=document.querySelector('#m3card .btn');if(b)b.click();return}
           const any=document.querySelector('#m3card button');if(any)any.click()}""")
