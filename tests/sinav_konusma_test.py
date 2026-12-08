@@ -66,7 +66,10 @@ with sync_playwright() as p:
     r=pg.evaluate("async()=>{await sesManYukle();return LSD.filter(x=>!LSDSES[x.id]||LSDSES[x.id].length!==x.x.length).map(x=>x.id)}")
     ok('doğal ses: bütün dinleme metinleri', not r, r[:5])
     # kamera (OCR) — yalnız kütüphanenin yüklendiğini dene (tanıma ağır)
-    r=pg.evaluate("async()=>{await ocrYukle();return typeof Tesseract!=='undefined'}"); ok('kamera: OCR kütüphanesi yükleniyor', r)
+    # kamera (OCR): tuvale yazılan metin cihazda tanınmalı. Kütüphane kendi seçtiği çekirdek dosyasını isterse (ör. relaxed SIMD) burada düşer.
+    r=pg.evaluate("""async()=>{const c=document.createElement('canvas');c.width=900;c.height=200;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,900,200);x.fillStyle='#000';x.font='40px serif';x.fillText('The researchers were reluctant',20,80);x.fillText('to abandon their hypothesis.',20,150);
+      const bl=await new Promise(r=>c.toBlob(r,'image/png'));const t=await ocrTani(bl);return ocrKelimeler(t).map(o=>o.w.w)}""")
+    ok('kamera: fotoğraftaki kelimeler tanınıyor', 'reluctant' in r and 'hypothesis' in r, r)
     ok('sayfa hatası yok', not hatalar, hatalar[:3])
     b.close()
 srv.shutdown(); print(f'{sum(sonuc)}/{len(sonuc)}'); sys.exit(0 if all(sonuc) else 1)
