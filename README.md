@@ -8,6 +8,8 @@ Türkçe konuşan kullanıcıların seviyelerine uygun içeriği bulmasını, ke
 ![İngilizce Öğrenme Atölyesi — A1–C2](og.png)
 
 
+**Proje rehberi (yaşayan doküman):** [docs/PROJE.md](docs/PROJE.md): mimari, tekrar motoru dersi, testler, sorun giderme.
+
 **Projeyi anlatırken:** Mülakatta sorulabilecek 10 soru, kısa cevaplar ve verilen kararlar (sorun → karar → bedel): [docs/MULAKAT.md](docs/MULAKAT.md).
 
 ## İngilizce tanıtım turu

@@ -1,0 +1,298 @@
+# İngilizce Atölyesi: proje rehberi (yaşayan doküman)
+
+Bu doküman projeyi kodu açmadan anlatabilmen, mülakatta savunabilmen ve kodda değişiklik yapabilmen için yazıldı. Her kod değişikliğinde aynı commit'te güncellenir. Mülakat kartı ayrı: [MULAKAT.md](MULAKAT.md). İngilizce tanıtım turu: [INGILIZCE-TUR.md](INGILIZCE-TUR.md).
+
+## 0. Nasıl okunur
+
+| Katman | Süre | Okunacak bölümler |
+|---|---|---|
+| Özet | 15 dk | 1, 2, 3, 9 |
+| Tur | 1 saat | + 4, 5 (5.1 tekrar motoru), 7 |
+| Derin | birkaç oturum | + 5.2–5.6, 7a–7c, 10–11a |
+
+İlerleme tablosu (doldurdukça işaretle):
+
+| Bölüm | Okudum | Kendi cümlemle anlattım | Bozup düzelttim |
+|---|---|---|---|
+| 5.1 Tek tekrar motoru | ☐ | ☐ | ☐ |
+| 5.2 Otomatik not | ☐ | ☐ | ☐ |
+| 5.3 Bugün planı | ☐ | ☐ | ☐ |
+| 5.4 Ders akışı | ☐ | ☐ | ☐ |
+| 5.5 A1 çekirdek | ☐ | ☐ | ☐ |
+| 5.6 Sınav merkezi | ☐ | ☐ | ☐ |
+| 7 Testler | ☐ | ☐ | ☐ |
+
+## 1. Bir bakışta
+
+| | |
+|---|---|
+| **Ne** | Türkçe konuşanlar için A1–C2 İngilizce öğrenme ve YDS, e-YDS, YÖKDİL hazırlık uygulaması |
+| **Kimin için** | Kendi başına çalışan yetişkin; sınava hazırlanan akademisyen ve kamu çalışanı |
+| **Canlı** | https://ingilizce-atolyesi.ysfdurak.com/ (İngilizce tur: `?lang=en`) |
+| **Depo** | https://github.com/ysfdurak/ingilizce-ogrenme-atolyesi |
+| **Tür** | Statik (sunucu yok), Cloudflare Workers statik varlık, PWA |
+| **Veri** | Yalnız tarayıcıda (`localStorage`, anahtar `kv1`); dosyaya yedek |
+| **Durum** | [DURUM.md](../DURUM.md) |
+
+İçerik: 75 tema ünitesi, 193 dilbilgisi konusu, 15.000'den fazla kelime ve kalıp, 155 hikâye, 175 diyalog, 1.168 özgün sınav sorusu, 4.702 kayıtlı YDS sözlüğü.
+
+## 2. Sorun ve kullanıcının kararları
+
+**Sorun:** İngilizce uygulamalarının çoğu ya oyun gibi kelime ezberletir ya da sınav sorusu yığar. Türk öğrencinin asıl ihtiyacı (hatanın nedenini Türkçe anlamak, öğrendiğini unutmamak, sınavda süreyi yönetmek) dağınık kalır.
+
+**Ürün sahibinin (senin) kararların:**
+- Hesap yok, veri cihazda: gizlilik yüksek, kurulum sıfır. Bedel: cihaz değişince yedek dosyası gerekir.
+- YDS/YÖKDİL bölümü öncelikli; sorular özgün, ÖSYM sorusu kopyalanmaz.
+- Arayüz Türkçe kalır; İngilizce okuyana yalnız tanıtım turu (`?lang=en`).
+- Bildirim sunucusu kurulmaz (Aralık 2026): kişisel veri ve bakım yükü getirir; yerine takvim hatırlatıcısı ve geri dönüş ölçümü (bkz. 2a).
+- Bütün tekrar tek motorda (Aralık 2026): kelime, dilbilgisi, deyim ve yanlış sorular aynı kurala bağlı.
+- A1 kelime listesi çekirdek + ek paket; Cambridge ve Oxford yalnız referans, liste açık lisanslı CEFR-J'den.
+
+### 2a. Öğrenme deneyimi incelemesi (8 Aralık 2026)
+Kullanıcı gözüyle incelemede iki kök sorun bulundu: tekrar üç ayrı kurala bölünmüştü (doğru öğrenilen dilbilgisi konusu bir daha gelmiyordu) ve "neredeyim" sorusuna dört ekran farklı sayı veriyordu. Bulgular ve kararlar Claude Doc'ta ("İngilizce Atölyesi: Öğrenme Deneyimi Analizi ve İyileştirme Önerileri"); uygulanan değişiklikler PR #27.
+
+## 3. Mimari ve veri akışı
+
+```mermaid
+flowchart LR
+  T[Tarayıcı] -->|ilk açılış| CF[Cloudflare Workers<br/>statik dosyalar]
+  CF --> IDX[index.html<br/>hazır ilk ekran]
+  IDX -->|ilk boyamadan sonra| JS[config.js · ts-fsrs · tekrar.js · cekirdek.js · app.js]
+  JS -->|ilk etkileşimde| VERI[veri/*.js<br/>dilbilgisi, okuma, konuşma…]
+  JS -->|sınav ekranında| EXB[exb.js soru bankası]
+  JS -->|gerekince| YDS[veri/yds.js sözlük]
+  JS <--> LS[(localStorage kv1)]
+  JS -->|yalnız olay adı| OLC[olcum.ysfdurak.com]
+  SW[sw.js service worker] -. çevrimdışı önbellek .- JS
+```
+
+Sunucu yok: her şey tarayıcıda çalışır. Cloudflare yalnız dosyaları dağıtır. Ölçüme kelime, cevap ya da kimlik gitmez; yalnız ekran ve olay adı.
+
+### 3a. Veri modeli (tek nesne: `S`)
+
+| Alan | Ne tutar | Örnek |
+|---|---|---|
+| `S.sr['kelime\|tür']` | Kelimenin FSRS kartı | `{b:4, due:1733…, w:1, r:5, f:{s:12.4, d:5.1, st:2, n:5, l:1, lr:…}}` |
+| `S.kart['tür\|kimlik']` | Kelime dışı her şeyin FSRS kartı | `'g\|a1-01'` (dilbilgisi konusu), `'gq\|a1-01\|3'` (yanlış soru), `'i\|break the ice'`, `'x\|k001\|-1'` (deneme yanlışı) |
+| `S.gr[ünite]` | Dilbilgisi ünitesi en iyi puanı | `{best:90,last:90,at:…}` |
+| `S.mt['st\|hikâye']` | Metin tekrarı (7/30 gün) | `{n:0,due:…}` |
+| `S.gm` | XP, günlük olaylar, rozetler | `ev['2026-12-08']={kel:1,rv:1}` |
+| `S.streak, S.last, S.dond` | Seri ve haftalık dondurma | `S.dond` = kullanıldığı haftanın pazartesisi |
+| `S.hd` | Hedef (YDS, sınav tarihi, puan, YÖKDİL alanı) | `{w:'yds',st:'yok',sp:70,sf:'saglik'}` |
+
+FSRS kartındaki `f.s` **kararlılık**tır: hatırlama olasılığının %90'a düşmesine kadar geçen gün. `f.d` zorluk (1–10), `f.l` unutma sayısı. `b` (0–6) eski "kutu" değeridir; artık kararlılıktan hesaplanır ve "öğrenildi" sayımı (`b>=4` ≈ 7 gün) için kullanılır.
+
+**Neden tek nesne?** Yedek dosyası ve adres taşıma (`tasima.js`) tek bir JSON'u taşır. Bedel: büyüdükçe her kayıtta bütün nesne yazılır (bugün birkaç yüz KB, sorun değil).
+
+## 4. Teknoloji seçimleri
+
+| Seçim | Neden | Elenen alternatif ve nedeni |
+|---|---|---|
+| Derlemesiz HTML/CSS/JS | Bağımlılık ve derleme adımı yok, her dosya doğrudan yayında | React/Vite: bu boyutta getirisi düşük, derleme hattı ister |
+| Cloudflare Workers (statik) | Ücretsiz, küresel dağıtım, `_headers` ile CSP | GitHub Pages: başlık ayarı yok (eski adres yönlendiriyor) |
+| FSRS-6 (`ts-fsrs`, MIT) | Her öğe için ayrı kararlılık ve zorluk; açık kaynak, araştırmayla doğrulanmış | Leitner kutuları: kolay ve zor kelime aynı takvimde döner; SM-2: tek "kolaylık" çarpanı, aşırı tekrar |
+| `localStorage` | Hesapsız, gizli, çevrimdışı | IndexedDB: daha büyük veri için gerekirdi; sunucu + hesap: gizlilik sözünü bozar |
+| Tarayıcı seslendirmesi (Web Speech) | Ücretsiz, çevrimdışı | Kayıtlı ses: telif ve depolama; bulut TTS: maliyet ve anahtar |
+| Takvim hatırlatıcısı (.ics) | Sunucusuz, izin istemez | Web Push: VAPID anahtarı, abonelik kaydı (kişisel veri), zamanlayıcı izleme |
+
+## 5. Kod turu
+
+### 5.1 Tek tekrar motoru
+
+**Neden var:** Eskiden üç kural vardı: kelime FSRS, dilbilgisi/deyim/diğer sabit 10 dk–1–3–7–21 gün. Dilbilgisinde yalnız yanlış soru kuyruğa giriyor, beş doğrudan sonra siliniyordu. Sonuç: %100 ile bitirilen konu hiç geri gelmiyordu.
+
+**Kavram:** Depoda FIFO ile ilk giren mal önce çıkar; tekrar motorunda ise "son kullanma tarihi" en yakın olan önce gelir. Her öğenin kendi raf ömrü (kararlılık) var; ürünü her "denetlediğinde" (doğru cevap) raf ömrü uzar, bozuk çıkarsa (yanlış) kısa sürede yeniden denetlenir.
+
+```mermaid
+flowchart TD
+  C[Cevap] --> N[Not: soru türü + süre<br/>SRF.not]
+  N --> P[SRF.puanla<br/>FSRS-6 zamanlayıcı]
+  P --> K[(S.sr / S.kart<br/>due, kararlılık)]
+  K --> D{due <= şimdi?}
+  D -->|evet| RV[Bugünkü tekrar oturumu]
+  D -->|hayır| B[Bekler]
+```
+
+**İçeride ne oluyor** (`app.js`, "Tek tekrar motoru"):
+
+```js
+function kRec(k,ok,tip){if(!k)return;const Q=KS(),c=Q[k]||(Q[k]={b:0,due:0,w:0}),now=Date.now();c.r=(c.r||0)+1;if(!ok)c.w=(c.w||0)+1;
+ if(!(typeof SRF!=='undefined'&&SRF.hazir()&&SRF.puanla(c,ok,now,S.rr,kNot(ok,tip)))){c.b=ok?Math.min(6,(c.b||0)+1):0;c.due=now+(ok?IV[c.b]:0)}
+ if(!ok)c.due=now+6e5;save()}
+```
+- `KS()` kart deposunu (`S.kart`) verir; kart yoksa boş kart açılır.
+- `c.r` tekrar sayısı, `c.w` yanlış sayısı.
+- `SRF.puanla` FSRS'i çağırır ve kartı yerinde günceller; kütüphane yüklenemediyse eski kutu kuralına düşülür (yedek yol).
+- Yanlışta kart 10 dakika sonraya çekilir (`6e5` ms): aynı oturumda yeniden sorulabilsin.
+
+Göç (`kGoc`): eski kuyruklar (`S.grq`, `S.idq`, `S.rq`) bir kez karta çevrilir; eski kutu basamağı `b` olarak verilir, FSRS'in içe alma kuralı onu kararlılığa çevirir. Eski kayıtlar silinmez (geri dönüş için). %80 ile bitmiş üniteler için konu kartı 1–7 gün arasına dağıtılarak açılır (hepsi aynı güne yığılmasın).
+
+Dilbilgisinde birim **konu**dur: `g|ünite` kartı vadesi gelince `gKonuSoru()` ünitenin çeviri olmayan rastgele bir sorusunu seçer. Aynı soruyu ezberlemek ölçülmez.
+
+**Karar ve sonucu:** Tek motor → Tekrar ekranında tek düğme, tek sayı. Bedel: göç kodu ve testi; "5 doğrudan sonra listeden çıkma" davranışı bitti (kartlar aralığı uzayarak kalır).
+
+**Yanlış / doğru:**
+```js
+// Yanlış: her bölüm kendi kuyruğunu kurar, doğru bilineni siler
+if(ok){e.s++;if(e.s>=5)delete Q[k]}
+// Doğru: aynı motora yaz, aralık FSRS'ten
+kRec('gq|'+uid+'|'+i, ok)
+```
+
+**Kendin dene:** Uygulamayı aç, F12 → Console: `Object.keys(S.kart).slice(0,10)` ve `rvCounts()`.
+
+**Kontrol soruları:**
+<details><summary>Konu kartı neden her seferinde farklı soru sorar?</summary>Aynı soruyu ikinci kez bilmek ezber olabilir; konuyu bildiğini ölçmek için yeni soru gerekir.</details>
+<details><summary>Yanlış cevapta kart neden FSRS'in verdiği tarihe değil 10 dakika sonraya konur?</summary>FSRS kısa süreli tekrar kapalı (`enable_short_term:false`); oturum içi yeniden sorma uygulamanın işidir.</details>
+
+### 5.2 Otomatik not (`tekrar.js` `not()`)
+
+FSRS dört not bekler (Again, Hard, Good, Easy). Anki bunu öğrenciye sorar; burada soru türü ve süreden türetilir:
+
+| Durum | Not | Neden |
+|---|---|---|
+| Yanlış | 1 Again | unutuldu |
+| Çoktan seçmeli doğru | 2 Hard | tanımak hatırlamaktan kolay; kararlılığı şişirmesin |
+| Yazarak doğru | 3 Good | gerçek hatırlama |
+| Yazarak, 5 sn'den hızlı doğru | 4 Easy | akıcı hatırlama |
+
+`HIZLI_MS = 5000` tahmini bir sabittir [doğrulanacak: gerçek kullanımda cevap süresi dağılımına bakılmalı]. Ders içi ilk sınama (tanıtımdan hemen sonraki soru) zamanlamaya yazılmaz (`award()` içinde `ic`): ilk not dersin yazma adımından gelir.
+
+### 5.3 Bugün planı (`planSteps()`)
+
+Sıra: **Tekrar → Yeni (kelime + ünite adımı) → Uygula (hikâye ya da 7/30 gün sonra yeniden okuma) → hedefe özel adım (YDS denemesi vb.)**. Her adımın `m` (dakika) değeri plan başlığında toplanır.
+
+Tekrar borcu (`yeniKota()`): bekleyen tekrar günlük yeni hedefin 3 katını aşarsa yeni kelime yarıya, 5 katını aşarsa sıfıra iner. Benzetme: rampada bekleyen mal varken yeni sipariş kabul etmemek.
+
+Seri (`seriGuncelle()`): dün çalışılmadıysa ve bu hafta dondurma kullanılmadıysa seri korunur. Kalıcı kelime: kararlılık ≥ 21 gün.
+
+### 5.4 Ders akışı (`lessonPlan()`, `runStep()`)
+
+Yeni kelime için: tanıtım → (araya bir başka kelimenin sorusu) → çoktan seçmeli → yazma. Vadesi gelen kelimeler rastgele türde (seçme, yazma, dinleme, dikte, boşluk) araya karılır. Yanlış cevap 2–4 adım sonra yeniden sorulur; dinlemede kaçırılan kelime başka bir cümlede ve başka bir sesle gelir (`lnew`, `altSent`).
+
+### 5.5 A1 çekirdek ve ek paketler
+
+`tools/a1-cekirdek.py` A1 kayıtlarını ikiye ayırır: ünite kelimeleri (`u`, 241) + ünitede olmayan çok sık kelimeler (`s`, 281, wordfreq Zipf ≥ 5,5). Kalan 725 kelime tema paketidir. Saf sıklık kullanılmadı: carrot, waiter, cloudy gibi somut kelimeler sıklıkta düşük ama A1'de gerekli. `wEk(w)` günlük derste ek kelimeyi dışarıda tutar (`nwHavuz`), konu seçilince serbest bırakır; YDS hedefinde somut temalar da eke geçer.
+
+### 5.6 Sınav merkezi
+
+- `exSure()`: her soru ekranında geçen süre o sorunun hanesine eklenir; sonuçta tür başına dk/soru ve "80 soru 180 dakikaya sığar mı" notu (soru başı 2,25 dk).
+- `exTahmin()`: son üç denemenin aralığı; hedef puan için gereken doğru (puan = doğru × 1,25).
+- `exAlanKelime(f)`: seçilen YÖKDİL alanının sorularında diğer alanlara göre öne çıkan 60 sınav kelimesi (örnek sağlık: patient, chronic, medication, symptom…).
+- Deneme yanlışları `x|soru` kartı olarak tekrar motoruna girer (yanlış defteri).
+
+### 5a. "Şunu değiştirmek istersem"
+
+| Değişiklik | Dokunulacak yer | Sonra |
+|---|---|---|
+| Yeni bir tekrar türü | `kSoru()` (soru kurucu), `RQP`/`RVSRC`, kaydı yazan yer `kRec('tür|id',ok)` | `tests/tekrar_motoru_test.py` |
+| "Kolay" süre eşiği | `tekrar.js` `HIZLI_MS` | `node tools/fsrs-kontrol.mjs` |
+| Tekrar borcu eşikleri | `yeniKota()` | `tests/tekrar_motoru_test.py` |
+| Bugün adımı eklemek | `planSteps()` (adıma `m` ver) | `tests/akis_test.py` |
+| A1 çekirdek eşiği | `tools/a1-cekirdek.py` `ESIK` → betiği çalıştır | `--kontrol` |
+| Önbelleğe giren dosya değişti | `sw.js` `CACHE` adını artır | `node tools/sw-kontrol.mjs` |
+
+## 6. Sunucu ve yayın
+
+Sunucu yok. `main` dalına her birleştirmede Cloudflare Workers derler ve yayınlar (`wrangler.jsonc`, `cf-derleme.yml` bildirimi). Başlıklar `_headers` dosyasında (CSP yalnız ölçüm adresine açık). Ortak altyapı: ysfdurak.com `docs/ogrenme/kitapcik/cloudflare.md`, `pwa-mobil.md`.
+
+## 7. Testler ve kontroller
+
+| Kontrol | Ne doğrular | Komut |
+|---|---|---|
+| FSRS katmanı | not kuralı, aralık sırası Hard < Good < Easy, eski kutu göçü | `node tools/fsrs-kontrol.mjs` |
+| Tek tekrar motoru | göç, karışık oturum, ders içi sınama, tekrar borcu, deneme yanlışı | `python3 tests/tekrar_motoru_test.py` |
+| Bugün akışı | plan sırası, Üniteler sekmeleri, bildirim gizlenmesi, seri dondurma, ünite testi, A1 çekirdek, metin tekrarı | `python3 tests/akis_test.py` |
+| Sınav ve hatırlatıcı | soru başı süre, puan tahmini, alan kelimeleri, .ics, geri dönüş olayı | `python3 tests/sinav_ozellik_test.py` |
+| Taşıma, dinleme, boş sınav | önceki sürümlerden | `tests/*.py` |
+| İçerik denetimleri | CEFR, konu ve YDS kelime sayfaları, soru bankası, A1 çekirdek | `node tools/*.mjs --kontrol`, `python3 tools/a1-cekirdek.py --kontrol` |
+
+Hepsi CI'da (`kontroller.yml`) her PR'da koşar. Chrome testleri Playwright ile yerel bir sunucu açar, `localStorage`'a eski kayıt koyup göçü dener.
+
+**Örneklem (8 Aralık 2026):**
+
+| Adım | Beklenen | Gözlenen | Durum |
+|---|---|---|---|
+| Yeni kullanıcı "1 dakikalık örnek" | önce 3 kelime tanıtılır | 9 adımlık ders, ilki tanıtım | ✓ |
+| Tekrar ekranı, hiç kayıt yok | yön veren boş durum | "İlk tekrarların… Kelime dersine başla" | ✓ |
+| Eski kayıtlı kullanıcı | kartlara göç, veri kaybı yok | 6 kart, eski kayıtlar yerinde | ✓ |
+| Canlı sürüm | yeni önbellek adı ve dosya | `sw.js` v22, `cekirdek.js` listede | ✓ |
+| 390 px bildirim | kaybolunca görünmez | düzeltildi (önce alt menüyü örtüyordu) | ✓ |
+
+### 7a. Ölçülmüş sayılar
+- `app.js` gzip ≈ 703 KB (önceki sürüm ≈ 694 KB). İçerik `veri/` altında ≈ 7,5 MB (sıkıştırmasız), ilk etkileşimde iner.
+- Yük: statik site; istemci performansı haftalık ortak iş akışında ölçülür [doğrulanacak: son ölçüm değeri ysfdurak.com `araclar/istemci` raporundan alınmalı].
+- Geri dönüş oranı: `donus:7gun` / `donus:ilk` [doğrulanacak: ilk değer 2 hafta sonra].
+
+### 7b. Sorun giderme
+| Belirti | Olası neden | Bakılacak yer |
+|---|---|---|
+| Yeni sürüm görünmüyor | service worker eski önbellek | Ctrl+F5; `sw.js` `CACHE` adı artırıldı mı |
+| "Dersler yüklenemedi" | `veri/*.js` inmedi | Ağ sekmesi; CSP `_headers` |
+| Tekrar sayısı tuhaf | kart deposu | Console: `rvCounts()`, `S.kart` |
+| İlerleme kayboldu | tarayıcı verisi silindi | Profil → yedeği geri yükle |
+
+### 7c. Ya şöyle olsaydı
+- **1000 eş zamanlı kullanıcı:** sunucu yok; Cloudflare statik dağıtım için sorun değil. Ölçüm servisi ayrı yük testinde.
+- **Hesap eklenseydi:** cihazlar arası eşitleme gelir; ama sunucu, veritabanı, KVKK metni ve giriş güvenliği gerekir (VPS). Bugünkü tek nesne yapısı (`S`) eşitlemeye uygun.
+- **Bildirim:** Web Push için VAPID anahtarı, abonelik tablosu, saat dilimli zamanlayıcı ve izleme gerekir; şimdilik takvim hatırlatıcısı.
+- **ts-fsrs desteği biterse:** `tekrar.js` tek kapıdır; kütüphane yoksa eski kutu kuralına düşülür.
+
+## 8. Bilinen sınırlar ve sonraki adımlar
+- CEFR etiketleri öğretmen onayı bekliyor (`docs/CEFR_INCELEME.md`).
+- Konuşma değerlendirmesi yalnız hedef ifade aramasıdır, telaffuzu ölçmez.
+- Sınav puan tahmini gerçek ÖSYM puanıyla doğrulanmadı.
+- "Kolay" eşiği (5 sn) ve tekrar borcu eşikleri (3×, 5×) gerçek kullanım verisiyle ayarlanmalı.
+- Ek paketler için kısa tanıtım metinleri yok (paket = tema filtresi).
+
+## 9. Mülakat soruları
+1. **Aralıklı tekrar nasıl çalışıyor?** Her öğenin kararlılığı ve zorluğu var; FSRS-6, hatırlama olasılığı hedefe (%90) indiği güne tekrarı koyar. Not soru türü ve süreden türetilir.
+2. **Neden üç kuralı birleştirdin?** Doğru öğrenilen dilbilgisi konusu hiç geri gelmiyordu; tek motorla her öğe unutmaya yaklaşınca sorulur ve Tekrar ekranı tek sayı gösterir.
+3. **Notu neden öğrenciye sormuyorsun?** Karar yükü ve dürüstlük sorunu; seçerek bilmek yazarak bilmekten kolaydır, bunu sistem ayırt ediyor.
+4. **Tekrar borcu nedir?** Ara veren öğrenci her gün yeni kelime eklerse yük katlanır; bekleyen tekrar çoksa yeni kelime azalır.
+5. **Neden bildirim yok?** Sunucu ve kişisel veri getirirdi; önce takvimle ve ölçümle gerekip gerekmediğine bakıyoruz.
+
+**Zor sorular:**
+- *"Kodu yapay zekâ yazdıysa sen ne yaptın?"* Ürünü ve öğrenme kurgusunu ben belirledim: hangi sorunun çözüleceği, neyin yapılmayacağı (hesap, bildirim), A1'in nasıl bölüneceği, YDS önceliği. Kararları ve testleri anlatabilirim; bu doküman ve testler bunun kanıtı.
+- *"Neden FSRS, neden SM-2 değil?"* SM-2 tek bir kolaylık çarpanıyla çalışır ve fazla tekrar ettirir; FSRS her öğenin unutma eğrisini ayrı modeller.
+- *"Bugün baştan yapsan?"* Tekrar motorunu ilk günden tek kurardım; `app.js`'i modüllere bölerdim (bugün 2.700 satır, ölü `*_old` fonksiyonlar var).
+- *"Güvenlik açığı olabilir mi?"* Dışarıdan gelen kayıt (yedek, taşıma bağlantısı) HTML'e girmeden temizleniyor; CSP yalnız ölçüm adresine açık. Haftalık ortak tarama temiz.
+
+## 10. Kendini test et
+<details><summary>`b` alanı artık ne işe yarıyor?</summary>Kararlılıktan hesaplanan eski kutu basamağı; "öğrenildi" (b≥4) sayımı ve eski kayıt göçü için.</details>
+<details><summary>Ünite testinde okuma sorusu neden İngilizce?</summary>Önceden Türkçe çeviri seçtiriyordu; bu anlamayı değil çeviriyi ölçer ve YDS okuma bölümüne hazırlamaz.</details>
+<details><summary>Yanlış yapılan deneme sorusu nerede tekrar edilir?</summary>`x|soruKimliği|altSoru` kartı olarak Bugünkü tekrar oturumunda.</details>
+
+## 11. Elle yapılacak alıştırma
+`tekrar.js` içinde `HIZLI_MS`'i 3000 yap, `node tools/fsrs-kontrol.mjs` çalıştır; hangi test neden hâlâ geçiyor, açıkla. Sonra geri al.
+
+**5 dakikalık demo:** Bugün planı (3 adım ve süre) → Tekrar'da karışık oturum (bir kelime, bir dilbilgisi konusu) → Üniteler sekmeleri → Sınav merkezinde puan tahmini ve YÖKDİL alan kelimeleri.
+
+### 11a. Bozarak öğren (yerel kopyada)
+| Boz | Beklenen belirti | Düzelt |
+|---|---|---|
+| `kGoc()` çağrısını sil | eski kullanıcının dilbilgisi tekrarları kaybolur; `tekrar_motoru_test` "göç" kırmızı | çağrıyı geri koy |
+| `index.html`'de `.gmt:not(.on)` satırını sil | 390 px'te bildirim alt menüde kalır; `akis_test` kırmızı | satırı geri koy |
+| `award()` içinde `ic` kontrolünü kaldır | ilk sınama zamanlamaya yazılır; test kırmızı | geri al |
+
+### 11b. Kendi cümlenle anlat
+Tek tekrar motoru; otomatik not; tekrar borcu; A1 çekirdek; neden bildirim yok. Claude'a anlat, eksikleri işaretlesin; ilerleme tablosuna yaz.
+
+## 12. Kavram sözlüğü
+- **Aralıklı tekrar:** Bilgiyi unutmaya yaklaşınca yeniden sormak. Benzetme: stok sayımını her gün değil, sapma riski artınca yapmak.
+- **Kararlılık (stability):** Hatırlamanın %90'a inmesine kadar geçen gün.
+- **FSRS:** Free Spaced Repetition Scheduler; açık kaynak tekrar zamanlayıcısı.
+- **Service worker:** Tarayıcıda sayfayla ağ arasında duran betik; dosyaları önbelleğe alır, çevrimdışı açılışı sağlar.
+- **PWA:** Ana ekrana kurulabilen web uygulaması.
+- **CSP:** Sayfanın hangi adreslerden betik yükleyebileceğini sınırlayan başlık.
+- **.ics:** Takvim etkinliği dosya biçimi; `RRULE:FREQ=DAILY` her gün tekrarlar.
+
+## 13. Soru bankası
+- *"Tekrar süreçleri daha iyi olabilir mi?"* (8 Aralık 2026) → İnceleme: üç ayrı kural, ikili not, tekrar borcu; tek motor, dört not ve borç kontrolü uygulandı.
+- *"Bildirime gerçekten ihtiyacımız var mı?"* → Şimdilik hayır; sorumlulukları ve sunucusuz alternatifi 2. ve 4. bölümde.
+- *"A1'i nasıl bölelim?"* → Ünite + çok sık kelimeler çekirdek, kalanı tema paketi; YDS hedefinde somut kelimeler eke.
+
+## 14. Değişiklik günlüğü
+| Tarih | Değişiklik |
+|---|---|
+| 2026-12-08 | Doküman oluşturuldu. Öğrenme akışı sürümü (PR #27): tek FSRS tekrar motoru, otomatik not, tekrar borcu, Bugün akışı, Üniteler sekmeleri, seri dondurma, ünite testi, A1 çekirdek, metin tekrarı, konuşma hedef ifade, sınav süresi/tahmini/alan kelimeleri, takvim hatırlatıcısı, bildirim gizleme düzeltmesi |
