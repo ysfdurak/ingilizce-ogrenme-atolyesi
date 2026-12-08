@@ -11,6 +11,8 @@
 | Baloo 2 ve Nunito | `vendor/fonts` | SIL Open Font License |
 | ts-fsrs 5.4.2 (FSRS-6) | open-spaced-repetition, https://github.com/open-spaced-repetition/ts-fsrs · `vendor/ts-fsrs` | MIT (`vendor/ts-fsrs/LICENSE`) |
 | pdf.js 4.10.38 (legacy) | Mozilla, https://github.com/mozilla/pdf.js · `vendor/pdfjs` | Apache-2.0 (`vendor/pdfjs/LICENSE`) |
+| tesseract.js 7.0.0 ve tesseract.js-core, İngilizce tanıma verisi (4.0.0_best_int) | naptha, https://github.com/naptha/tesseract.js · `vendor/tesseract` (Kamerayla kelime) | Apache-2.0 (`vendor/tesseract/LICENSE-*`) |
+| Doğal ses dosyaları (`ses/lsd`) | Piper TTS (rhasspy) "southern_english_female (low)" modeliyle üretildi; model OpenSLR 83 (Google, İngiliz İngilizcesi konuşma derlemi) ile eğitildi | CC BY-SA 4.0: üretilen sesler de aynı lisansla paylaşılır (`ses/LISANS.md`) |
 
 Octanove ve Vikisözlük'ten gelen kelime ve ifade seçimleri, düzenlenmiş hâlleriyle birlikte CC BY-SA koşullarıyla paylaşılır. Türkçe açıklamalar, örnek cümleler ve alıştırmalar bu kapsamın dışında tutulmuştur.
 

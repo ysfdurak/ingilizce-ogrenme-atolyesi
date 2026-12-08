@@ -52,6 +52,14 @@ Uygulama Türkçe konuşanlar için yazıldığından arayüz Türkçe kalır. �
 | **Bugün** | Tekrar → Yeni (kelime + ünite adımı) → Uygula (bugünkü kelimelerin hikâyesi ya da 7/30 gün sonra yeniden okuma); başlıkta tahmini süre | `planSteps()` |
 | **Üniteler** | Seviye özeti ve dilbilgisi haritası Üniteler'in sekmeleri; Keşfet'ten kaldırıldı | `unSek()` |
 | **Motivasyon** | Haftada bir seri dondurma, haftalık gün hedefi, kalıcı kelime (kararlılık ≥ 21 gün) | `seriGuncelle()`, `kaliciHafta()` |
+| **Sınavda adım adım çözüm** | Her soruda ipuçları, yanlış şıkların doğru şıktan farkı (zaman, bağlaç yönü, olumsuzluk, niceleyici), kelime şıklarının Türkçesi ve cümleyi parçalama (özne, yüklem, yan cümleler). Veri bir kez spaCy ile üretilir | `tools/sinav-analiz.py` → `exb-ek.js`, `exCozumHTML()` |
+| **Sınav araçları** | 17 taktik ve taktiğe göre soru seti, soru türü raporu (doğru oranı ve süre), zayıf alan denemesi, sınav tarihine göre haftalık program, inatçı kelimeler 🔥, alan çalışması (sağlık/sosyal/fen), ÖSYM sırası | `taktikler`, `exrapor`, `exalan`, `exduzen` |
+| **İş ve Mülakat İngilizcesi** | 8 iş modülü (e-posta, toplantı, telefon, sunum, müzakere, durum raporu, müşteri, sohbet) ve 12 mülakat sorusu (iskelet, örnek, STAR kontrolü, sık hatalar) | `veri/is.js`, `isingilizce`, `mulakat` |
+| **Rol oyunu** | Konuş (Web Speech) ya da yaz; beklenen kalıp kontrolü, ipucu ve örnek cevap; "kendi yapay zekânla devam et" hazır istemi (uygulama hiçbir yapay zekâya bağlanmaz) | `rol`, `aiIstem()` |
+| **Telaffuz** | Söylenen cümle hedefle kelime kelime hizalanır; anlaşılmayan kelimeler işaretlenir | `sesFark()` |
+| **Kamerayla kelime** | Fotoğraftaki İngilizce kelimeler cihazda tanınır (tesseract.js), sözlükle eşleşir, listeye eklenir | `kamera`, `vendor/tesseract` |
+| **Doğal ses (deneme)** | Dinleme metinleri için kayıtlı ses (Piper, CC BY-SA 4.0 ses); varsayılan kapalı | `tools/dogal-ses.py`, `ses/` |
+| **Seçimli hikâye ve dış kaynaklar** | Seçimin üslup notuyla ilerleyen 3 hikâye; BBC, VOA, British Council, sözlük bağlantıları | `secim`, `kaynaklar` |
 | **Yazma kontrolü** | Bağlantısız, kurala dayalı: kelime sayısı, biçim, görevin kalıplarından kaçının kullanıldığı ve Türklerin sık yaptığı 15 kalıp hatası (I am agree, he don't, in Monday…); her uyarı ilgili "Sık hatalar" setine bağlanır | `wrHata()`, `wrKalip()`, `wrHints()` |
 | **Ünite testi** | Okuma/dinleme: metnin kendi İngilizce sorusu; kelime soruları 4 şık; 2 yazma sorusu | `unLQ()`, `unRQ()`, `unTestQs()` |
 | **A1 çekirdek** | 522 çekirdek (241 ünite + 281 çok sık), 725 kelime tema paketinde; YDS hedefinde somut kelimeler eke geçer | `tools/a1-cekirdek.py` → `cekirdek.js` |
