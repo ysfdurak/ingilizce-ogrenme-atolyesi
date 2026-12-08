@@ -200,6 +200,27 @@ Yeni kelime için: tanıtım → (araya bir başka kelimenin sorusu) → çoktan
 <details><summary>Service worker neden localStorage'dan okumuyor?</summary>Service worker'da localStorage yoktur; yalnız Cache ve IndexedDB vardır. Bu yüzden sayfa yalnız vade zamanlarını önbelleğe yazar.</details>
 <details><summary>Toparlama FSRS'i bozmaz mı?</summary>Vade ileri alınan kartın hatırlama olasılığı biraz daha düşer; FSRS bir sonraki cevapta bunu hesaba katar. Bedel küçük, kazanç (öğrencinin geri gelmesi) büyük.</details>
 
+### 5.8 İçerik genişletme ve kural tabanlı yazma kontrolü
+
+**Neden var:** A1'de az hikâye ve az "sık hata" seti vardı; yeni başlayan, bildiği kelimelerle okuyacak metin bulamıyordu. B1 ve B2 dinleme listesi sınava hazırlanan için kısa kalıyordu. Yazma ekranındaki "Hızlı kontrol" yalnız biçime (kelime sayısı, büyük harf) bakıyordu.
+
+**Ne eklendi (Aralık 2026):**
+- A1: 10 hikâye (`veri/okuma.js` STORIES, a1h01–a1h10), 6 sık hata seti (`app.js` ERU, h19–h24: do/does, he/she, a/an ve çoğul, in/on/at zaman, have/there is, kelimesi kelimesine çeviri), 4 kalıp seti (`veri/beceri.js` COL, k50–k53), 2 telaffuz seti (PRU, p19 ʃ/tʃ, p20 -teen/-ty).
+- B1 ve B2: 10'ar dinleme (`veri/konusma.js` LSD, x-b1-01…10, x-b2-01…10): otel, spor salonu, ev arkadaşı, iş görüşmesi, uzaktan çalışma, sahte yorumlar gibi gündelik ve iş konuları.
+- Yazma: `wrHata()` Türklerin en sık yaptığı 15 kalıp hatasını düzenli ifadeyle yakalar ve ilgili "Sık hatalar" setini işaret eder; `wrKalip()` görevin kalıplarından kaçını kullandığını sayar.
+
+**İçeride ne oluyor:** İçerik yazımında bir Python betiği (oturum dışı) yeni öğeleri JSON olarak dizinin sonuna ekledi; dizinin bitişi köşeli parantez eşleştirilerek bulundu (dizelerin içindeki `]` atlanır). Yazma kontrolünde her kural `[desen, açıklama, set]` üçlüsü: örneğin `/\b(he|she|it) (don't|do not)\b/i` "He don't work" cümlesini yakalar.
+
+**Karar ve sonucu:** Yapay zekâ ile değerlendirme yerine kural seçildi: bağlantı, hesap ve maliyet gerektirmez, sonuç her seferinde aynıdır. Bedeli: yalnız kesin yanlış kalıplar yakalanır, cümlenin anlamı ve bütün dilbilgisi değerlendirilmez. Bu yüzden ekranda "metnin bütün dilbilgisini değerlendirmez" yazar.
+
+**Yanlış / doğru:** "a" + ünlüyle başlayan kelime kuralı tek başına "a university" cümlesinde yanlış alarm verir. Doğrusu, "yu" diye okunan kelimeleri (uni-, use-, one, eu-) istisna tutmaktır; test hem doğru cümlelerde alarm çıkmadığını hem yanlışların yakalandığını denetler.
+
+**Kendin dene:** `python3 tests/icerik_yazma_test.py "$(which google-chrome)"`; beklenen çıktı `10/10`. Yazma ekranında "i am agree" yazıp Kontrol et'e bas: ⚠️ ile başlayan satır çıkmalı.
+
+**Kontrol soruları:**
+<details><summary>Dikte cümlesi neden satırla karşılaştırılıyor?</summary>Dikte, satır seslendirilip öğrencinin yazdığıyla karşılaştırılır; cümle o satırda geçmiyorsa öğrenci duymadığı bir cümleyi yazmaya çalışır. Test bunu içerik eklenirken yakalar.</details>
+<details><summary>Kural yanlış alarm verirse ne olur?</summary>Öğrenci doğru cümlesinin yanlış olduğunu düşünür; güven kaybı yanlışı kaçırmaktan daha pahalıdır. Bu yüzden kurallar yalnız kesin yanlış kalıplardan seçildi.</details>
+
 ### 5a. "Şunu değiştirmek istersem"
 
 | Değişiklik | Dokunulacak yer | Sonra |
@@ -209,6 +230,8 @@ Yeni kelime için: tanıtım → (araya bir başka kelimenin sorusu) → çoktan
 | Tekrar borcu eşikleri | `yeniKota()` | `tests/tekrar_motoru_test.py` |
 | Bugün adımı eklemek | `planSteps()` (adıma `m` ver) | `tests/akis_test.py` |
 | A1 çekirdek eşiği | `tools/a1-cekirdek.py` `ESIK` → betiği çalıştır | `--kontrol` |
+| Yeni sık hata kuralı | `app.js` `WRHATA` (desen, açıklama, set) | `tests/icerik_yazma_test.py` iyi/kötü cümle listesine ekle |
+| Yeni hikâye / dinleme | `veri/okuma.js` STORIES, `veri/konusma.js` LSD (kimlik tekil) | `tests/icerik_yazma_test.py` |
 | Önbelleğe giren dosya değişti | `sw.js` `CACHE` adını artır | `node tools/sw-kontrol.mjs` |
 
 ## 6. Sunucu ve yayın
@@ -314,5 +337,6 @@ Tek tekrar motoru; otomatik not; tekrar borcu; A1 çekirdek; neden bildirim yok.
 ## 14. Değişiklik günlüğü
 | Tarih | Değişiklik |
 |---|---|
+| 2026-12-08 | İçerik genişletme ve yazma kontrolü (5.8): A1 10 hikâye, 6 sık hata, 4 kalıp, 2 telaffuz seti; B1/B2 20 dinleme; 15 kurallı sık hata taraması ve görev kalıbı sayımı; ölü `*_old` işlevleri silindi; `tests/icerik_yazma_test.py`. |
 | 2026-12-08 | Kurdurma ve geri getirme (5.7): ders sonu kurma kartı, konu/kelime sayfasında tekrar listesi, paylaş hedefi, kısayollar, arka planda simge sayısı, toparlama, hedefe göre günün kelimesi (YÖKDİL alanı dahil). |
 | 2026-12-08 | Doküman oluşturuldu. Öğrenme akışı sürümü (PR #27): tek FSRS tekrar motoru, otomatik not, tekrar borcu, Bugün akışı, Üniteler sekmeleri, seri dondurma, ünite testi, A1 çekirdek, metin tekrarı, konuşma hedef ifade, sınav süresi/tahmini/alan kelimeleri, takvim hatırlatıcısı, bildirim gizleme düzeltmesi |

@@ -21,7 +21,7 @@ Uygulama Türkçe konuşanlar için yazıldığından arayüz Türkçe kalır. �
 | Çalışma alanı | İçerik |
 | --- | --- |
 | A1–C2 müfredatı | 75 tema ünitesi ve 193 dilbilgisi konusu |
-| Kelime ve bağlam | 15.000'den fazla kelime ve kalıp, 155 hikâye, 175 diyalog ve dinleme etkinlikleri |
+| Kelime ve bağlam | 15.000'den fazla kelime ve kalıp, 165 hikâye, 175 diyalog ve dinleme etkinlikleri |
 | Tekrar ve ilerleme | Tek FSRS-6 tekrar motoru: kelimeler, dilbilgisi konuları, deyimler ve yanlış yapılan sorular aynı "Bugünkü tekrar" oturumunda; tarayıcıda saklanan ilerleme ve dosyadan yedekleme |
 | Sınav hazırlığı | YDS, e-YDS ve YÖKDİL için özgün denemeler ve 4.702 kayıtlı sınav sözlüğü |
 
@@ -52,6 +52,7 @@ Uygulama Türkçe konuşanlar için yazıldığından arayüz Türkçe kalır. �
 | **Bugün** | Tekrar → Yeni (kelime + ünite adımı) → Uygula (bugünkü kelimelerin hikâyesi ya da 7/30 gün sonra yeniden okuma); başlıkta tahmini süre | `planSteps()` |
 | **Üniteler** | Seviye özeti ve dilbilgisi haritası Üniteler'in sekmeleri; Keşfet'ten kaldırıldı | `unSek()` |
 | **Motivasyon** | Haftada bir seri dondurma, haftalık gün hedefi, kalıcı kelime (kararlılık ≥ 21 gün) | `seriGuncelle()`, `kaliciHafta()` |
+| **Yazma kontrolü** | Bağlantısız, kurala dayalı: kelime sayısı, biçim, görevin kalıplarından kaçının kullanıldığı ve Türklerin sık yaptığı 15 kalıp hatası (I am agree, he don't, in Monday…); her uyarı ilgili "Sık hatalar" setine bağlanır | `wrHata()`, `wrKalip()`, `wrHints()` |
 | **Ünite testi** | Okuma/dinleme: metnin kendi İngilizce sorusu; kelime soruları 4 şık; 2 yazma sorusu | `unLQ()`, `unRQ()`, `unTestQs()` |
 | **A1 çekirdek** | 522 çekirdek (241 ünite + 281 çok sık), 725 kelime tema paketinde; YDS hedefinde somut kelimeler eke geçer | `tools/a1-cekirdek.py` → `cekirdek.js` |
 | **Sınav** | Soru başı süre ve 80 soru/180 dk uyarısı; son üç denemeden puan aralığı ve hedef için gereken doğru; YÖKDİL alan kelimeleri | `exSure()`, `exTahmin()`, `exAlanKelime()` |
