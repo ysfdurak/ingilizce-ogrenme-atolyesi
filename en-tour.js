@@ -25,6 +25,16 @@
     sayilar: ['Numbers and time', 'Telling the time, dates, prices and phone numbers.'],
     yolculuk: ['Grammar map', 'The grammar units as a map of steps; a tab under Units.'],
     practice: ['Free practice', 'Mixed practice outside the units.'],
+    isingilizce: ['Business English', 'Eight workplace situations (emails, meetings, phone and video calls, presentations, negotiating, status updates, customers, small talk): phrases, a model email or dialogue, a five-question quiz and a role-play.'],
+    mulakat: ['Interview English', 'Twelve common interview questions: what the interviewer really wants, an answer outline, a model answer, and a box to write your own answer with a STAR-method check. Includes typical mistakes Turkish candidates make.'],
+    roller: ['Role-play', 'A partner speaks; you answer by voice (browser speech recognition) or by typing. If your answer contains an expected phrase you move on; if not, you get a hint and a model answer. A ready prompt lets you continue the role-play in any AI chat — the app itself connects to no AI service.'],
+    kamera: ['Words from a photo', 'Take a photo of an English text; words are recognised on the device (tesseract.js), matched with the dictionary and can be added to your list. The photo never leaves the device.'],
+    secimler: ['Choose-your-path stories', 'Short stories where you choose what to say; each choice gets a note on meaning and tone.'],
+    kaynaklar: ['External resources', 'Free, reliable sites with native-speaker audio and video (BBC, VOA, British Council, TED-Ed) and learner dictionaries.'],
+    taktikler: ['Exam tactics', '17 recurring traps in YDS and YÖKDİL (tense agreement, connector meaning, reference words, off-topic sentence…), each with steps, a typical trap and a set of questions that test it. Every question also has a step-by-step solution: clues, why each wrong option is wrong, and a sentence breakdown (subject, verb, clauses).'],
+    exrapor: ['Question-type report', 'Accuracy and average time per question type against the exam pace (2.25 minutes a question), plus a weak-area test that mixes the two weakest types with due questions from the mistake notebook.'],
+    exalan: ['Field study (YÖKDİL)', 'Health, social sciences and science: what texts in each field look like, field-specific reading, translation and paragraph questions, and the most frequent field vocabulary.'],
+    exduzen: ['Exam layout', 'The order and number of question types in YDS and YÖKDİL, read directly from the full practice tests (which follow ÖSYM’s order with original questions).'],
   };
   const CONFIG = {
     key: 'ia_lang',
@@ -44,6 +54,9 @@
       Dilbilgisi: 'Grammar',
       Beceriler: 'Skills',
       Ekstralar: 'Extras',
+      'Hedefe göre': 'By goal',
+      'Çalışma araçları': 'Study tools',
+      'Adım adım çözüm': 'Step-by-step solution',
       'Seviye seç': 'Choose a level',
       Özet: 'Summary',
       Rozetler: 'Badges',
@@ -57,6 +70,7 @@
           hatalar: 'Sık hatalar', konusma: 'Konuşma', strateji: 'Stratejiler', stories: 'Okuma', dinle: 'Dinleme',
           diyaloglar: 'Diyaloglar', yazma: 'Yazma', telaffuz: 'Telaffuz', sinav: 'Sınav merkezi', ceviri: 'Çeviri (YDS)',
           sayilar: 'Sayılar ve zaman', yolculuk: 'Harita', practice: 'Serbest pratik',
+          isingilizce: 'İş İngilizcesi', mulakat: 'Mülakat İngilizcesi', roller: 'Rol oyunu', kamera: 'Kamerayla kelime', secimler: 'Seçimli hikâye', kaynaklar: 'Dış kaynaklar', taktikler: 'Sınav taktikleri', exrapor: 'Soru türü raporu', exalan: 'Alan çalışması', exduzen: 'Sınav düzeni',
         }).map(([k, tr]) => [tr, HUB[k][0]])
       ),
     },
@@ -65,6 +79,8 @@
       if (m) return m.dataset.m;
       const h = el.closest('[data-hb]');
       if (h && HUB[h.dataset.hb]) return h.dataset.hb;
+      const x = el.closest('[data-exarac]');
+      if (x && HUB[x.dataset.exarac]) return x.dataset.exarac;
       return null;
     },
     route: clicked => clicked,

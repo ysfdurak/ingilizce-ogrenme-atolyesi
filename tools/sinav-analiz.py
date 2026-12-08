@@ -139,6 +139,10 @@ def _parcala(nlp, cumle):
                 et = ETIKET[t.dep_]
                 isaret = [c for c in t.children if c.dep_ == 'mark'] or [c for c in t.children if c.dep_ in ('nsubj', 'nsubjpass') and c.tag_ in ('WDT', 'WP', 'WP$')]
                 sonuc = isaret and isaret[0].lower_ == 'that' and any(c.lower_ in ('so', 'such') for c in t.head.subtree if c.i < isaret[0].i)
+                if not isaret and alt[0].lower_ == 'to' and t.tag_ == 'VB':
+                    et = 'Mastar öbeği (to …)'
+                elif not isaret and t.tag_ in ('VBG', 'VBN') and t.dep_ in ('advcl', 'acl'):
+                    et = 'Sıfat-fiil öbeği' if t.dep_ == 'acl' else 'Zarf-fiil öbeği (-ing / -ed)'
                 if isaret and isaret[0].lower_ == 'for':
                     et = 'Mastar öbeği (for … to)'; isaret = []
                 elif sonuc:
