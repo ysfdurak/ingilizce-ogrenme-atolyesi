@@ -282,6 +282,24 @@ Hepsi CI'da (`kontroller.yml`) her PR'da koşar. Chrome testleri Playwright ile 
 - **Bildirim:** Web Push için VAPID anahtarı, abonelik tablosu, saat dilimli zamanlayıcı ve izleme gerekir; şimdilik takvim hatırlatıcısı.
 - **ts-fsrs desteği biterse:** `tekrar.js` tek kapıdır; kütüphane yoksa eski kutu kuralına düşülür.
 
+### 7d. Kullanıcı gibi deneyen ajan (gece)
+
+**Neden var:** Testler "bu işlev doğru mu" sorusunu sorar; ajan "bir kullanıcı ekranda ne yaşıyor" sorusunu: yakalanmamış JavaScript hatası, ekranda "undefined/NaN", metin kutusuna yazılan HTML'in çalışması, 360 px'te taşan ekran, bağlantı kopunca sessiz kalan ekran.
+
+**İçeride ne oluyor:** Her gece 03:17'de (TR) ysfdurak.com `ortak-yuk-testi.yml` → `statik-ajan` işi bu depoyu GitHub makinesine alır, yerel bir sunucuda açar ve ortak ajanı (`sablonlar/kurum-paketi/yuk/ajan.py`) bu deponun `tests/yuk/senaryo.py` senaryosuyla koşturur. İki rol var: `yeni` (390 px, A1) ve `yds` (1280 px; Profil → Ayarlar → Hedefim'den YDS seçer). Gezilen ekranlar: Bugün, Üniteler, Tekrar, Keşfet, Profil, yazma, hikâye, dinleme, sık hata; YDS'de ek olarak sınav merkezi ve YDS testi. Personalar: gezgin, form (uç değerler: HTML, 5000 karakter, emoji+Türkçe+RTL), telefon (360 px, %125 yazı), bağlantı.
+
+**Karar:** Canlı site değil yerel kopya denenir: ölçüm kirlenmez, Cloudflare'e yük binmez. Statik sitede sunucuya giden yazma isteği olmadığı için "kötü niyet" personası koşmaz.
+
+**Kendin dene:**
+```bash
+python3 -m http.server 8765 &
+python3 ../ysfdurak.com/sablonlar/kurum-paketi/yuk/ajan.py --adres http://localhost:8765/ \
+  --senaryo tests/yuk/senaryo.py --cikti /tmp/ajan --personalar gezgin,form,telefon,baglanti
+```
+Beklenen son satır: `ÖZET: 0 bulgu (0 kritik/yüksek), 6 geçen deneme`. Sonuç sabah kontrolünde ve Actions → ortak-yuk-testi → statik-ajan (ajan-ingilizce eki) içinde.
+
+**Dikkat:** Ekran adı ya da düğme değişirse senaryo "adım tamamlanamadı" bilgisi verir; bu hata değil, senaryonun güncellenmesi gerektiğidir.
+
 ## 8. Bilinen sınırlar ve sonraki adımlar
 - CEFR etiketleri öğretmen onayı bekliyor (`docs/CEFR_INCELEME.md`).
 - Konuşma değerlendirmesi yalnız hedef ifade aramasıdır, telaffuzu ölçmez.
@@ -339,6 +357,7 @@ Tek tekrar motoru; otomatik not; tekrar borcu; A1 çekirdek; neden bildirim yok.
 ## 14. Değişiklik günlüğü
 | Tarih | Değişiklik |
 |---|---|
+| 2026-12-08 | Kullanıcı gibi deneyen ajan için senaryo (`tests/yuk/senaryo.py`); gece ortak iş akışında koşar (7d). |
 | 2026-12-08 | Kurum paketi: `kurulum/paketle.sh`, nginx ve IIS örnekleri (CSP canlıyla eş, ölçüm adresi yok), `docs/KURUMA_HAZIR.md`, elle çalıştırılan Release iş akışı, `tests/kurum_paketi_test.py`. |
 | 2026-12-08 | İçerik genişletme ve yazma kontrolü (5.8): A1 10 hikâye, 6 sık hata, 4 kalıp, 2 telaffuz seti; B1/B2 20 dinleme; 15 kurallı sık hata taraması ve görev kalıbı sayımı; ölü `*_old` işlevleri silindi; `tests/icerik_yazma_test.py`. |
 | 2026-12-08 | Kurdurma ve geri getirme (5.7): ders sonu kurma kartı, konu/kelime sayfasında tekrar listesi, paylaş hedefi, kısayollar, arka planda simge sayısı, toparlama, hedefe göre günün kelimesi (YÖKDİL alanı dahil). |
