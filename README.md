@@ -20,7 +20,7 @@ Uygulama Türkçe konuşanlar için yazıldığından arayüz Türkçe kalır. �
 | --- | --- |
 | A1–C2 müfredatı | 75 tema ünitesi ve 193 dilbilgisi konusu |
 | Kelime ve bağlam | 15.000'den fazla kelime ve kalıp, 155 hikâye, 175 diyalog ve dinleme etkinlikleri |
-| Tekrar ve ilerleme | FSRS-6 aralıklı tekrar (hedef hatırlama %85/%90/%95), tarayıcıda saklanan ilerleme ve dosyadan yedekleme |
+| Tekrar ve ilerleme | Tek FSRS-6 tekrar motoru: kelimeler, dilbilgisi konuları, deyimler ve yanlış yapılan sorular aynı "Bugünkü tekrar" oturumunda; tarayıcıda saklanan ilerleme ve dosyadan yedekleme |
 | Sınav hazırlığı | YDS, e-YDS ve YÖKDİL için özgün denemeler ve 4.702 kayıtlı sınav sözlüğü |
 
 ## Dinlemede kaçırılan kelime (Kasım 2026)
@@ -74,7 +74,7 @@ HTML, CSS ve JavaScript ile hazırlanan statik uygulama derleme gerektirmez. Ça
 **İngilizce Öğrenme Atölyesi** (English Learning Workshop) is an A1–C2 English learning and YDS, e-YDS and YÖKDİL exam-prep app for Turkish speakers. It runs in the browser without an account.
 
 - **Try it:** https://ingilizce-atolyesi.ysfdurak.com/?lang=en — explanations, feedback and exam prep are in Turkish, so the interface stays in Turkish; `?lang=en` opens a guide that explains each section, with small English labels under the menus.
-- **Content:** a daily plan built from goal, daily time and level; 75 themed units and 193 grammar topics; over 15,000 words and collocations; 155 stories and 175 dialogues; spaced review (10 minutes, 1, 3, 7 and 21 days); original YDS, e-YDS and YÖKDİL practice tests and a 4,702-entry exam glossary.
+- **Content:** a daily plan built from goal, daily time and level; 75 themed units and 193 grammar topics; over 15,000 words and collocations; 155 stories and 175 dialogues; FSRS-6 spaced review shared by words, grammar topics, idioms and wrong answers; original YDS, e-YDS and YÖKDİL practice tests and a 4,702-entry exam glossary.
 - **Privacy:** progress stays in the browser and can be backed up to a file; installable on a phone (PWA).
 - **Stack:** static HTML, CSS and JavaScript with no build step (`app.js`, service worker, web manifest).
 

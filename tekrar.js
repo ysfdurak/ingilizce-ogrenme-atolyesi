@@ -44,10 +44,20 @@
     return c;
   }
 
-  // ok: doğru mu. Kaydı yerinde günceller; FSRS yoksa false döner (çağıran eski kutu kuralına düşer).
-  function puanla(s, ok, now, rr) {
+  // Not (Aralık 2026): öğrenci not seçmez; soru türü ve süreden türetilir (bkz. NOT_KURALI).
+  //   yanlış → 1 Again · çoktan seçmeli doğru (tanıma) → 2 Hard · yazarak doğru → 3 Good · yazarak ve hızlı doğru → 4 Easy
+  const HIZLI_MS = 5000; // yazarak cevapta "kolay" sayılan üst süre; 5 sn bir kelimeyi hatırlayıp yazmaya yeter, düşünerek bulmaya yetmez
+  function not(ok, tip, ms) {
+    if (!ok) return 1;
+    if (tip === 'mc') return 2;
+    return ms > 0 && ms < HIZLI_MS ? 4 : 3;
+  }
+
+  // ok: doğru mu; n: 1-4 not (verilmezse ok → 3, yanlış → 1). Kaydı yerinde günceller; FSRS yoksa false döner (çağıran eski kutu kuralına düşer).
+  function puanla(s, ok, now, rr, n) {
     if (!hazir()) return false;
-    const r = zamanlayici(rr).next(kart(s, now), new Date(now), ok ? F().Rating.Good : F().Rating.Again).card;
+    const R = F().Rating, nn = ok ? (n >= 2 && n <= 4 ? n : 3) : 1;
+    const r = zamanlayici(rr).next(kart(s, now), new Date(now), [0, R.Again, R.Hard, R.Good, R.Easy][nn]).card;
     s.f = { s: +r.stability.toFixed(4), d: +r.difficulty.toFixed(3), st: r.state, n: r.reps, l: r.lapses, lr: now };
     s.due = +r.due;
     s.b = kutu(r.stability);
@@ -60,5 +70,5 @@
     return F().forgetting_curve(F().default_w, Math.max(0, (now - s.f.lr) / GUN), s.f.s);
   }
 
-  g.SRF = { puanla, hatirlama, kutu, hazir, hedef };
+  g.SRF = { puanla, hatirlama, kutu, hazir, hedef, not, HIZLI_MS };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

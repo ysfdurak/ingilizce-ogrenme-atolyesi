@@ -80,7 +80,7 @@
       },
       tekrar: {
         t: 'Spaced repetition',
-        p: 'Wrong answers and new words come back after 10 minutes, then 1, 3, 7 and 21 days. Each correct answer lengthens the interval; after the fifth correct answer the item leaves the list.',
+        p: 'Words, grammar topics, idioms and every wrong answer share one FSRS-6 scheduler: each item comes back just before you are likely to forget it. Typing an answer counts more than picking one, and a quick correct answer stretches the interval further. Today’s review mixes all of them in one session.',
       },
       dersler: {
         t: 'Explore',
