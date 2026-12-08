@@ -20,8 +20,28 @@ Uygulama Türkçe konuşanlar için yazıldığından arayüz Türkçe kalır. �
 | --- | --- |
 | A1–C2 müfredatı | 75 tema ünitesi ve 193 dilbilgisi konusu |
 | Kelime ve bağlam | 15.000'den fazla kelime ve kalıp, 155 hikâye, 175 diyalog ve dinleme etkinlikleri |
-| Tekrar ve ilerleme | FSRS-6 aralıklı tekrar (hedef hatırlama %85/%90/%95), tarayıcıda saklanan ilerleme ve dosyadan yedekleme |
+| Tekrar ve ilerleme | Tek FSRS-6 tekrar motoru: kelimeler, dilbilgisi konuları, deyimler ve yanlış yapılan sorular aynı "Bugünkü tekrar" oturumunda; tarayıcıda saklanan ilerleme ve dosyadan yedekleme |
 | Sınav hazırlığı | YDS, e-YDS ve YÖKDİL için özgün denemeler ve 4.702 kayıtlı sınav sözlüğü |
+
+## Öğrenme akışı ve tek tekrar motoru (8 Aralık 2026)
+
+Öğrenme deneyimi incelemesinden çıkan iki kök sorun düzeltildi: tekrar üç ayrı kurala bölünmüştü, "neredeyim" sorusuna dört ekran cevap veriyordu.
+
+| Ne | Nasıl | Nerede |
+|---|---|---|
+| **Tek tekrar motoru** | Kelime, dilbilgisi konusu ve yanlış soruları, deyim, kalıp/aile/sık hata/telaffuz/sayılar/yazma ve deneme yanlışları aynı FSRS-6 kartı (`S.kart`); eski sabit aralıklı kuyruklar bir kez göçer, silinmez | `app.js` "Tek tekrar motoru", `kGoc()` |
+| **Otomatik not** | Öğrenci not seçmez: yanlış 1, seçerek doğru 2, yazarak doğru 3, yazarak ve 5 sn'den hızlı 4 | `tekrar.js` `not()` |
+| **Ders içi ilk sınama** | Tanıtımdan hemen sonraki çoktan seçmeli soru zamanlamaya yazılmaz; ilk not yazma adımından | `award()` |
+| **Tekrar borcu** | Bekleyen tekrar günlük hedefin 3 katını aşarsa yeni kelime yarıya, 5 katında sıfıra iner | `yeniKota()` |
+| **Bugün** | Tekrar → Yeni (kelime + ünite adımı) → Uygula (bugünkü kelimelerin hikâyesi ya da 7/30 gün sonra yeniden okuma); başlıkta tahmini süre | `planSteps()` |
+| **Üniteler** | Seviye özeti ve dilbilgisi haritası Üniteler'in sekmeleri; Keşfet'ten kaldırıldı | `unSek()` |
+| **Motivasyon** | Haftada bir seri dondurma, haftalık gün hedefi, kalıcı kelime (kararlılık ≥ 21 gün) | `seriGuncelle()`, `kaliciHafta()` |
+| **Ünite testi** | Okuma/dinleme: metnin kendi İngilizce sorusu; kelime soruları 4 şık; 2 yazma sorusu | `unLQ()`, `unRQ()`, `unTestQs()` |
+| **A1 çekirdek** | 522 çekirdek (241 ünite + 281 çok sık), 725 kelime tema paketinde; YDS hedefinde somut kelimeler eke geçer | `tools/a1-cekirdek.py` → `cekirdek.js` |
+| **Sınav** | Soru başı süre ve 80 soru/180 dk uyarısı; son üç denemeden puan aralığı ve hedef için gereken doğru; YÖKDİL alan kelimeleri | `exSure()`, `exTahmin()`, `exAlanKelime()` |
+| **Hatırlatma** | Bildirim sunucusu yerine günlük takvim etkinliği (.ics) ve kurulu uygulamada simgede tekrar sayısı | `icsIndir()`, `rozetGuncelle()` |
+
+Ölçüm olayları: `donus:ilk`, `donus:7gun`, `donus:30gun`, `hatirlatici:ics`. Testler: `tests/tekrar_motoru_test.py`, `tests/akis_test.py`, `tests/sinav_ozellik_test.py`, `node tools/fsrs-kontrol.mjs`.
 
 ## Dinlemede kaçırılan kelime (Kasım 2026)
 Dinleme sorusunda yanlış şık seçilince kelime yavaş okunur ve "Kaçırdığın kelime" kutusunda yeniden, yavaş ve cümle içinde dinleme düğmeleri çıkar (`missBox`). Derste aynı kelime iki adım sonra boşluk doldurma olarak yeniden sorulur (`lsNext`). Cümle, `altSent()` ile seçilir: kelimenin aynı biçimini içeren, öğrencinin seviyesini en çok bir basamak aşan **başka** bir kelimenin örnek cümlesi; yoksa kelimenin kendi örneği (ekrandaki not buna göre değişir).
@@ -74,7 +94,7 @@ HTML, CSS ve JavaScript ile hazırlanan statik uygulama derleme gerektirmez. Ça
 **İngilizce Öğrenme Atölyesi** (English Learning Workshop) is an A1–C2 English learning and YDS, e-YDS and YÖKDİL exam-prep app for Turkish speakers. It runs in the browser without an account.
 
 - **Try it:** https://ingilizce-atolyesi.ysfdurak.com/?lang=en — explanations, feedback and exam prep are in Turkish, so the interface stays in Turkish; `?lang=en` opens a guide that explains each section, with small English labels under the menus.
-- **Content:** a daily plan built from goal, daily time and level; 75 themed units and 193 grammar topics; over 15,000 words and collocations; 155 stories and 175 dialogues; spaced review (10 minutes, 1, 3, 7 and 21 days); original YDS, e-YDS and YÖKDİL practice tests and a 4,702-entry exam glossary.
+- **Content:** a daily plan built from goal, daily time and level; 75 themed units and 193 grammar topics; over 15,000 words and collocations; 155 stories and 175 dialogues; FSRS-6 spaced review shared by words, grammar topics, idioms and wrong answers; original YDS, e-YDS and YÖKDİL practice tests and a 4,702-entry exam glossary.
 - **Privacy:** progress stays in the browser and can be backed up to a file; installable on a phone (PWA).
 - **Stack:** static HTML, CSS and JavaScript with no build step (`app.js`, service worker, web manifest).
 

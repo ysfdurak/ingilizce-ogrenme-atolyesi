@@ -50,3 +50,24 @@ t('hatırlama olasılığı tekrar anında ~1, zamanla düşer', () => {
 
 t('kutu eşikleri', () => assert.deepEqual([0.01, 0.5, 2, 5, 10, 30, 90].map(kutu), [0, 1, 2, 3, 4, 5, 6]));
 console.log(`${n} test geçti`);
+
+// Aralık 2026: dört not soru türü ve süreden türetilir.
+const { not } = globalThis.SRF;
+t('not kuralı: yanlış 1, çoktan seçmeli 2, yazarak 3, yazarak ve hızlı 4', () => {
+  assert.equal(not(false, 'yaz', 1000), 1);
+  assert.equal(not(true, 'mc', 1000), 2);
+  assert.equal(not(true, 'yaz', 9000), 3);
+  assert.equal(not(true, 'yaz', 2000), 4);
+  assert.equal(not(true, 'yaz', 0), 3, 'süre bilinmiyorsa kolay sayılmaz');
+});
+t('aralık sırası: tanıma (Hard) < yazma (Good) < hızlı yazma (Easy)', () => {
+  const h = {}, g = {}, e = {};
+  puanla(h, true, T0, 0.9, 2); puanla(g, true, T0, 0.9, 3); puanla(e, true, T0, 0.9, 4);
+  assert.ok(gun(h) < gun(g) && gun(g) < gun(e), `${gun(h).toFixed(1)} < ${gun(g).toFixed(1)} < ${gun(e).toFixed(1)}`);
+});
+t('not verilmezse eski davranış: doğru = Good', () => {
+  const a = {}, b = {};
+  puanla(a, true, T0, 0.9); puanla(b, true, T0, 0.9, 3);
+  assert.equal(a.due, b.due);
+});
+console.log(n, 'test geçti (not kuralı dahil)');
