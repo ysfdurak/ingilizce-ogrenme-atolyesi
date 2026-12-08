@@ -1322,7 +1322,7 @@ function yolPickLv(){const [o,cl]=yolSheet(`<p class="big sm" style="margin:0 0 
 (function(){const o=qBind;qBind=function(q,id,done,alt){return o(q,id,(v,x)=>{gmAns(v==='ok'||v==='near');done(v,x)},alt)}})();
 // ---------- Kelime gücü (v2) ----------
 const WST=['Yeni','Öğreniliyor','Pekişiyor','Öğrenildi','Kalıcı'],WSC=['#cbd5e1','#f59e0b','#3b82f6','#16a34a','#7c3aed'];
-const WSD=['Henüz çalışılmadı','İlk günler: 10 dakika ve 1 gün sonra tekrar','1 gün sonra hatırladın, 3 gün sonra tekrar gelecek','3 gün ve 1 hafta sonra hatırladın','3 hafta sonra bile hatırladın'];
+const WSD=['Henüz çalışılmadı','Hatırlama süresi 3 günden kısa; sık tekrar gelir','3-7 gün hatırlıyorsun','1-8 hafta hatırlıyorsun','2 aydan uzun hatırlıyorsun'];
 function wst(w){const s=S.sr[key(w)];if(!s)return 0;if(!s.b)return (s.w||s.r)?1:0;return s.b<=2?1:s.b===3?2:s.b<=5?3:4}
 const isNewW=w=>{const s=S.sr[key(w)];return !s||(!s.b&&!s.w&&!s.r)};
 const inList=w=>{const s=S.sr[key(w)];return !!s&&!!s.q&&isNewW(w)};
