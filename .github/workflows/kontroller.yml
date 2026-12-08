@@ -26,6 +26,8 @@ jobs:
         run: node tools/exb-kontrol.mjs
       - name: Kelime içeriği tutarlılığı (CEFR kiti, GH-027)
         run: node tools/cefr-ornek.mjs --kontrol
+      - name: A1 çekirdek seti (cekirdek.js) ünitelerle uyumlu
+        run: python3 tools/a1-cekirdek.py --kontrol
       - name: Konu sayfalarının başlık, açıklama ve özet kutusu güncel mi
         run: node tools/seo-konu.mjs --kontrol
       - name: YDS tek kelime sayfaları güncel mi
@@ -43,3 +45,7 @@ jobs:
         run: python3 tests/dinleme_aktarim_test.py "$(which google-chrome)"
       - name: Boş soru paketiyle sınav başlamıyor (Chrome)
         run: python3 tests/bos_sinav_test.py "$(which google-chrome)"
+      - name: Tek tekrar motoru (göç, karışık oturum, ders içi sınama, yanlış defteri)
+        run: python3 tests/tekrar_motoru_test.py "$(which google-chrome)"
+      - name: Bugün akışı, Üniteler sekmeleri, seri, ünite testi, A1 çekirdek (Chrome)
+        run: python3 tests/akis_test.py "$(which google-chrome)"

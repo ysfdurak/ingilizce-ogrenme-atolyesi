@@ -34,6 +34,15 @@ with sync_playwright() as p:
       S.last=d(2);seriGuncelle();const b2=S.streak;  // aynı hafta ikinci kez: dondurma yok
       S.streak=5;S.last=d(1);seriGuncelle();return [a,b2,S.streak]}""")
     ok('seri: bir gün kaçınca dondurma korur, aynı hafta ikinci kez korumaz', r[0]==6 and r[1]==1 and r[2]==6, r)
+    r=pg.evaluate("""()=>{const u=UNITS.find(x=>x.l==='A1');const qs=unTestQs(u);const w=qs.filter(x=>/Kelimeyi seç/.test(x.lab||''));
+      return [qs.some(x=>x.q[0]==='gap'),w.every(x=>x.q[2].length>=4),qs.filter(x=>/hakkında/.test(x.lab||'')).every(x=>/^[A-Z]/.test(x.q[1])&&!/[ğüşıöç]/.test(x.q[1]))]}""")
+    ok('ünite testi: yazma sorusu var, kelime soruları 4 şıklı, anlama soruları İngilizce', all(r), r)
+    r=pg.evaluate("""()=>{const a=words.filter(w=>w.l==='A1'&&!w.k);const ek=a.filter(wEk);S.f.t='';UWL=null;const h=nwHavuz(a);return [ek.length>500&&ek.length<900,h.every(w=>!wEk(w)),lvMods('A1').some(m=>m.k==='ek')]}""")
+    ok('A1 çekirdek/ek: ek paketler ayrı, günlük ders önce çekirdek', all(r), r)
+    r=pg.evaluate("""()=>{const s=STORIES[0];S.mt={};mtKaydet('st',s.id);const a=!mtSiradaki();S.mt['st|'+s.id].due=Date.now()-1;const b=mtSiradaki();mtKaydet('st',s.id);return [a,!!b&&b.it.id===s.id,S.mt['st|'+s.id].n===1]}""")
+    ok('metin tekrarı: 7 gün sonra önerilir, okununca 30 güne ertelenir', all(r), r)
+    r=pg.evaluate("""nxIfade("could you tell me the way to the station please",["Could you …","I'd like …"]).map(x=>x[1])""")
+    ok('konuşma: hedef ifade kontrolü', r==[True,False], r)
     ok('sayfa hatası yok', not hatalar, hatalar[:3])
     b.close()
 srv.shutdown()
