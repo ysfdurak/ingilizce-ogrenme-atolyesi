@@ -254,6 +254,8 @@ h1{display:flex;align-items:center;gap:6px;font-size:23px;letter-spacing:-.01em}
 /* bildirimler alttan */
 .gmt{top:auto;bottom:24px;transform:translate(-50%,160%)}.gmt.on{transform:translate(-50%,0)}
 @media (max-width:720px){.gmt{bottom:calc(86px + env(safe-area-inset-bottom,0px))}}
+/* Gizli bildirim ekranda kalmasın (Aralık 2026): telefonda 160% kaydırma alt menünün üstünde bırakıyordu. */
+.gmt:not(.on){visibility:hidden;pointer-events:none;transition:transform .35s,visibility 0s linear .35s}
 /* masaüstü: sol menü */
 @media (min-width:1000px){
  body{padding-left:248px}.wrap{max-width:760px}

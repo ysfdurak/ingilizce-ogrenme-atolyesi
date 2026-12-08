@@ -23,7 +23,7 @@
     ceviri: ['Translation (YDS)', 'English↔Turkish translation practice in the YDS format: multiple choice and written.'],
     ukus: ['UK / US', 'British and American differences in vocabulary and spelling.'],
     sayilar: ['Numbers and time', 'Telling the time, dates, prices and phone numbers.'],
-    yolculuk: ['Map', 'The grammar journey as a map of steps.'],
+    yolculuk: ['Grammar map', 'The grammar units as a map of steps; a tab under Units.'],
     practice: ['Free practice', 'Mixed practice outside the units.'],
   };
   const CONFIG = {
@@ -71,12 +71,12 @@
     guide: {
       home: {
         t: 'Today',
-        p: 'The daily screen: one “continue” button, today’s lesson and the review queue. Mavi, the guide character, suggests the next step. Progress is stored in the browser — no account needed.',
+        p: 'The daily screen is one plan in three steps: review what you are about to forget, learn new words and a unit step, then apply them in a short story. The plan shows how many minutes it will take, your streak (with one freeze a week), your weekly goal and how many words are now long-term. Progress is stored in the browser — no account needed.',
         try: 'Press “Derse başla” (Start the lesson) to see how a vocabulary lesson works, or open “Keşfet” (Explore) to see every section.',
       },
       uniteler: {
         t: 'Units',
-        p: '75 themed units from A1 to C2 (“Hello!”, “My family and home”, “Daily life”…). Each unit has seven core steps and a unit test that needs 70% to pass. Every three units unlock a mixed review.',
+        p: '75 themed units from A1 to C2 (“Hello!”, “My family and home”, “Daily life”…). Each unit has seven core steps and a unit test that needs 70% to pass. Every three units unlock a mixed review. The tabs at the top also hold the level summary and the grammar map.',
       },
       tekrar: {
         t: 'Spaced repetition',
