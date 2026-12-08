@@ -221,6 +221,53 @@ Yeni kelime için: tanıtım → (araya bir başka kelimenin sorusu) → çoktan
 <details><summary>Dikte cümlesi neden satırla karşılaştırılıyor?</summary>Dikte, satır seslendirilip öğrencinin yazdığıyla karşılaştırılır; cümle o satırda geçmiyorsa öğrenci duymadığı bir cümleyi yazmaya çalışır. Test bunu içerik eklenirken yakalar.</details>
 <details><summary>Kural yanlış alarm verirse ne olur?</summary>Öğrenci doğru cümlesinin yanlış olduğunu düşünür; güven kaybı yanlışı kaçırmaktan daha pahalıdır. Bu yüzden kurallar yalnız kesin yanlış kalıplardan seçildi.</details>
 
+### 5.9 Sınavda adım adım çözüm ve cümle parçalama
+
+**Neden var:** Rakip YDS uygulamaları "doğru cevap B" ve kısa bir açıklama verir. Sınav adayının asıl ihtiyacı, B'ye nasıl gidileceğini ve çeldiricinin neden yanlış olduğunu görmektir.
+
+**Kavram:** Bir dil modeli tarayıcıda çalışamayacak kadar ağırdır (yüzlerce MB). Bu yüzden çözümlemeyi **bir kez, geliştirme sırasında** yapıyoruz ve sonucu düz veri olarak yayınlıyoruz. Benzetme: depoda her siparişte raf haritası çizmek yerine haritayı bir kez çizip duvara asmak.
+
+**İçeride ne oluyor:**
+1. `tools/sinav-analiz.py`, `exb.js`'teki her soruyu spaCy (`en_core_web_sm`) ile çözümler: ana fiil, özne, yan cümleler ve fiilin zamanı (`zaman_adi()`, yardımcı fiillere bakarak "Past Perfect", "would have + V3" gibi adlar üretir).
+2. Boşluklu sorularda her şık cümleye yerleştirilir ve yeniden çözümlenir; yanlış şıkkın zamanı, bağlaç ilişkisi, olumsuzluğu ve niceleyicisi doğru şıkla karşılaştırılır (`fark_en()`). Türkçe şıklarda düzenli ifadeler kullanılır (`ozellik_tr()`: rağmen, için, -se, değil…).
+3. Sonuç `exb-ek.js`'e yazılır (~750 KB): `ip` (ipuçları), `ta` (taktik etiketleri), `se` (şık notları), `cp` (cümle yapısı). Uygulama bunu yalnız çözüm düğmesine basılınca yükler (`exEkYukle()`).
+4. `exCozumHTML()` dört adımı çizer: Ne soruluyor → İpuçları → Şıkları ele → Neden bu cevap; altında "Cümleyi parçala".
+
+**Karar ve sonucu:** Emin olunmayan durumda not yazılmaz: yanlış not, notsuzluktan kötüdür. İlk sürümde cümle tamamlama sorularında "zaman farkı" notu her şıkta çıkıyordu ve yanıltıcıydı; kural yalnız kökle çelişen bağlaç ve geçmiş-gelecek uyumsuzluğuyla sınırlandı. Bedeli: 1.750 kaydın yaklaşık 770'inde şık notu var, kalanlarda yalnız ipucu ve açıklama.
+
+**Yanlış / doğru:** Notu tarayıcıda canlı üretmek (her açılışta model indirmek) yerine üretip yayınlamak. Soru bankası değişince `exb-ek.js` eskir; bunu `python3 tools/sinav-analiz.py --kontrol` CI'da yakalar (dosyada `exb.js`'in özeti tutulur).
+
+**Kendin dene:** `python3 tools/sinav-analiz.py` (spaCy gerekir) → "Yazıldı … 1753 kayıt". Uygulamada Sınav merkezi → Dilbilgisi pratiği → bir şık seç → 🪜 Adım adım çözüm.
+
+<details><summary>Neden spaCy'yi tarayıcıya koymadık?</summary>Model ve çalışma zamanı onlarca MB; telefonda yavaş açılırdı. Soru bankası sabit olduğu için sonucu önceden hesaplamak yeterli.</details>
+
+### 5.10 Sınav taktikleri, soru türü raporu, alan çalışması
+
+- **17 taktik** (`EXTK`): her biri adım, sık tuzak ve örnek içerir; kimlikleri analizdeki `ta` etiketleriyle aynıdır. `exTkSorular(id)` o etiketi taşıyan soruları bulur, `exTkBasla()` 10 soruluk set kurar, başarı `S.ex.tk`'ye yazılır.
+- **Soru türü raporu** (`exrapor`): tür başına doğru oranı ve ortalama süre (hedef 2,25 dk/soru, `EXHEDEF_SN` ms).
+- **Zayıf alan denemesi** (`exZayifBasla`): en zayıf iki türden 12 soru + yanlış defterinden (kart deposundaki `x|` kayıtları) vadesi gelen 8.
+- **Haftalık program** (`exProgram`): sınav tarihine kalan güne göre; son iki hafta deneme ağırlıklı.
+- **İnatçı kelimeler** (`exInatci`): yanlış sorularda iki kez geçen (`S.ex.iw`) ya da tekrarda en az üç kez unutulan sınav kelimeleri; soru ekranında 🔥.
+- **Alan çalışması** (`exalan`): sağlık/sosyal/fen için alan özeti, alana göre okuma, çeviri, paragraf, cloze ve alan kelimeleri. Bu iş için 51 özgün soru yazıldı (`ae*`, `at*`, `aos1`, `ap*`, `al*`). Çözülen tam denemelerin soruları da pratiğe katılır (`exPool`).
+- **Sınav düzeni** (`exduzen`): ÖSYM sırası sabit bir tabloda değil, tam denemelerimizin kendisinden okunur (`exDuzen`): tablo ile deneme ayrışamaz. ÖSYM yalnız soruların ~%10'unu herkese açık yayımlar ve sorular ÖSYM'nin eseridir; bu yüzden uygulamaya konmadı, ÖSYM sitesine bağlantı verildi.
+
+### 5.11 İş İngilizcesi, Mülakat İngilizcesi, rol oyunu
+
+- Veri: `veri/is.js` (`ISM` → uygulamada `ISMD`, çünkü `ISM` adı deyim haritasında kullanılıyordu; `MLK`, `MLH`, `ROL`).
+- **Rol oyunu** (`rol`): karşı tarafın satırı tarayıcı sesiyle okunur; cevap 🎙️ (Web Speech, `sesDinle`) ya da yazarak alınır; adımın düzenli ifadelerinden biri tutarsa ilerler, tutmazsa ipucu ve örnek cevap gelir. **Kendi yapay zekânla devam et** (`aiIstem`): senaryo ve seviyeye göre hazır istem kopyalanır; uygulama hiçbir yapay zekâ hizmetine bağlanmaz (maliyet yok, hesap yok, veri bizden çıkmaz).
+- **Telaffuz** (`sesFark`): hedef cümle ile duyulan metin en uzun ortak alt diziyle hizalanır; anlaşılmayan kelimeler kırmızı ve dinle düğmeli. Puanlama ses düzeyinde değil, kelime düzeyindedir (dürüst ad).
+- **Mülakat**: 12 soru (ne soruluyor, iskelet, örnek, kalıplar), kendi cevabını yazıp STAR kontrolü, 10 sık hata, rol oyunu, Aday Atölyesi bağlantısı.
+- Bugün planı: hedef "iş" ise B1+ seviyede iş modülleri önerilir.
+
+### 5.12 Kamerayla kelime, doğal ses, seçimli hikâye, dış kaynaklar
+
+- **Kamera** (`kamera`): tesseract.js cihazda çalışır (`vendor/tesseract`, ~7 MB yalnız ilk kullanımda iner). Kütüphanenin kendi seçimi "relaxed SIMD" çekirdeğini de istediği için çekirdek dosyası `ocrSimd()` ile biz seçiyoruz (iki dosya dağıtılır).
+- **Doğal ses (deneme)**: `tools/dogal-ses.py` dinleme metinlerini Piper ile seslendirir → `ses/lsd/<id>.ogg` + satır zamanları `ses/lsd.json`. Ses modeli seçimi lisansla yapıldı: Piper seslerinin çoğu ticari olmayan ya da belirsiz lisanslı; seçilen İngiliz kadın sesi CC BY-SA 4.0 (`ses/LISANS.md`). Tek ses olduğu için erkek satırları perde düşürülerek ayrılır. Varsayılan kapalı; dinleme ekranında açılır.
+- **Seçimli hikâye** (`secim`): her seçimin üslup ve anlam notu; 3 hikâye.
+- **Dış kaynaklar** (`kaynaklar`): BBC, VOA, British Council, TED-Ed, sözlükler. Anadili İngilizce olanların videoları biz üretemediğimiz için bağlantı verilir.
+
+**Burada bir test daha yapalım:** Doğal sesi gerçek bir telefonda dinleyip anlaşılırlığını değerlendir; düşük kaliteli model (16 kHz) seçildi.
+
 ### 5a. "Şunu değiştirmek istersem"
 
 | Değişiklik | Dokunulacak yer | Sonra |
@@ -232,6 +279,9 @@ Yeni kelime için: tanıtım → (araya bir başka kelimenin sorusu) → çoktan
 | A1 çekirdek eşiği | `tools/a1-cekirdek.py` `ESIK` → betiği çalıştır | `--kontrol` |
 | Yeni sık hata kuralı | `app.js` `WRHATA` (desen, açıklama, set) | `tests/icerik_yazma_test.py` iyi/kötü cümle listesine ekle |
 | Yeni hikâye / dinleme | `veri/okuma.js` STORIES, `veri/konusma.js` LSD (kimlik tekil) | `tests/icerik_yazma_test.py` |
+| Soru bankası değişti | `exb.js` → `python3 tools/sinav-analiz.py` | `--kontrol` ve `tests/sinav_konusma_test.py` |
+| Yeni rol oyunu / iş modülü | `tools/icerik/is_icerik.py` → `python3 tools/icerik/uret.py is` | `tests/sinav_konusma_test.py` |
+| Yeni dinleme metni | `veri/konusma.js` LSD → `python3 tools/dogal-ses.py <model>` | `--kontrol` |
 | Önbelleğe giren dosya değişti | `sw.js` `CACHE` adını artır | `node tools/sw-kontrol.mjs` |
 
 ## 6. Sunucu ve yayın
@@ -357,6 +407,7 @@ Tek tekrar motoru; otomatik not; tekrar borcu; A1 çekirdek; neden bildirim yok.
 ## 14. Değişiklik günlüğü
 | Tarih | Değişiklik |
 |---|---|
+| 2026-12-08 | Sınav çözümü ve araçları (5.9–5.10), iş/mülakat İngilizcesi ve rol oyunu (5.11), kamera, doğal ses, seçimli hikâye, dış kaynaklar (5.12). Gizlilik sayfasında barındırma bilgisi GitHub Pages değil Cloudflare olarak düzeltildi. |
 | 2026-12-08 | Kullanıcı gibi deneyen ajan için senaryo (`tests/yuk/senaryo.py`); gece ortak iş akışında koşar (7d). |
 | 2026-12-08 | Kurum paketi: `kurulum/paketle.sh`, nginx ve IIS örnekleri (CSP canlıyla eş, ölçüm adresi yok), `docs/KURUMA_HAZIR.md`, elle çalıştırılan Release iş akışı, `tests/kurum_paketi_test.py`. |
 | 2026-12-08 | İçerik genişletme ve yazma kontrolü (5.8): A1 10 hikâye, 6 sık hata, 4 kalıp, 2 telaffuz seti; B1/B2 20 dinleme; 15 kurallı sık hata taraması ve görev kalıbı sayımı; ölü `*_old` işlevleri silindi; `tests/icerik_yazma_test.py`. |

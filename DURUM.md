@@ -6,7 +6,7 @@ Her sürümde ya da doğrulamada güncellenir; `tools/durum-kontrol.mjs` CI'da t
 | Alan | Değer |
 |---|---|
 | **Sürüm** | sürüm numarası yok, yayın tarihleri sürüm notlarında / commit geçmişinde |
-| **Son doğrulama** | 2026-12-08 · içerik genişletme (A1 hikâye/hata/kalıp/telaffuz, B1/B2 dinleme) ve kural tabanlı yazma kontrolü; 8 Chrome testi, tarama ve CI kontrolleri yerelde geçti |
+| **Son doğrulama** | 2026-12-08 · sınav çözümü ve araçları, iş/mülakat İngilizcesi, rol oyunu, kamera, doğal ses; 10 Chrome testi, çözüm ve ses kontrolleri, tarama yerelde geçti |
 | **Test** | Sözdizimi + FSRS not kuralı + Chrome: taşıma, dinleme aktarımı, boş sınav, tek tekrar motoru, Bugün akışı, sınav özellikleri + CEFR, A1 çekirdek, içerik bütünlüğü ve yazma kontrolü, konu ve YDS kelime sayfası denetimleri |
 | **Demo** | https://ingilizce-atolyesi.ysfdurak.com/ |
 | **Yayın** | Cloudflare Workers (statik varlık, `cf-derleme.yml`) |
