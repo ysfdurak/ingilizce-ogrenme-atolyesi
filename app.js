@@ -120,7 +120,7 @@ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.f.t=b.dataset.
 const fa=$('#fa');if(fa)fa.onclick=()=>{S.f.t='';S.ci=0;S.mp=0;rvAll=false;save();go(cur)};
 $('#fr').onclick=()=>{rvAll=true;go(cur)};$('#fh').onclick=()=>go('home')}
 const lbl=()=>(AREA()?ARN[AREA()]+' · ':'')+(S.f.l||'Tüm seviyeler')+', '+(S.f.t||'Karışık');
-function cntUpd(){if(['card','match','story','lesson'].includes(cur))return;if(['home','stats','add','practice','stories','bk','bkadd','mywords','grammar','gunit','idioms','idiom','dinle','dinlex','seviye','plc','kelimeler','ayikla','diyaloglar','diyalog','dersler','karne','sinav','sinavq','sinavr','ydstest','ydsozluk','uniteler','unite','konusma','ceviri','ukus','strateji','nxv','hosgeldin','yolculuk','etap','bolum','tekrar','rvplay'].includes(cur)){$('#cnt').innerHTML='';return}
+function cntUpd(){if(['card','match','story','lesson'].includes(cur))return;if(['home','stats','add','practice','stories','bk','bkadd','mywords','grammar','gunit','idioms','idiom','dinle','dinlex','seviye','plc','kelimeler','ayikla','diyaloglar','diyalog','dersler','karne','sinav','sinavq','sinavr','ydstest','ydsozluk','uniteler','unite','konusma','ceviri','ukus','strateji','nxv','hosgeldin','yolculuk','etap','bolum','tekrar','rvplay','paylas'].includes(cur)){$('#cnt').innerHTML='';return}
 const f=filt(),[wc]=wCounts(f);
 $('#cnt').innerHTML=esc(lbl())+': <b>'+(wc[3]+wc[4])+'</b> öğrenildi, <b>'+(wc[1]+wc[2])+'</b> öğreniliyor / '+f.length+' · oturum '+so+'/'+sq+' doğru'+wStack(wc,8)}
 const navRow=()=>'<div class="row nv"><button class="btn nb" id="pv">‹ Önceki</button><button class="btn nf" id="nt">Sonraki ›</button></div>';
@@ -141,7 +141,7 @@ seriGuncelle();save();hud();cntUpd()}
 let cur='home',H=[],hi=-1,pendF=null;
 const SEC={card:'practice',test:'practice',yaz:'practice',match:'practice',quiz:'practice',fill:'practice',typing:'practice',listen:'practice',lesson:'home',gunit:'grammar',idiom:'idioms',dinlex:'dinle',seviye:'home',plc:'home',story:'stories',bk:'stories',bkadd:'stories',mywords:'stats',add:'stats'};Object.assign(SEC,{stories:'dersler',bk:'dersler',bkadd:'dersler',story:'dersler',grammar:'dersler',gunit:'dersler',idioms:'dersler',idiom:'dersler',dinle:'dersler',dinlex:'dersler',seviye:'dersler',plc:'dersler',lesson:'home',etap:'yolculuk',bolum:'yolculuk',hosgeldin:'home',kelimeler:'dersler',diyaloglar:'dersler',diyalog:'dersler',yazma:'dersler',yazt:'dersler',kaliplar:'dersler',kalip:'dersler',aileler:'dersler',aile:'dersler',telaffuz:'dersler',tlf:'dersler',sayilar:'dersler',sayi:'dersler',hatalar:'dersler',hata:'dersler',tekrar:'tekrar',rvplay:'tekrar',uniteler:'dersler',unite:'dersler',konusma:'dersler',ceviri:'dersler',ukus:'dersler',strateji:'dersler',nxv:'dersler',practice:'dersler',card:'dersler',test:'dersler',yaz:'dersler',match:'dersler',quiz:'dersler',fill:'dersler',typing:'dersler',listen:'dersler',ayikla:'dersler',mywords:'stats',add:'stats'});Object.assign(SEC,{karne:'stats',sinav:'dersler',sinavq:'dersler',sinavr:'dersler',ydstest:'dersler',ydsozluk:'dersler',uniteler:'uniteler',unite:'uniteler',yolculuk:'dersler',etap:'dersler',bolum:'dersler'});
 function go(m){if(!ICERIK_HAZIR&&m!=='hosgeldin')return icerikBekle(()=>go(m));if(!YDS_HAZIR){if(YDS_ROTA(m)||AREA()==='yds'||YDS_GEREK){gmToast('YDS kelimeleri yükleniyor…');return ydsYukle().then(()=>go(m),()=>gmToast('YDS kelimeleri yüklenemedi; bağlantını kontrol edip tekrar dene.'))}try{if(ydsOn())ydsYukle().catch(()=>{})}catch(e){}}if(/^sinav/.test(m))exYukle().catch(()=>{});flush();UPRI=null;if(m!=='lesson')UWL=null;try{if(typeof LP!=='undefined'&&LP&&LP.on){LP.on=false;speechSynthesis.cancel()}}catch(e){}cur=m;H=[];hi=-1;const wp=$('#wp');if(wp)wp.remove();if(['card','test','yaz','match'].includes(m)){S.m=m;S.started=true;save()}
-document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.m===(SEC[m]||m)));cntUpd();try{navBadge()}catch(e){}({home,lesson,practice,card,test,yaz,match,stories,story,bk:bookEx,bkadd:bookAdd,mywords,grammar,gunit,idioms,idiom,dinle,dinlex,seviye,plc,kelimeler,ayikla,diyaloglar,diyalog,yazma,yazt,kaliplar,kalip,aileler,aile,telaffuz,tlf,sayilar,sayi,hatalar,hata,tekrar,rvplay,karne,sinav,sinavq,sinavr,ydstest,ydsozluk,uniteler,unite,konusma,ceviri,ukus,strateji,nxv,dersler,hosgeldin,yolculuk,etap,bolum,stats,add,quiz,fill,typing,listen}[m]||home)();try{window.scrollTo(0,0)}catch(e){}try{window.dkScreen&&dkScreen(m,m==='gunit'?GID:'')}catch(e){}}
+document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.m===(SEC[m]||m)));cntUpd();try{navBadge()}catch(e){}({home,lesson,practice,card,test,yaz,match,stories,story,bk:bookEx,bkadd:bookAdd,mywords,grammar,gunit,idioms,idiom,dinle,dinlex,seviye,plc,kelimeler,ayikla,diyaloglar,diyalog,yazma,yazt,kaliplar,kalip,aileler,aile,telaffuz,tlf,sayilar,sayi,hatalar,hata,tekrar,rvplay,paylas,karne,sinav,sinavq,sinavr,ydstest,ydsozluk,uniteler,unite,konusma,ceviri,ukus,strateji,nxv,dersler,hosgeldin,yolculuk,etap,bolum,stats,add,quiz,fill,typing,listen}[m]||home)();try{window.scrollTo(0,0)}catch(e){}try{window.dkScreen&&dkScreen(m,m==='gunit'?GID:'')}catch(e){}}
 let DOPEN=false;
 function home_old(){const f0=filt().length?filt():words,dl=f0.filter(due).length,today=new Date().toDateString(),nd=S.nd&&S.nd.d===today?S.nd.n:0,nn=Math.min(f0.filter(isNewW).length,Math.max(0,(S.dn||8)-nd));
 const bs=bestStory(),kn=bs?known(bs):[0,0];
@@ -250,7 +250,7 @@ $('#main').innerHTML=`<div class="card left rv">${bd(w)}<div style="height:14px"
 function lessonEnd(){LS.done=true;const mins=Math.max(1,Math.round((Date.now()-LS.t0)/6e4)),acc=LS.n?Math.round(LS.ok/LS.n*100):0;gmDone('kel',acc);
 $('#cnt').textContent='';
 $('#main').innerHTML=`<div class="card left"><p class="big sm">Ders tamamlandı 🎉</p><p class="se"><b>${LS.nw}</b> yeni ${AREA()==='pv'?'phrasal verb':AREA()==='iv'?'düzensiz fiil':'kelime'}, <b>${LS.n}</b> soru, doğruluk <b>%${acc}</b>, ${mins} dk, +${S.xp-LS.xp} XP.</p>${trText()?`<p class="ex">${trText()}</p>`:''}<p class="ex">Bu kelimeler cevaplarına göre sana özel aralıklarla tekrar gelecek: zorlandıkların daha sık, iyi bildiklerin daha seyrek. Her gün kısa bir ders, arada bir uzun dersten daha etkilidir.</p><button class="btn" id="l1">Bu kelimelerin geçtiği bir hikâye oku</button>${rvCounts().t?`<button class="btn no" id="l4" style="margin-top:8px">Kısa tekrar (${rvCounts().t})</button>`:''}<button class="lnk" id="l3" style="margin-top:8px">5 yeni kelime daha</button><button class="btn no" id="l2" style="margin-top:8px">Ana ekran</button></div>`;
-$('#l1').onclick=()=>{CUR=bestStory(LS.seen);go(CUR?'story':'stories')};$('#l2').onclick=()=>go('home');$('#l3').onclick=()=>{S.nd.n=Math.max(0,S.nd.n-5);save();LS=null;lesson()};const l4=$('#l4');if(l4)l4.onclick=()=>go('tekrar')}
+try{window.dkOlay&&dkOlay('ders:bitti')}catch(e){}kurKart();$('#l1').onclick=()=>{CUR=bestStory(LS.seen);go(CUR?'story':'stories')};$('#l2').onclick=()=>go('home');$('#l3').onclick=()=>{S.nd.n=Math.max(0,S.nd.n-5);save();LS=null;lesson()};const l4=$('#l4');if(l4)l4.onclick=()=>go('tekrar')}
 // Dinleme aktarımı (dış inceleme, Kasım 2026): kaçırılan kelime sonraki tekrarda başka bir cümlede ve başka bir sesle sorulur.
 // Başarı göstergesi yalnız ilk kez duyulan bağlamdaki cevaptır: cümle kelimenin kendi örneği değilse ve bu kelime için daha önce
 // bu cümle seslendirilmediyse sayılır (S.tr). Aynı cümleyi ikinci kez doğru bilmek ezber olabilir, sayılmaz.
@@ -2059,13 +2059,13 @@ function planCard(){const st=planSteps(),L=S.lvl||'A1',nx=st.find(x=>!x.done),dn
  ${st.map((x,i)=>`<div class="plst ${esc(x.done?'ok':'')} ${x===nx?'cur':''}"><span class="pln">${x.done?'✓':i+1}</span><div class="plx"><b>${x.i} ${esc(x.t)}</b><small>${esc(x.d||'')}</small>${x.side&&!x.done?`<button class="lnk plside" data-ps="${esc(x.side.i)}">${x.side.t==='ep'?'📜 Yolda bir hikâye bölümü var: '+esc(x.side.e.t):'🎁 Yolda bir hazine sandığı var'} ›</button>`:''}</div>${x.done||x===nx?'':`<button class="lnk" data-pl="${esc(i)}">${esc(x.b)} ›</button>`}</div>`).join('')}
  ${nx?`<button class="btn" id="plgo">${esc(nx.b)}${/: /.test(nx.t)?': '+esc(nx.t.replace(/^.*?: /,'')):''}</button>${nx.alt?`<button class="lnk" id="plalt" style="margin-top:6px">${esc(nx.alt[0])}</button>`:''}`:`<div class="pldone"><b>🎉 Bugünkü planı tamamladın!</b><p class="ex" style="margin:4px 0 0">Daha fazla çalışmak istersen Dersler'den istediğin bölümü seçebilir ya da seviye planına göz atabilirsin.</p></div>`}
  </div>`}
-function planBind(){try{rozetGuncelle(rvCounts().t)}catch(e){}const st=planSteps(),nx=st.find(x=>!x.done);document.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>st[+b.dataset.pl].go());const g=$('#plgo');if(g)g.onclick=()=>nx.go();const a=$('#plalt');if(a)a.onclick=()=>nx.alt[1]();document.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>yolTap(+b.dataset.ps))}
+function planBind(){try{gununBagla()}catch(e){}try{rozetGuncelle(rvCounts().t)}catch(e){}const st=planSteps(),nx=st.find(x=>!x.done);document.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>st[+b.dataset.pl].go());const g=$('#plgo');if(g)g.onclick=()=>nx.go();const a=$('#plalt');if(a)a.onclick=()=>nx.alt[1]();document.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>yolTap(+b.dataset.ps))}
 function home(){if(!S.fdef){S.fdef=1;S.f=S.f||{};if(!S.f.l)S.f.l=S.lvl||'A1';save()}
  const g=GMD();gmQuests();const td=gmToday(),lv=gmLevel(S.xp||0),r=gmRank(lv),QL2=gmQList(),L=S.lvl||'A1';
  $('#cnt').textContent='';
  $('#main').innerHTML=`<div class="card left gmtop"><div class="gmrow"><div class="gmring">${gmRing(td,g.goal)}<div><b>${td}</b><small>/ ${g.goal} XP</small></div></div><div class="gmsay">${MAVI}<p>${gmMavi()}</p></div></div>
  <div class="gmstat"><span>🔥 <b>${S.streak||0}</b> gün</span><span>${r[2]} <b>${r[1]}</b> · Lv ${lv}</span><span>🏅 <b>${Object.keys(g.bd).length}</b> rozet</span></div></div>
- ${planCard()}
+ ${toparlaKart()}${planCard()}${gununKart()}
  <button class="scard" onclick="go('uniteler')"><span class="cv">📚</span><span class="sx"><small>Ünitelerim · ${L} seviyesi %${lvTotal(L)}</small><b>${(()=>{const u=unCur(L);return u?'Ünite '+u.n+' / '+unByL(L).length+': '+esc(u.tt):L})()}</b><small>Seviye özeti ve dilbilgisi haritası da burada</small></span></button>
  <details class="dset plmore"><summary class="ex">Bonus görevler ve kelime dersi ayarları</summary>
  <div class="gmq"><p class="gal" style="margin:10px 0 4px">Bonus görevler <small class="ex">her biri +20 XP</small></p>${QL2.map(q=>{const v=Math.min(q.n,gmQVal(q.t));return `<div class="gmqi ${esc(q.ok?'ok':'')}"><span>${q.ok?'✅':'⬜'}</span><span>${esc(q.d)}</span><small>${v}/${q.n}</small></div>`}).join('')}</div>
@@ -2102,6 +2102,48 @@ function stats(){statsBody();gmProfile();karneCard();hedefCard();backupCard();rp
  document.querySelectorAll('[data-ptb]').forEach(b=>b.onclick=()=>{S.ptab=b.dataset.ptb;save();document.querySelectorAll('[data-ptb]').forEach(x=>x.classList.toggle('on',x===b));M.querySelectorAll('[data-pt]').forEach(c=>c.hidden=c.dataset.pt!==S.ptab)})}
 
 
+// ---------- Kurdurma ve geri getirme (Aralık 2026, ikinci tur) ----------
+// 1) Kurma önerisi değer anında: ilk dersler bitince "tekrarların yarın hazır" kartı (kurulum.js → window.dkKur). En çok 3 kez, kurulu ya da reddedildiyse hiç.
+function kurKart(){try{if(!window.dkKur||!dkKur.mumkun()||(S.kk||0)>=3)return;S.kk=(S.kk||0)+1;save();const m=$('#main');if(!m)return;
+ m.insertAdjacentHTML('beforeend',`<div class="card left kurk"><p class="gal" style="margin:0 0 4px">📲 Uygulamayı ana ekrana ekle</p><p class="ex" style="margin:0 0 6px">Tekrarların yarın hazır olacak; tek dokunuşla açarsın. Kurunca şunlar da açılır:</p><ul class="ex" style="margin:0 0 8px 18px;padding:0"><li>Simgede bekleyen tekrar sayısı</li><li>Herhangi bir uygulamada seçtiğin kelimeyi Paylaş › İngilizce Atölyesi ile listene ekleme</li><li>Simgeye uzun basınca Bugünkü tekrar, Sınav, Sözlük kısayolları</li><li>İnternet yokken de açılma</li></ul><button class="btn" id="kurb" style="margin:0">Ana ekrana ekle</button></div>`);
+ dkOlay&&dkOlay('kurulum:kart_goster');$('#kurb').onclick=()=>{try{dkOlay('kurulum:kart_tikla')}catch(e){}dkKur.ac()}}catch(e){}}
+// 3) Paylaş hedefi (manifest share_target): başka bir uygulamada seçilen metin gelir; ilk bilinen kelime ya da kalıp bulunur, listeye eklenir.
+let PAY='';
+function payBul(t){const tk=String(t||'').toLowerCase().replace(/[’]/g,"'").match(/[a-z][a-z'-]*/g)||[],havuz=words.concat(typeof YDSW!=='undefined'&&YDS_HAZIR?YDSW:[]),bul=x=>havuz.find(w=>w.w.toLowerCase()===x);
+ // Önce kalıp (2-3 kelime), sonra tek kelime; birden çok eşleşmede en üst seviyeli ve uzun olan seçilir (I, the, need gibi temel kelimeler geride kalır).
+ for(let n=3;n>=2;n--)for(let i=0;i+n<=tk.length;i++){const w=bul(tk.slice(i,i+n).join(' '));if(w)return w}
+ const ad=[];for(const x of tk){if(x.length<3)continue;const y=x.replace(/(ies)$/,'y').replace(/(ing|ed|es|s)$/,'');const w=bul(x)||bul(y)||bul(y+'e');if(w&&w.t!=='Edat, zamir, bağlaç, zarf'&&!ad.includes(w))ad.push(w)}
+ ad.sort((a,b)=>((LO[b.l]||2)-(LO[a.l]||2))||(b.w.length-a.w.length));return ad[0]||null}
+function paylas(){$('#cnt').textContent='';const w=payBul(PAY),M=$('#main');
+ if(!w){M.innerHTML=`<div class="card left"><p class="big sm" style="margin:0">Paylaşılan metin</p><p class="se">“${esc(PAY.slice(0,120))}”</p><p class="ex">Bu metinde sözlükte olan bir kelime bulamadım.</p>${YDS_HAZIR?'':'<p class="ex">YDS sözlüğü yüklenince yeniden aranabilir.</p>'}<button class="btn" id="pyy">YDS sözlüğünde ara</button><button class="btn no" id="pyh" style="margin-top:8px">Ana ekran</button></div>`;
+  $('#pyy').onclick=()=>{YDZ.q=PAY.trim().split(/\s+/)[0].slice(0,60);go('ydsozluk')};$('#pyh').onclick=()=>go('home');return}
+ const k=key(w),s=S.sr[k],var_=s&&!isNewW(w);
+ M.innerHTML=`<div class="card left rv">${full(w)}</div><div class="card left"><p class="ex" style="margin:0 0 8px">${var_?'Bu kelime zaten tekrar listende; zamanı gelince sorulacak.':'Öğrenme listene eklenince sıradaki kelime dersinde ilk sırada gelir.'}</p>${var_?'':`<button class="btn" id="pye" style="margin:0">Öğrenme listeme ekle</button>`}<button class="btn no" id="pyh" style="margin-top:8px">Ana ekran</button></div>`;
+ const e=$('#pye');if(e)e.onclick=()=>{S.sr[k]=S.sr[k]||{b:0,due:0,w:0};S.sr[k].q=1;save();try{dkOlay('paylas:ekle')}catch(x){}gmToast(`<b>${esc(w.w)}</b><span>Öğrenme listene eklendi</span>`);e.remove()};$('#pyh').onclick=()=>go('home');try{dkOlay('paylas:geldi')}catch(x){}}
+// 4) Simgede sayı arka planda: kurulu uygulamada service worker 12 saatte bir (Chrome, periodic sync) vadesi gelen tekrarı sayar.
+// Service worker localStorage okuyamaz; sayfa yalnız vade zamanlarını 'ia-durum' önbelleğine yazar (kelime ya da cevap değil).
+function vadeYaz(){try{if(!('caches' in window))return;const t=Object.values(S.sr||{}).filter(s=>s&&!isNewWKayit(s)&&s.due).map(s=>s.due).concat(Object.values(S.kart||{}).map(c=>c.due)).filter(Boolean).sort((a,b)=>a-b).slice(0,3000);
+ caches.open('ia-durum').then(c=>c.put('vade.json',new Response(JSON.stringify(t),{headers:{'Content-Type':'application/json'}}))).catch(()=>{})}catch(e){}}
+const isNewWKayit=s=>!s.b&&!s.w&&!s.r;
+function arkaPlanKaydet(){try{if(!navigator.serviceWorker||!(matchMedia('(display-mode: standalone)').matches))return;navigator.serviceWorker.ready.then(r=>{if(!r.periodicSync||!navigator.permissions)return;return navigator.permissions.query({name:'periodic-background-sync'}).then(p=>{if(p.state==='granted')return r.periodicSync.register('ia-rozet',{minInterval:12*36e5})})}).catch(()=>{})}catch(e){}}
+// 5) Uzun aradan sonra toparlama: 3+ gün gelmeyen için en kritik 10 öğe bugün, kalanı günde 15 olarak sonraki günlere yayılır.
+// "Kritik" = şu anki hatırlama olasılığı en düşük olan (SRF.hatirlama). Bir kez, dönüş gününde yapılır.
+function toparla(){try{if(!S.last)return;const gun=Math.floor((Date.now()-new Date(S.last).getTime())/864e5);if(gun<3||S.tpr===S.last)return;
+ const now=Date.now(),L=[];Object.entries(S.sr||{}).forEach(([k,s])=>{if(s&&!isNewWKayit(s)&&s.due&&s.due<=now)L.push(s)});Object.values(S.kart||{}).forEach(c=>{if(c.due<=now)L.push(c)});
+ S.tpr=S.last;if(L.length<=20){save();return}
+ const h=s=>{const r=typeof SRF!=='undefined'&&SRF.hatirlama?SRF.hatirlama(s,now):null;return r==null?.5:r};L.sort((a,b)=>h(a)-h(b));
+ L.slice(10).forEach((s,i)=>{s.due=now+(Math.floor(i/15)+1)*864e5+Math.round(Math.random()*36e5)});S.tp={g:gun,n:L.length,d:new Date().toDateString()};save();try{dkOlay('donus:toparla')}catch(e){}}catch(e){}}
+function toparlaKart(){const t=S.tp;if(!t||t.d!==new Date().toDateString())return '';return `<div class="card left"><p class="gal" style="margin:0 0 4px">👋 Hoş geldin!</p><p class="ex" style="margin:0">${t.g} gündür yoktun. Bekleyen ${t.n} tekrarın en kritik 10 tanesi bugün; kalanı önümüzdeki günlere yayıldı. 5 dakikalık bir toparlama yeter.</p></div>`}
+// 6) Günün kelimesi, hedefe göre: YÖKDİL'de seçilen alanın kelimeleri (alan-kelimeleri.js), YDS'de sık çıkan sınav kelimeleri, diğerlerinde seviyenin çekirdek kelimeleri.
+function gununKelimesi(){const h=HD(),d=new Date(),n=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5);let L=[],etiket='';
+ const yds=typeof YDSW!=='undefined'&&YDS_HAZIR?YDSW:null;
+ if(h.w==='yds'&&h.st==='yok'&&h.sf&&yds&&typeof ALANK!=='undefined'&&ALANK[h.sf]){const m=new Map(yds.map(w=>[key(w),w]));L=ALANK[h.sf].map(k=>m.get(k)).filter(Boolean);etiket='YÖKDİL '+({saglik:'Sağlık',sosyal:'Sosyal',fen:'Fen'})[h.sf]}
+ if(!L.filter(w=>!learned(w)).length&&h.w==='yds'&&yds){L=yds.slice().sort((a,b)=>(b.fr||1)-(a.fr||1)).slice(0,600);etiket=(HDX[h.st]||'YDS')+' · sık çıkan'}
+ if(!L.filter(w=>!learned(w)).length){const lv=S.lvl||'A1';L=words.filter(w=>w.l===lv&&!w.k&&!wEk(w)&&w.ex);etiket=lv+' seviyesi'}
+ const a=L.filter(w=>!learned(w));if(!a.length)return null;return {w:a[n%a.length],etiket}}
+function gununKart(){const g=gununKelimesi();if(!g)return '';const w=g.w,k=key(w),s=S.sr[k],listede=!!(s&&(s.q||!isNewW(w)));
+ return `<div class="card left gunk"><div class="gbar"><p class="gal" style="margin:0">🌟 Günün kelimesi <small class="ex">${esc(g.etiket)}</small></p>${SP(w.w)}</div><p class="se" style="margin:4px 0 2px"><b>${esc(w.w)}</b> <span class="ex">${esc(AB[w.p]||w.p)}</span> · ${esc(w.tr)}</p>${w.ex?`<p class="ex" style="margin:0 0 8px">${esc(w.ex)}</p>`:''}${listede?'<p class="ex" style="margin:0">Listende ✓</p>':`<button class="btn no sm2" id="gke" data-k="${esc(k)}" style="margin:0;width:auto">Listeme ekle</button>`}</div>`}
+function gununBagla(){const b=$('#gke');if(!b)return;const k=b.dataset.k;b.onclick=()=>{S.sr[k]=S.sr[k]||{b:0,due:0,w:0};S.sr[k].q=1;save();try{dkOlay('gunun:ekle')}catch(e){}b.outerHTML='<p class="ex" style="margin:0">Listende ✓</p>'};try{const t=gmDay();if(S.gk!==t){S.gk=t;save();dkOlay&&dkOlay('gunun:goster')}}catch(e){}}
 // ---------- Sunucusuz hatırlatma ve geri dönüş ölçümü (Aralık 2026) ----------
 // Bildirim sunucusu kurulmadı (abonelik kaydı kişisel veri, anahtar ve zamanlayıcı bakımı ister). Yerine:
 // 1) telefonun kendi takvimine eklenen günlük hatırlatıcı (.ics), 2) kurulu uygulamada simgede bekleyen tekrar sayısı,
@@ -2114,7 +2156,7 @@ function icsIndir(saat){const [hh,mm]=(saat||'20:30').split(':').map(Number),d=n
   'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:İngilizce tekrar zamanı','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='ingilizce-tekrar-hatirlatici.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}catch(e){}
  S.ics=saat;save();try{window.dkOlay&&dkOlay('hatirlatici:ics')}catch(e){}}
-function rozetGuncelle(n){try{if(!navigator.setAppBadge)return;if(n>0)navigator.setAppBadge(n);else navigator.clearAppBadge()}catch(e){}}
+function rozetGuncelle(n){vadeYaz();try{if(!navigator.setAppBadge)return;if(n>0)navigator.setAppBadge(n);else navigator.clearAppBadge()}catch(e){}}
 function donusOlc(){try{const g=864e5,now=Date.now();if(!S.ilk){S.ilk=now;save();window.dkOlay&&dkOlay('donus:ilk');return}const d=Math.floor((now-S.ilk)/g);
  if(d>=7&&d<=13&&!S.d7){S.d7=1;save();window.dkOlay&&dkOlay('donus:7gun')}if(d>=28&&d<=41&&!S.d30){S.d30=1;save();window.dkOlay&&dkOlay('donus:30gun')}}catch(e){}}
 // ---------- Tek tekrar motoru (Aralık 2026) ----------
@@ -2753,7 +2795,7 @@ function icerikBekle(fn){if(ICERIK_HAZIR)return fn();gmToast('Dersler yükleniyo
 function ilkAcilis(){if(!filt().length){S.f.t='';if(!filt().length)S.f.l=''}
 if(['quiz','fill'].includes(S.m))S.m='test';if(['typing','listen'].includes(S.m))S.m='yaz';if(!['card','test','yaz','match'].includes(S.m))S.m='test';
 if(S.v!==2){S.v=2;S.started=false;save()}
-hud();(()=>{const q=new URLSearchParams(location.search),d=q.get('ders'),e=q.get('ekran');if(d&&GU[d])return gGoUnit(d);const k=q.get('kelime');if(k){YDZ.q=k.slice(0,60);return go('ydsozluk')}if(e==='sinav')return go('sinav');if(e==='sozluk')return go('ydsozluk');if(e==='tekrar')return go('tekrar');go('home')})();donusOlc();}
+hud();(()=>{const q=new URLSearchParams(location.search),d=q.get('ders'),e=q.get('ekran');if(d&&GU[d])return gGoUnit(d);const k=q.get('kelime');if(k){YDZ.q=k.slice(0,60);return go('ydsozluk')}if(e==='sinav')return go('sinav');if(e==='sozluk')return go('ydsozluk');if(e==='tekrar')return go('tekrar');if(q.get('paylas')){PAY=[q.get('title'),q.get('text'),q.get('url')].filter(Boolean).join(' ').slice(0,300);return go('paylas')}go('home')})();donusOlc();}
 // YDS kelimeleri gerekiyorsa (bkz. ydsGerek) ilk çizimden önce yüklenir; filtre sıfırlama da onları görmeli.
 // Açılışta bir kez: kullanıcının YDS listesine ihtiyacı var mı (alan, hedef ya da önceki YDS ilerlemesi)?
 const YDS_GEREK=ydsGerek();
@@ -2776,3 +2818,5 @@ if(yeniZiyaretci()){
 Object.assign(SEC,{seviye:'uniteler',plc:'uniteler',yolculuk:'uniteler',etap:'uniteler',bolum:'uniteler'});
 // Tek tekrar motoru: eski sabit aralıklı kayıtları bir kez karta çevir (Aralık 2026).
 try{kGoc()}catch(e){}
+try{toparla()}catch(e){}
+try{arkaPlanKaydet()}catch(e){}
