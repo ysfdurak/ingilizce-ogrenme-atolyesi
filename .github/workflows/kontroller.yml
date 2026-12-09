@@ -59,6 +59,8 @@ jobs:
         run: python3 tests/kurum_paketi_test.py
       - name: Sınav çözümü, taktikler, iş/mülakat, rol oyunu, kamera, doğal ses (Chrome)
         run: python3 tests/sinav_konusma_test.py "$(which google-chrome)"
+      - name: Ölçüm anahtarı (Hakkında, kurulu uygulama)
+        run: python3 tests/olcum_anahtar_test.py "$(which google-chrome)"
       - name: Sınav çözüm analizi (exb-ek.js) exb.js ile eş mi
         run: python3 tools/sinav-analiz.py --kontrol
       - name: Doğal ses dosyaları bütün dinleme metinlerini kapsıyor mu
