@@ -131,7 +131,7 @@ function karisBlok(slug) {
   const l = (komsu.get(slug) || []).slice(0, 5); if (!l.length) return '';
   return `<section class="karis"><h2>Karıştırılanlar</h2><ul class="grid">${l.map(b => `<li><a href="../${b}/">${bilgi.get(b).en}<small>${b.slice(0, 2).toUpperCase()} · ${bilgi.get(b).tr}</small></a></li>`).join('')}</ul></section>`;
 }
-const YAZDIR = '<p class="yazdir"><button type="button" onclick="print()">🖨 Çalışma kâğıdı olarak yazdır</button></p>';
+const YAZDIR = '<p class="yazdir"><button type="button" data-yazdir>🖨 Çalışma kâğıdı olarak yazdır</button></p>';
 
 let degisen = [];
 for (const slug of sluglar) {

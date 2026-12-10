@@ -143,3 +143,10 @@
   // iPhone / iPad: tarayıcı olay vermez, düğme yönergeyi açar.
   if(ios){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',goster);else goster()}
 })();
+// Satır içi olay öznitelikleri (onclick) CSP'de satır içi betik izni ister; düğmeler data- özniteliğiyle buraya bağlanır.
+// data-yazdir: dilbilgisi çalışma kâğıdı yazdırma · data-olcum-kapat: Hakkında'daki "ölçümü kapat" (olcum.js)
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target:null;if(!t)return;
+  if(t.closest('[data-yazdir]')){e.preventDefault();print();return}
+  if(t.closest('[data-olcum-kapat]')){e.preventDefault();if(window.dkOlcumSifirla)window.dkOlcumSifirla()}
+});

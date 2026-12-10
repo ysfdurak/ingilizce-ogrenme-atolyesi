@@ -32,6 +32,8 @@ jobs:
         run: node tools/seo-konu.mjs --kontrol
       - name: YDS tek kelime sayfaları güncel mi
         run: node tools/yds-kelime-sayfalari.mjs --kontrol
+      - name: CSP satır içi betik özetleri (_headers)
+        run: node tools/csp-ozet.mjs
       - name: Önbellek adı (sw.js) güncel mi
         run: node tools/sw-kontrol.mjs "${{ github.event.before || github.event.pull_request.base.sha }}"
       - uses: actions/setup-python@v7
