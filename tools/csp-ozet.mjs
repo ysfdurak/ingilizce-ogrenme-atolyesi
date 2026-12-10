@@ -5,7 +5,7 @@
 // çalıştırmaz. Satır içi olay öznitelikleri (onclick=…) kullanılmaz: düğmeler data- özniteliğiyle kurulum.js'e bağlanır.
 //
 //   node tools/csp-ozet.mjs          # denetim (CI): eksik özet, fazla özet, 'unsafe-inline' ya da onclick varsa çıkış 1
-//   node tools/csp-ozet.mjs --yaz    # _headers'taki özet listesini sayfalardan yeniden yazar
+//   node tools/csp-ozet.mjs --yaz    # _headers'taki özet listesini sayfalardan yeniden yazar (kurum kitinin nginx/IIS CSP'si de)
 // Bir satır içi betiği değiştirince (tek karakter bile) özet değişir: --yaz çalıştırılır, _headers da işlenir.
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -42,7 +42,15 @@ if (!m) { console.error('_headers: Content-Security-Policy script-src yok'); pro
 const sabit = m[2].split(/\s+/).filter((x) => x && !x.startsWith("'sha256-") && x !== "'unsafe-inline'");
 
 if (process.argv.includes('--yaz')) {
-  writeFileSync('_headers', hdr.replace(desen, (_, bas) => bas + sabit.concat(istenen).join(' ')));
+  const yeni = hdr.replace(desen, (_, bas) => bas + sabit.concat(istenen).join(' '));
+  writeFileSync('_headers', yeni);
+  // Kurum kiti (nginx, IIS) aynı CSP'yi ölçüm adresi olmadan taşır (tests/kurum_paketi_test.py denetler)
+  const csp = yeni.match(/Content-Security-Policy: (.*)/)[1].replaceAll(' https://olcum.ysfdurak.com', '');
+  for (const [f, d] of [['kurulum/nginx.conf', /(add_header Content-Security-Policy ")[^"]*(")/], ['kurulum/web.config', /(name="Content-Security-Policy" value=")[^"]*(")/]]) {
+    const t = readFileSync(f, 'utf8');
+    if (!d.test(t)) { console.error(`${f}: CSP satırı bulunamadı`); process.exit(1); }
+    writeFileSync(f, t.replace(d, (_, a, b) => a + csp + b));
+  }
   console.log(`_headers: script-src'ye ${istenen.length} özet yazıldı (${sayfalar.length} sayfa).`);
   process.exit(0);
 }
