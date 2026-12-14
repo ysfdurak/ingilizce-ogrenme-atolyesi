@@ -11,7 +11,9 @@
   // Adlandırılmış işlem (ör. kurulum.js: "kurulum:tamam"). Yalnız ad gider.
   window.dkOlay=function(a){if(a&&/^[a-z0-9_:-]{1,48}$/.test(a))it('olay',a)};
   window.dkOlcumSifirla=function(){if(window.olcum&&window.olcum.kapat)window.olcum.kapat();else location.search='?olcum=kapat'};
-  if(!ACIK)return;
+  // Resmî adres dışında (kurum kurulumu, yerel kopya) ağ isteği göndermeyen "Geri bildirim ver" düğmesi gelir;
+  // ayarı index.html'deki <meta name="geri-bildirim">: kurum data-adres ile kendi adresine yönlendirir, data-kapali ile kapatır.
+  if(!ACIK){var g=document.createElement('script');g.src='/geri-bildirim.js';g.defer=true;document.head.appendChild(g);return}
   var s=document.createElement('script');s.src='https://olcum.ysfdurak.com/olcum.js';s.defer=true;
   s.dataset.proje='ingilizce';s.dataset.renk='#2f6bff';document.head.appendChild(s);
   try{if(typeof cur==='string')window.dkScreen(cur)}catch(e){}
