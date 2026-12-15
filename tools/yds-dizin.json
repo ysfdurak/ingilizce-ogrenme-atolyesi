@@ -1,0 +1,4 @@
+{
+  "aciklama": "Arama dizinine açık YDS kelime sayfaları. Kaynak: Search Console, 16 Kasım - 13 Aralık 2026, en az 1 gösterim alan sayfalar. Listede olmayan kelime sayfası sitede kalır ama noindex taşır ve site haritasına girmez. Bir kelimeyi açmak için buraya ekle, sonra: node tools/yds-kelime-sayfalari.mjs",
+  "acik": ["array","assumption","behavior","bias","biological","boost","cancer","chronic","citizen","coastal","collaboration","combat","comprise","contradict","emission","estimate","evoke","exceed","globalization","habitat"]
+}

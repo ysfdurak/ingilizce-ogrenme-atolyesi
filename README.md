@@ -82,7 +82,7 @@ Google Trends (Türkiye) ve Search Console'a göre seçildi: "yds puan hesaplama
 | **Karıştırılanlar** bloğu (162 konu) | konu sayfasının sonu | `tools/karistirilanlar.json` kümeleri → `node tools/seo-konu.mjs` |
 | **Çalışma kâğıdı yazdırma** | konu sayfası, "Kendini dene" üstü | baskı CSS'i `site.css`; yazdırırken seçenekler açılır, cevaplar gizlenir (`kurulum.js`) |
 | **Konuya özel paylaşım görseli** (193) | `dilbilgisi/<konu>/og.png` | `python3 tools/og-gorsel.py` → `node tools/seo-konu.mjs` |
-| **YDS tek kelime sayfaları** (300 sık kelime) | `yds-kelimeleri/<harf>/<kelime>/` | `node tools/yds-kelime-sayfalari.mjs` (sayı: `SAYI`); CI `--kontrol` |
+| **YDS tek kelime sayfaları** (300 sık kelime) | `yds-kelimeleri/<harf>/<kelime>/` | `node tools/yds-kelime-sayfalari.mjs` (sayı: `SAYI`); CI `--kontrol`. Arama dizinine yalnız `tools/yds-dizin.json` içindekiler açıktır; gerisi `noindex` taşır ve site haritasına girmez |
 | **PDF kelime listeleri** | `yds-kelimeleri/pdf/` | `python3 tools/yds-pdf.py` (sözlük değişince) |
 | **Günün kelimesi** | YDS kelimeleri ana sayfası | kelime sayfası üreticisi yazar; tarih Türkiye saatine göre |
 | **YDS ve YÖKDİL 2027** tarihleri, kalan gün, 8 haftalık plan | `yds-2027/` | elle; ÖSYM takvimi değişirse tabloyu güncelle |
