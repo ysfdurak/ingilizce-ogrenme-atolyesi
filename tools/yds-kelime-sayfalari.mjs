@@ -47,6 +47,13 @@ adaylar.sort((a, b) => (km.has(b.w.toLowerCase()) - km.has(a.w.toLowerCase())) |
 const secilen = adaylar.slice(0, SAYI).sort((a, b) => a.w.localeCompare(b.w));
 const sayfa = new Map(secilen.map(w => [w.w.toLowerCase(), w]));
 
+// Dizine açık kelimeler (tools/yds-dizin.json). 300 benzer sayfanın 293'ü Google'da "Keşfedildi, dizine eklenmedi"
+// kuyruğunda bekliyordu (Aralık 2026); yalnız arama gösterimi alanlar dizine açık, gerisi ziyaretçi için durur.
+const ACIK = new Set(JSON.parse(readFileSync('tools/yds-dizin.json', 'utf8')).acik);
+const bilinmeyen = [...ACIK].filter(k => !sayfa.has(k));
+if (bilinmeyen.length) { console.error('yds-dizin.json: sayfası olmayan kelime:', bilinmeyen.join(', ')); process.exit(1) }
+const acikMi = w => ACIK.has(w.w.toLowerCase());
+
 // Kararlı sözde rastgele (sayfa her derlemede aynı çıksın).
 const h32 = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0 };
 
@@ -82,7 +89,7 @@ function html(w, onceki, sonraki) {
       inDefinedTermSet: { '@type': 'DefinedTermSet', name: 'YDS / YÖKDİL kelimeleri', url: `${SITE}/${KOK}/` }, url }];
   return `<!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><script src="${R}tasima.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(baslik)}</title><meta name="description" content="${esc(aciklama)}"><link rel="canonical" href="${url}">
+<title>${esc(baslik)}</title><meta name="description" content="${esc(aciklama)}"><link rel="canonical" href="${url}">${acikMi(w) ? '' : '<meta name="robots" content="noindex,follow">'}
 <meta property="og:type" content="article"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="İngilizce Öğrenme Atölyesi"><meta property="og:title" content="${esc(baslik)}"><meta property="og:description" content="${esc(aciklama)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${R}favicon.svg" type="image/svg+xml"><link rel="manifest" href="${R}manifest.webmanifest"><meta name="theme-color" content="#fff7ef"><link rel="apple-touch-icon" href="${R}apple-touch-icon.png"><link rel="stylesheet" href="${R}vendor/fonts.css"><link rel="stylesheet" href="${R}site.css">
 ${ld.map(x => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, '\\u003c')}</script>`).join('')}
@@ -141,12 +148,12 @@ for (const H of harfler) {
   istenen.set(yol, h);
 }
 
-// Sitemap: kelime sayfaları harf sayfasının ardından.
+// Sitemap: yalnız dizine açık kelime sayfaları, harf sayfasının ardından.
 let sm = readFileSync('sitemap.xml', 'utf8').replace(/<url><loc>[^<]*\/yds-kelimeleri\/[a-z]\/[^<]+\/<\/loc>[^\n]*<\/url>\n?/g, '');
 const bugun = new Date().toISOString().slice(0, 10);
 const mevcutTarih = new Map([...readFileSync('sitemap.xml', 'utf8').matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)</g)].map(m => [m[1], m[2]]));
 for (const H of harfler.slice().reverse()) {
-  const satirlar = secilen.filter(w => harf(w.w) === H).map(w => { const u = `${SITE}/${KOK}/${H}/${slug(w.w)}/`; return `<url><loc>${u}</loc><lastmod>${mevcutTarih.get(u) || bugun}</lastmod></url>` });
+  const satirlar = secilen.filter(w => harf(w.w) === H && acikMi(w)).map(w => { const u = `${SITE}/${KOK}/${H}/${slug(w.w)}/`; return `<url><loc>${u}</loc><lastmod>${mevcutTarih.get(u) || bugun}</lastmod></url>` });
   if (!satirlar.length) continue;
   sm = sm.replace(new RegExp(`(<url><loc>${SITE}/${KOK}/${H}/</loc>[^\\n]*</url>\\n)`), `$1${satirlar.join('\n')}\n`);
 }
@@ -160,7 +167,7 @@ for (const H of harfler) for (const d of readdirSync(`${KOK}/${H}`, { withFileTy
 const farkli = [...istenen].filter(([y, c]) => !existsSync(y) || readFileSync(y, 'utf8') !== c).map(([y]) => y);
 if (KONTROL) {
   if (farkli.length || fazla.length) { console.error(`YDS kelime sayfaları güncel değil (${farkli.length} dosya, ${fazla.length} fazla); node tools/yds-kelime-sayfalari.mjs çalıştır. İlk: ${farkli[0] || fazla[0]}`); process.exit(1) }
-  console.log(`${secilen.length} YDS kelime sayfası güncel.`); process.exit(0);
+  console.log(`${secilen.length} YDS kelime sayfası güncel (${ACIK.size} tanesi arama dizinine açık).`); process.exit(0);
 }
 for (const y of farkli) { if (y.includes('/')) mkdirSync(y.replace(/\/[^/]+$/, ''), { recursive: true }); writeFileSync(y, istenen.get(y)) }
 for (const d of fazla) rmSync(d, { recursive: true });

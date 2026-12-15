@@ -53,6 +53,18 @@ const OZEL = {
   'b1-36-still-any-more-no-longer-yet-already': ['still "hâlâ", yet "henüz", already "çoktan / zaten" demektir; not any more ve no longer "artık ... değil" anlamına gelir.', 'still fiilden önce, yet olumsuz ve soru cümlesinin sonunda, any more cümle sonunda, no longer fiilden önce gelir.'],
 };
 
+// İlk sayfada gösterilip hiç tıklanmayan konular (Search Console, Aralık 2026): başlık ve açıklama aranan kalıpla elle yazıldı.
+const ARAMA = {
+  'c1-09-discourse-markers': {
+    baslik: 'Discourse markers ne demek? Türkçe anlamları ve listesi | C1 İngilizce',
+    aciklama: 'Discourse markers (söylem belirteçleri) ne demek? Moreover, in fact, by the way, on the contrary: işlevine göre tablo, sık hatalar ve 5 soruluk mini test.',
+  },
+  'c1-03-nominalisation': {
+    baslik: 'Nominalisation ne demek? İsimleştirme ve ekleri (-tion, -ment, -ity)',
+    aciklama: 'Nominalisation (isimleştirme): fiil ve sıfatı isme çevirme. decide → decision, improve → improvement. Ek tablosu, edat hataları ve 5 soruluk mini test.',
+  },
+};
+
 const strip = s => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 // Cümle sonu: nokta/ünlem/soru + boşluk. Konu adları küçük harfle başlayabildiği için (can, must) büyük harf
 // aranmaz; bunun yerine kısaltmalardan (e.g., a.m., vs.) sonra bölünmez.
@@ -80,7 +92,7 @@ function yap(slug, html) {
   const fark = FARK.has(slug);
   const ayni = strip(tr).toLowerCase() === strip(temizEn(h1)).toLowerCase();
 
-  const baslik = fark
+  const baslik = ARAMA[slug] ? ARAMA[slug].baslik : fark
     ? `${en} Farkı ve Konu Anlatımı | ${seviye} İngilizce`
     : ayni ? `${en} Konu Anlatımı ve Örnek Cümleler | ${seviye} İngilizce`
            : `${en} Konu Anlatımı: ${tr} | ${seviye} İngilizce`;
@@ -95,7 +107,7 @@ function yap(slug, html) {
   const kisaKelime = /^[a-z]/.test(strip(temizEn(h1))) && strip(temizEn(h1)).length <= 24;
   const soru = fark ? `${strip(en)} farkı nedir?`
     : kisaKelime ? `${strip(en)} ne demek, nerede kullanılır?` : `${strip(en)} nedir, nasıl kullanılır?`;
-  const aciklama = kirp(`${soru} ${ozet[0]} Örnekler, sık hatalar ve mini test.`, 158)
+  const aciklama = ARAMA[slug] ? ARAMA[slug].aciklama : kirp(`${soru} ${ozet[0]} Örnekler, sık hatalar ve mini test.`, 158)
     .replace(/&/g, '&amp;').replace(/&amp;(#x?[0-9a-f]+|quot|amp|lt|gt);/gi, '&$1;').replace(/"/g, '&quot;');
 
   const kutu = `<div class="ozet"><b>Kısaca</b><ul>${ozet.map(c => `<li>${c}</li>`).join('')}</ul></div>`;
@@ -116,7 +128,7 @@ function yap(slug, html) {
 
 const KARIS = JSON.parse(readFileSync('tools/karistirilanlar.json', 'utf8')).kumeler;
 const sluglar = readdirSync(KOK, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name).sort();
-const eksikFark = [...FARK, ...Object.keys(OZEL)].filter(s => !sluglar.includes(s));
+const eksikFark = [...FARK, ...Object.keys(OZEL), ...Object.keys(ARAMA)].filter(s => !sluglar.includes(s));
 if (eksikFark.length) { console.error('FARK listesinde olmayan sayfa:', eksikFark.join(', ')); process.exit(1); }
 
 // Karıştırılanlar: kümelerden komşu listesi (kısa kimlik -> tam sayfa adı).
