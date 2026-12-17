@@ -41,6 +41,10 @@ KWP.forEach(a=>words.push({w:a[0],p:a[1],en:'',tr:a[3],ex:a[4],exTr:a[5],l:a[6],
 [['remember','forget'],['cheap','expensive'],['quiet','busy'],['bedroom','bathroom'],['brother','sister'],['mother','father'],['son','daughter'],['morning','evening'],['open','close'],['eat','drink'],['walk','run'],['week','month'],['today','tomorrow'],['answer','explain'],['happy','healthy'],['travel','journey']].forEach(([a,b])=>words.forEach(x=>{if(x.w===a)(x.c=x.c||[]).push(b);if(x.w===b)(x.c=x.c||[]).push(a)}));
 const S={xp:0,streak:0,last:'',sc:{},alt:{},f:{l:'',t:''},d:'mix',ci:0,sr:{},tt:0,tdd:0,td:'',m:'quiz',started:false,mn:{},dn:8,au:true,ac:'us'};
 try{const d=JSON.parse(localStorage.getItem('kv1'));if(d)Object.assign(S,d)}catch(e){}
+// Kayıt dışarıdan gelebilir: seviye alanları ekrana HTML olarak yazılıyor, bilinen bir seviye değilse silinir (güvenlik turu, 17 Aralık 2026:
+// yedekteki "lvl" alanına konan <img onerror=…> ana sayfada sayfaya giriyordu). Ders listesi süzgeçleri "all" gibi kısa adlar da alabilir.
+try{if(S.lvl&&!/^[ABC][12]$/.test(String(S.lvl)))delete S.lvl;if(S.plc&&!/^[ABC][12]$/.test(String(S.plc.l)))delete S.plc;
+['grl','idl','stl','lsl','dll','unl'].forEach(k=>{if(S[k]&&!/^[A-Za-z0-9]{1,6}$/.test(String(S[k])))delete S[k]})}catch(e){}
 // Kayıt dışarıdan gelebilir (yedek dosyası, taşıma bağlantısı): toplanan kelimelerin kimliği HTML'e ve seçicilere girer, biçimi bozuksa yenisi verilir.
 try{if(Array.isArray(S.my))S.my.forEach((m,i)=>{if(m&&typeof m==='object'&&!/^[A-Za-z0-9_-]{1,40}$/.test(String(m.id)))m.id='m'+Date.now().toString(36)+i})}catch(e){}
 try{const x=JSON.parse(localStorage.getItem('kvx'));if(Array.isArray(x))words=words.concat(x)}catch(e){}

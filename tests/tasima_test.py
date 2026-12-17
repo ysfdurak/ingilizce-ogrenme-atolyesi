@@ -89,6 +89,14 @@ with sync_playwright() as p:
     with pg.expect_navigation(): pg.click('#tasimaNotu button:has-text("Kendi kaydım")')
     pg.wait_for_timeout(1200)
     ok('I: onayla yazıldı', json.loads(pg.evaluate("localStorage.getItem('kv1')"))['xp']==777); c.close()
+    # J) kötü niyetli yedek: seviye alanlarındaki HTML ekrana girmez (17 Aralık 2026 güvenlik turu: "lvl" ana sayfada çalışıyordu)
+    zehir="\"'><img src=x onerror=\"window.__x=1\">"
+    c,pg=yeni_sayfa(); pg.goto(URL); pg.evaluate("v=>localStorage.setItem('kv1',v)",json.dumps({'xp':5,'gm':{'onb':1},**{k:zehir for k in ('lvl','grl','idl','stl','lsl','dll','unl')},'plc':{'l':zehir}}))
+    pg.reload(); pg.wait_for_timeout(1500)
+    for e in ('home','seviye','karne','grammar','dinle'): pg.evaluate("e=>{try{go(e)}catch(h){}}",e); pg.wait_for_timeout(300)
+    ok('J: yedekteki seviye alanı betik çalıştırmaz', pg.evaluate("window.__x")is None and pg.locator('img[src="x"]').count()==0); c.close()
+    c,pg=yeni_sayfa(); pg.goto(URL); pg.evaluate("v=>localStorage.setItem('kv1',v)",json.dumps({'xp':5,'lvl':'B2','plc':{'l':'B1'},'stl':'all'})); pg.reload(); pg.wait_for_timeout(1000)
+    ok('J: geçerli seviye korunur', pg.evaluate("S.lvl+S.plc.l+S.stl")=='B2B1all'); c.close()
     b.close()
 srv.shutdown(); srv2.shutdown()
 bad=[a for a,k in sonuc if not k]
