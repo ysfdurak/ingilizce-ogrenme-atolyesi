@@ -39,7 +39,12 @@ with sync_playwright() as p:
     # Bazı soru türleri ilk tıklamada ilerlemeyebilir (yazma kutusu, ses): sabit sayı değil koşul beklenir (hata defteri: sabit süre değil koşul).
     for i in range(n*3):
         if pg.evaluate("RVQ.i>=RVQ.qs.length"): break
-        pg.evaluate("""()=>{const o=document.querySelector('#m3card .opt, #m3card [data-qo]');if(o){o.click();return}
+        # "İfadeyi kur": bütün kelimelere basılıp Kontrol et denir. Eskiden yalnız ilk kelimeye basılıyordu; soru çıkınca
+        # oturum hiç bitmiyor ve test 6 koşunun 1'inde kırmızı oluyordu (17 Aralık 2026).
+        pg.evaluate("""()=>{const bt=()=>[...document.querySelectorAll('#m3card button')],kb=bt().find(b=>b.textContent.trim()==='Kontrol et');
+          if(kb&&bt().some(b=>b.textContent.trim()==='Sıfırla')){bt().map(b=>b.textContent.trim()).filter(t=>t!=='Sıfırla'&&t!=='Kontrol et').forEach(t=>{const b=bt().find(x=>x.textContent.trim()===t&&!x.disabled);if(b)b.click()});
+            const k2=bt().find(b=>b.textContent.trim()==='Kontrol et');if(k2)k2.click();return}
+          const o=document.querySelector('#m3card .opt, #m3card [data-qo]');if(o){o.click();return}
           const inp=document.querySelector('#m3card input');if(inp){inp.value='xyz';const b=document.querySelector('#m3card .btn');if(b)b.click();return}
           const any=document.querySelector('#m3card button');if(any)any.click()}""")
         pg.wait_for_timeout(150); pg.evaluate("const n=document.querySelector('#m3n');if(n)n.click()"); pg.wait_for_timeout(150)
