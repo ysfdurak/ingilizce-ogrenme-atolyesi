@@ -6,7 +6,7 @@ Bu kart, projeyi kendi ağzınla anlatabilmen için. Cevaplar kısa tutuldu; ayr
 A1–C2 İngilizce öğrenme ve YDS, e-YDS, YÖKDİL hazırlığı. Hesap açmadan tarayıcıda çalışıyor.
 
 **2. İçerik ne kadar?**
-75 tema ünitesi, 193 dilbilgisi konusu, 15.000'den fazla kelime ve kalıp, 155 hikâye, 175 diyalog, özgün sınav denemeleri.
+75 tema ünitesi, 193 dilbilgisi konusu, 15.000'den fazla kelime ve kalıp, 165 hikâye, 175 diyalog, özgün sınav denemeleri.
 
 **3. Öğrenme yöntemi?**
 Aralıklı tekrar ve bağlam: kelime tek başına değil cümle içinde öğretiliyor. Dinlemede kaçırılan kelime yavaş okunuyor ve sonra farklı bir cümlede yeniden soruluyor.

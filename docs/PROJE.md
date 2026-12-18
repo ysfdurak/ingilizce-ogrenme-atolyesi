@@ -35,7 +35,7 @@ Bu doküman projeyi kodu açmadan anlatabilmen, mülakatta savunabilmen ve kodda
 | **Veri** | Yalnız tarayıcıda (`localStorage`, anahtar `kv1`); dosyaya yedek |
 | **Durum** | [DURUM.md](../DURUM.md) |
 
-İçerik: 75 tema ünitesi, 193 dilbilgisi konusu, 15.000'den fazla kelime ve kalıp, 155 hikâye, 175 diyalog, 1.168 özgün sınav sorusu, 4.702 kayıtlı YDS sözlüğü.
+İçerik: 75 tema ünitesi, 193 dilbilgisi konusu, 15.000'den fazla kelime ve kalıp, 165 hikâye, 175 diyalog, 1.622 özgün sınav sorusu, 4.702 kayıtlı YDS sözlüğü.
 
 ## 2. Sorun ve kullanıcının kararları
 

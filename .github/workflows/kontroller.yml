@@ -67,3 +67,20 @@ jobs:
         run: python3 tools/dogal-ses.py --kontrol
       - name: YÖKDİL alan kelimeleri (alan-kelimeleri.js) güncel mi
         run: python3 tools/alan-kelimeleri.py "$(which google-chrome)" --kontrol
+  ekran:
+    # Ortak ekran testi (ysfdurak.com/sablonlar/ekran-testleri): düzen 360/390/1366 px, README sayısı, yedek dosyası,
+    # rastgele dolaşmada ekranda undefined/NaN. Ön test, 18 Aralık 2026: depoda ekran testi yoktu.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Ekran testleri
+        run: |
+          pip install 'playwright==1.*'
+          python -m playwright install --with-deps chromium
+          python3 -m http.server 8090 --bind 127.0.0.1 > ekran.log 2>&1 &
+          for i in $(seq 1 30); do curl -fs -o /dev/null http://127.0.0.1:8090/ && break; sleep 1; done
+          python3 tests/ekran/ekran_testleri.py --adres http://127.0.0.1:8090/ --ayar tests/ekran/ekran.json --tohum $(date +%Y%m%d)
