@@ -1,0 +1,210 @@
+{
+ "diller": {
+  "tr": ""
+ },
+ "gorunum": [
+  390,
+  844
+ ],
+ "bekle_ms": 1500,
+ "sure_asimi_ms": 15000,
+ "yok": {
+  "dil": "Arayüz Türkçedir; ?lang=en yalnız tanıtım turudur (tests/akis_test.py ve en-tour.js).",
+  "gecersiz": "Sayı ya da tarih yazılan alan yok; ayarlar seçim düğmesidir.",
+  "bos": "Kaydedilen boş form yok; alıştırmalar cevap seçilmeden ilerlemez (tests/bos_sinav_test.py boş sınavı dener).",
+  "taslak": "Serbest yazı alanı kaydedilmiyor; yazma alıştırması tests/icerik_yazma_test.py ile denenir."
+ },
+ "esit": [
+  {
+   "ad": "YDS sözlüğü: README'deki 4.702 ile yüklenen sözlük",
+   "kaynaklar": [
+    {
+     "ad": "ekran",
+     "adimlar": [
+      {
+       "js": "() => go('ydsozluk')"
+      },
+      {
+       "bekle": 900
+      }
+     ],
+     "js": "async () => { await ydsYukle(); return YDSW.length }"
+    },
+    {
+     "ad": "README",
+     "js": "() => 4702"
+    }
+   ]
+  },
+  {
+   "ad": "Dilbilgisi araması: boşluksuz 600 harf ekranı taşırmaz (hoyrat, tohum 20261218)",
+   "kaynaklar": [
+    {
+     "ad": "ekran",
+     "adimlar": [
+      {
+       "js": "() => go('grammar')"
+      },
+      {
+       "bekle": 900
+      }
+     ],
+     "js": "async () => { const q = document.querySelector('#gq'); if (!q) throw new Error('arama kutusu yok'); q.value = 'W'.repeat(600); q.dispatchEvent(new Event('input')); await new Promise(z => setTimeout(z, 600)); const p = [...document.querySelectorAll('p.gh')].find(e => e.textContent.includes('WWWW')); if (!p) throw new Error('arama metni ekrana gelmedi'); return p.scrollWidth <= p.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1 ? 1 : 0 }"
+    },
+    {
+     "ad": "beklenen",
+     "js": "() => 1"
+    }
+   ]
+  }
+ ],
+ "duzen": [
+  {
+   "ad": "Bugün"
+  },
+  {
+   "ad": "Üniteler",
+   "adimlar": [
+    {
+     "js": "() => go('uniteler')"
+    },
+    {
+     "bekle": 900
+    }
+   ]
+  },
+  {
+   "ad": "Tekrar",
+   "adimlar": [
+    {
+     "js": "() => go('tekrar')"
+    },
+    {
+     "bekle": 900
+    }
+   ]
+  },
+  {
+   "ad": "Dilbilgisi",
+   "adimlar": [
+    {
+     "js": "() => go('grammar')"
+    },
+    {
+     "bekle": 900
+    }
+   ]
+  },
+  {
+   "ad": "Hikâyeler",
+   "adimlar": [
+    {
+     "js": "() => go('stories')"
+    },
+    {
+     "bekle": 900
+    }
+   ]
+  },
+  {
+   "ad": "Deyimler",
+   "adimlar": [
+    {
+     "js": "() => go('idioms')"
+    },
+    {
+     "bekle": 900
+    }
+   ]
+  },
+  {
+   "ad": "Sınav merkezi",
+   "adimlar": [
+    {
+     "js": "() => go('sinav')"
+    },
+    {
+     "bekle": 900
+    }
+   ]
+  },
+  {
+   "ad": "YDS sözlüğü",
+   "adimlar": [
+    {
+     "js": "() => go('ydsozluk')"
+    },
+    {
+     "bekle": 900
+    }
+   ]
+  },
+  {
+   "ad": "Profil",
+   "adimlar": [
+    {
+     "js": "() => go('stats')"
+    },
+    {
+     "bekle": 900
+    }
+   ]
+  },
+  {
+   "ad": "Profil · Ayarlar (yedek)",
+   "adimlar": [
+    {
+     "js": "() => go('stats')"
+    },
+    {
+     "bekle": 900
+    },
+    {
+     "tikla": "#main button:text-is('Ayarlar')"
+    },
+    {
+     "bekle": 400
+    }
+   ]
+  }
+ ],
+ "dosya": [
+  {
+   "ad": "İlerleme yedeği",
+   "adimlar": [
+    {
+     "js": "() => go('stats')"
+    },
+    {
+     "bekle": 900
+    },
+    {
+     "tikla": "#main button:text-is('Ayarlar')"
+    },
+    {
+     "bekle": 400
+    }
+   ],
+   "indir": "[data-yda=\"fd\"]"
+  }
+ ],
+ "rastgele": [
+  {
+   "ad": "Ekranlar arasında dolaşma",
+   "adet": 25,
+   "eylemler": [
+    {
+     "ad": "ekran değiştir",
+     "js": "() => { const m = ['home','yolculuk','tekrar','grammar','stories','idioms','sinav','stats','kelimeler'][window.__r(9)]; go(m); return m }"
+    }
+   ],
+   "kurallar": [
+    {
+     "ad": "ekranda undefined/NaN yok",
+     "js": "() => !/\\b(undefined|NaN)\\b/.test(document.body.innerText) || 'ekranda undefined/NaN'"
+    }
+   ]
+  }
+ ],
+ "duzen_haric": ".yzh > span"
+}
