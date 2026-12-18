@@ -74,8 +74,11 @@ const bag = (x, kok) => { const k = x.toLowerCase(); return sayfa.has(k) ? `<a h
 function html(w, onceki, sonraki) {
   const k = w.w.toLowerCase(), H = harf(k), S = slug(k), url = `${SITE}/${KOK}/${H}/${S}/`, R = '../../../';
   const tur = TUR[w.p] || w.p, alan = ALAN[w.fd];
-  const baslik = `${w.w} ne demek? Türkçe anlamı: ${ilkAnlam(w.tr)} | YDS kelimeleri`;
-  const aciklama = `${w.w} ne demek? Türkçesi: ${w.tr}. İngilizce tanımı, eş anlamlıları${(w.syn || []).length ? ' (' + w.syn.slice(0, 2).join(', ') + ')' : ''}, YDS örnek cümlesi ve çevirisi.`.slice(0, 160);
+  // İki yönde de aranıyor (Search Console, Aralık 2026): "collaboration ne demek" ve "iş birliği ingilizce". Başlık ikisini
+  // de karşılar; önemli kısım başta, Google sonunu kesse de anlam kalır.
+  const baslik = `${w.w} ne demek? Türkçesi ${ilkAnlam(w.tr)}, ${ilkAnlam(w.tr)} İngilizcesi | YDS`;
+  const aciklamaHam = `${w.w} ne demek? Türkçesi: ${w.tr}. ${ilkAnlam(w.tr)} İngilizcesi: ${w.w}. Tanımı, eş anlamlıları${(w.syn || []).length ? ' (' + w.syn.slice(0, 2).join(', ') + ')' : ''} ve YDS örnek cümlesi.`;
+  const aciklama = aciklamaHam.length <= 160 ? aciklamaHam : aciklamaHam.slice(0, 159).replace(/[\s,;:(]+\S*$/, '') + '…';
   const genel = km.get(k);
   const ornekler = [[w.ex, w.exTr]]; if (genel && genel[4] && genel[4] !== w.ex) ornekler.push([genel[4], genel[5]]);
   const ai = aile(w), sec = celdirici(w);
