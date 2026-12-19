@@ -410,7 +410,9 @@ const STOPE=new Set('a an the is are was were am be been being it its they them 
 const NUMW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,hundred:100,first:1,second:2,third:3};
 const nzE=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’`]/g,"'").replace(/\([^)]*\)/g,' ').replace(/n't\b/g,' not').replace(/[^a-z0-9' ]/g,' ').replace(/'/g,'').split(/\s+/).filter(Boolean).map(w=>NUMW[w]!=null?String(NUMW[w]):w).join(' ');
 const stemE=w=>w.replace(/ies$/,'y').replace(/(ing|ed|es|s)$/,'');
-const NEGE=/\b(no|not|never|cannot|nothing|nobody|none|\w+nt)\b/;
+// Tur 2 (19 Aralık 2026): \w+nt "went, want, student, different, important" sözcüklerini de olumsuz sayıyordu: "He did not go" ile
+// "He went" aynı yönde görünüyor (zıt anlam kısmen doğru), "would like" ile "want" zıt sayılıyordu. Kesmesiz yazılan kısaltmalar tek tek.
+const NEGE=/\b(no|not|never|cannot|nothing|nobody|none|(?:do|does|did|ca|could|wo|would|should|must|need|is|are|was|were|has|have|had|ai)nt)\b/;
 function checkAns(user,key){if(!key||!String(user).trim())return null;
  const alts=String(key).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\([^)]*\)/g,' ').split(/\s+\/\s+|\s*\/\s*(?=[A-Z(])|\n/).map(a=>a.trim()).filter(a=>/[A-Za-z0-9]/.test(a));
  const u=nzE(user),ut=u.split(' ').filter(Boolean),us=ut.map(stemE);let best=0;
