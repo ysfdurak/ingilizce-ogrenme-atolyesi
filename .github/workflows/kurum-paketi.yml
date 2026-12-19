@@ -1,9 +1,12 @@
 # Kurum paketi: Actions → Kurum paketi → Run workflow (main). İç ağda yayınlamak için statik dosyaların zip'i,
 # SHA256 özeti ile birlikte GitHub Releases'e "kurum-YYYY-AA-GG" etiketiyle yüklenir.
-# Sürüm numarası yok: canlı site her birleştirmede güncellenir, kurum paketi tarihle anılır.
+# Sürüm numarası yok: canlı site her birleştirmede güncellenir, kurum paketi tarihle anılır. Haftada bir kendiliğinden:
+# son kurum-* paketinden beri main'e commit girmediyse sessizce geçer (her birleştirmede paket çıkmasın diye haftalık).
 name: Kurum paketi
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '43 6 * * 1'   # Pazartesi 09:43 TR: son kurum paketinden beri main değiştiyse yeni paket (19 Aralık 2026)
 permissions:
   contents: write
 concurrency:
@@ -22,6 +25,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            SON=$(gh release list --limit 50 --json tagName,createdAt --jq '[.[]|select(.tagName|startswith("kurum-"))][0].createdAt // empty')
+            if [ -n "$SON" ] && [ -z "$(git log --since="$SON" --format=%h -1)" ]; then echo "::notice::Son kurum paketinden ($SON) beri değişiklik yok; atlandı."; exit 0; fi
+          fi
           T="kurum-$(TZ=Europe/Istanbul date +%F)"
           if gh release view "$T" >/dev/null 2>&1; then echo "$T zaten var; yarın yeniden deneyin ya da eskisini silin"; exit 1; fi
           bash kurulum/paketle.sh ingilizce-atolyesi-kurum.zip
