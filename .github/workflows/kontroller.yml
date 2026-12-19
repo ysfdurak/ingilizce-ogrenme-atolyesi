@@ -43,6 +43,8 @@ jobs:
         run: pip install playwright==1.*
       - name: Adres taşıma ve kayıtların korunması (Chrome)
         run: python3 tests/tasima_test.py "$(which google-chrome)"
+      - name: İki sekmede ilerleme korunur (tur 2, 19 Aralık 2026)
+        run: python3 tests/iki_sekme_test.py "$(which google-chrome)"
       - name: Dinleme aktarımı (kaçırılan kelime yeni cümlede, başka sesle)
         run: python3 tests/dinleme_aktarim_test.py "$(which google-chrome)"
       - name: Boş soru paketiyle sınav başlamıyor (Chrome)

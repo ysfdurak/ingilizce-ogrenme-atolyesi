@@ -55,6 +55,15 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const key=w=>w.w+'|'+w.p;
 const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 const save=()=>{try{localStorage.setItem('kv1',JSON.stringify(S))}catch(e){}};
+/* Tur 2 (19 Aralık 2026): aynı tarayıcıda iki sekme açıkken son kaydeden sekme öbüründe öğrenilen kelimeleri, XP'yi ve tekrar
+   kartlarını siliyordu. Öbür sekmenin kaydı belleğe birleştirilir (yazılmaz; bu sekmenin sonraki kaydı birleşmiş hâli yazar).
+   Hiçbir şey silinmez: bu sekmede olmayan alan alınır, sayılarda büyüğü, listelerde birleşim; tekrar kartında (sr) daha çok
+   tekrar edilmiş ya da daha ileri tarihli kart kazanır (kartın alanları karıştırılmaz). Metin ayarlarında bu sekme kazanır. */
+const kvBirlestir=(a,b,yol)=>{for(const k in b){if(k==='__proto__'||k==='constructor'||k==='prototype')continue;const x=a[k],y=b[k];if(x===undefined){a[k]=y;continue}
+ if(typeof x==='number'&&typeof y==='number'){a[k]=Math.max(x,y);continue}
+ if(Array.isArray(x)&&Array.isArray(y)){const g=new Set(x.map(v=>v&&typeof v==='object'&&v.id!=null?'id:'+v.id:JSON.stringify(v)));y.forEach(v=>{const j=v&&typeof v==='object'&&v.id!=null?'id:'+v.id:JSON.stringify(v);if(!g.has(j)){g.add(j);x.push(v)}});continue}
+ if(x&&y&&typeof x==='object'&&typeof y==='object'&&!Array.isArray(x)&&!Array.isArray(y)){if(yol==='sr'){if(((+y.r||0)>(+x.r||0))||((+y.r||0)===(+x.r||0)&&(+y.due||0)>(+x.due||0)))a[k]=y;continue}kvBirlestir(x,y,k);continue}}};
+addEventListener('storage',e=>{if(e.key!=='kv1'||!e.newValue)return;let o;try{o=JSON.parse(e.newValue)}catch(x){return}if(!o||typeof o!=='object'||Array.isArray(o))return;try{kvBirlestir(S,o,'')}catch(x){}});
 const bd=w=>`<span class="lv">${esc(w.l)}</span><span class="lv tp">${esc(w.t)}</span>`;
 function fopts(){if(!$('#fl'))return;
 const lc={},tc={};
