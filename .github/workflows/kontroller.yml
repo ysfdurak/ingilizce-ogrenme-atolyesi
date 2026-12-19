@@ -22,6 +22,8 @@ jobs:
         run: for f in *.js tools/*.mjs; do node --check "$f"; done
       - name: FSRS-6 tekrar katmanı (örneklem)
         run: node tools/fsrs-kontrol.mjs
+      - name: Açık uçlu cevap denetimi örnekleri (tur 2, 19 Aralık 2026)
+        run: node tools/cevap-kontrol.mjs
       - name: Sınav soru bankası (exb.js) ile EXFULL uyumu
         run: node tools/exb-kontrol.mjs
       - name: Kelime içeriği tutarlılığı (CEFR kiti, GH-027)
@@ -43,6 +45,8 @@ jobs:
         run: pip install playwright==1.*
       - name: Adres taşıma ve kayıtların korunması (Chrome)
         run: python3 tests/tasima_test.py "$(which google-chrome)"
+      - name: İki sekmede ilerleme korunur (tur 2, 19 Aralık 2026)
+        run: python3 tests/iki_sekme_test.py "$(which google-chrome)"
       - name: Dinleme aktarımı (kaçırılan kelime yeni cümlede, başka sesle)
         run: python3 tests/dinleme_aktarim_test.py "$(which google-chrome)"
       - name: Boş soru paketiyle sınav başlamıyor (Chrome)

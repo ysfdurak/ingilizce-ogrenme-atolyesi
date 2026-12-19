@@ -55,6 +55,15 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const key=w=>w.w+'|'+w.p;
 const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 const save=()=>{try{localStorage.setItem('kv1',JSON.stringify(S))}catch(e){}};
+/* Tur 2 (19 Aralık 2026): aynı tarayıcıda iki sekme açıkken son kaydeden sekme öbüründe öğrenilen kelimeleri, XP'yi ve tekrar
+   kartlarını siliyordu. Öbür sekmenin kaydı belleğe birleştirilir (yazılmaz; bu sekmenin sonraki kaydı birleşmiş hâli yazar).
+   Hiçbir şey silinmez: bu sekmede olmayan alan alınır, sayılarda büyüğü, listelerde birleşim; tekrar kartında (sr) daha çok
+   tekrar edilmiş ya da daha ileri tarihli kart kazanır (kartın alanları karıştırılmaz). Metin ayarlarında bu sekme kazanır. */
+const kvBirlestir=(a,b,yol)=>{for(const k in b){if(k==='__proto__'||k==='constructor'||k==='prototype')continue;const x=a[k],y=b[k];if(x===undefined){a[k]=y;continue}
+ if(typeof x==='number'&&typeof y==='number'){a[k]=Math.max(x,y);continue}
+ if(Array.isArray(x)&&Array.isArray(y)){const g=new Set(x.map(v=>v&&typeof v==='object'&&v.id!=null?'id:'+v.id:JSON.stringify(v)));y.forEach(v=>{const j=v&&typeof v==='object'&&v.id!=null?'id:'+v.id:JSON.stringify(v);if(!g.has(j)){g.add(j);x.push(v)}});continue}
+ if(x&&y&&typeof x==='object'&&typeof y==='object'&&!Array.isArray(x)&&!Array.isArray(y)){if(yol==='sr'){if(((+y.r||0)>(+x.r||0))||((+y.r||0)===(+x.r||0)&&(+y.due||0)>(+x.due||0)))a[k]=y;continue}kvBirlestir(x,y,k);continue}}};
+addEventListener('storage',e=>{if(e.key!=='kv1'||!e.newValue)return;let o;try{o=JSON.parse(e.newValue)}catch(x){return}if(!o||typeof o!=='object'||Array.isArray(o))return;try{kvBirlestir(S,o,'')}catch(x){}});
 const bd=w=>`<span class="lv">${esc(w.l)}</span><span class="lv tp">${esc(w.t)}</span>`;
 function fopts(){if(!$('#fl'))return;
 const lc={},tc={};
@@ -401,7 +410,9 @@ const STOPE=new Set('a an the is are was were am be been being it its they them 
 const NUMW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,hundred:100,first:1,second:2,third:3};
 const nzE=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’`]/g,"'").replace(/\([^)]*\)/g,' ').replace(/n't\b/g,' not').replace(/[^a-z0-9' ]/g,' ').replace(/'/g,'').split(/\s+/).filter(Boolean).map(w=>NUMW[w]!=null?String(NUMW[w]):w).join(' ');
 const stemE=w=>w.replace(/ies$/,'y').replace(/(ing|ed|es|s)$/,'');
-const NEGE=/\b(no|not|never|cannot|nothing|nobody|none|\w+nt)\b/;
+// Tur 2 (19 Aralık 2026): \w+nt "went, want, student, different, important" sözcüklerini de olumsuz sayıyordu: "He did not go" ile
+// "He went" aynı yönde görünüyor (zıt anlam kısmen doğru), "would like" ile "want" zıt sayılıyordu. Kesmesiz yazılan kısaltmalar tek tek.
+const NEGE=/\b(no|not|never|cannot|nothing|nobody|none|(?:do|does|did|ca|could|wo|would|should|must|need|is|are|was|were|has|have|had|ai)nt)\b/;
 function checkAns(user,key){if(!key||!String(user).trim())return null;
  const alts=String(key).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\([^)]*\)/g,' ').split(/\s+\/\s+|\s*\/\s*(?=[A-Z(])|\n/).map(a=>a.trim()).filter(a=>/[A-Za-z0-9]/.test(a));
  const u=nzE(user),ut=u.split(' ').filter(Boolean),us=ut.map(stemE);let best=0;
