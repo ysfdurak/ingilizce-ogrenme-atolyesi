@@ -4,7 +4,7 @@
 main,.top,footer{max-width:760px;margin:0 auto;padding-left:16px;padding-right:16px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:6px}.brand{display:flex;align-items:center;gap:8px;font:800 22px "Baloo 2",Nunito,sans-serif;color:var(--ink);text-decoration:none}
 .go{background:var(--cta);color:#fff;font-weight:800;border-radius:12px;padding:8px 14px;text-decoration:none;box-shadow:0 3px 0 var(--ctad);white-space:nowrap}@media (prefers-color-scheme:dark){.go{color:#1a1424}}
-.top .go{margin-left:auto}[data-geri-bildirim-yer]{display:inline-flex;width:40px;height:40px;flex:none}[data-geri-bildirim-yer]>[data-geri-bildirim-dugme]{margin:0}/* geri bildirim düğmesinin yeri baştan ayrılır, açılışta çubuk kaymaz; margin: şablon sürüm 4 yuvada 6 px bırakıyor, şablon düzelince kaldır */
+.top .go{margin-left:auto}[data-geri-bildirim-yer]{display:inline-flex;width:40px;height:40px;flex:none}/* geri bildirim düğmesinin yeri baştan ayrılır, açılışta çubuk kaymaz */
 h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.2}h1{font-size:32px;margin:14px 0 6px}h2{font-size:23px;margin:30px 0 6px}a{color:var(--acc)}
 .crumb{font-size:14px;color:var(--mute)}.sub{color:var(--mute);margin:0 0 12px}.lead{font-size:18px}
 .tw{overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:12px;background:var(--surf)}table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}tr:last-child td{border-bottom:0}th{background:var(--soft)}
