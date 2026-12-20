@@ -206,5 +206,21 @@
    ]
   }
  ],
- "duzen_haric": ".yzh > span"
+ "duzen_haric": ".yzh > span",
+ "iki_sekme": [
+  {
+   "ad": "İlerleme: A sekmesinde öğrenilen kelime ve XP, B sekmesinin ayar kaydından sonra duruyor",
+   "a": [
+    {
+     "js": "() => { S.sr['iki|sekme'] = {b: 2, due: Date.now() + 86400000, w: 0, r: 2}; S.xp += 15; save(); }"
+    }
+   ],
+   "b": [
+    {
+     "js": "() => { S.au = !S.au; save(); }"
+    }
+   ],
+   "kontrol": "() => { const s = JSON.parse(localStorage.getItem('kv1') || '{}'); const k = 'iki|sekme' in (s.sr || {}), x = (s.xp || 0) >= 15; return k && x || ('kelime ' + k + ', XP ' + s.xp) }"
+  }
+ ]
 }
