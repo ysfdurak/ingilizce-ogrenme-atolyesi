@@ -97,7 +97,7 @@ function html(w, onceki, sonraki) {
 <link rel="icon" href="${R}favicon.svg" type="image/svg+xml"><link rel="manifest" href="${R}manifest.webmanifest"><meta name="theme-color" content="#fff7ef"><link rel="apple-touch-icon" href="${R}apple-touch-icon.png"><link rel="stylesheet" href="${R}vendor/fonts.css"><link rel="stylesheet" href="${R}site.css">
 ${ld.map(x => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, '\\u003c')}</script>`).join('')}
 </head><body>
-<header class="top"><a class="brand" href="${R}"><img src="${R}favicon.svg" width="30" height="30" alt="">İngilizce Öğrenme Atölyesi</a><a class="go" href="${R}">Uygulamayı aç</a></header>
+<header class="top"><a class="brand" href="${R}"><img src="${R}favicon.svg" width="30" height="30" alt="">İngilizce Öğrenme Atölyesi</a><a class="go" href="${R}">Uygulamayı aç</a><span data-geri-bildirim-yer></span></header>
 <main><nav class="crumb" aria-label="Konum"><a href="${R}">İngilizce Öğrenme Atölyesi</a> › <a href="../../">YDS kelimeleri</a> › <a href="../">${H.toUpperCase()}</a> › ${esc(w.w)}</nav>
 <h1 lang="en" data-kelime="${esc(w.w + "|" + w.p)}">${esc(w.w)}</h1><p class="sub">${esc(tur)} · ${esc(w.l)} seviye${alan ? ' · ' + esc(alan) : ''} · YDS ve YÖKDİL'de sık çıkan kelime</p>
 <div class="ozet"><b>Kısaca</b><ul><li><b lang="en">${esc(w.w)}</b> Türkçede <b>${esc(w.tr)}</b> demektir.</li><li lang="en">${esc(w.en)}</li></ul></div>
