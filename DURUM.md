@@ -6,7 +6,7 @@ Her sürümde ya da doğrulamada güncellenir; `tools/durum-kontrol.mjs` CI'da t
 | Alan | Değer |
 |---|---|
 | **Sürüm** | sürüm numarası yok, yayın tarihleri sürüm notlarında / commit geçmişinde |
-| **Son doğrulama** | 2026-12-18 · gece ön testi: `tests/ekran/ekran.json` eklendi ve CI'da (14 denetim, 0 bulgu); dilbilgisi aramasında boşluksuz uzun metin taşması düzeldi; sınav bankasından 10 soru elle çözüldü (hepsi doğru); belgelerde 165 hikâye, 1.622 sınav sorusu; hoyrat (tohum 20261218) · önceki: 2026-12-08 · sınav çözümü ve araçları, iş/mülakat İngilizcesi, rol oyunu, kamera, doğal ses; 10 Chrome testi, çözüm ve ses kontrolleri, tarama yerelde geçti |
+| **Son doğrulama** | 2026-12-22 · sınav bankası bilmeden çözülemesin: yanlış şıklar uzatıldı, 33 bağlaç ve kelime sorusu yeniden yazıldı; doğru şık soruların %52’sinde en uzundu, şimdi %22; konuyu bilmeyen çözücü %61 → %45 (şans %20), `tests/soru-denetimi.cjs` CI’da · önceki: 2026-12-18 · gece ön testi: `tests/ekran/ekran.json` eklendi ve CI'da (14 denetim, 0 bulgu); dilbilgisi aramasında boşluksuz uzun metin taşması düzeldi; sınav bankasından 10 soru elle çözüldü (hepsi doğru); belgelerde 165 hikâye, 1.622 sınav sorusu; hoyrat (tohum 20261218) · önceki: 2026-12-08 · sınav çözümü ve araçları, iş/mülakat İngilizcesi, rol oyunu, kamera, doğal ses; 10 Chrome testi, çözüm ve ses kontrolleri, tarama yerelde geçti |
 | **Test** | Sözdizimi + FSRS not kuralı + Chrome: taşıma, dinleme aktarımı, boş sınav, tek tekrar motoru, Bugün akışı, sınav özellikleri + CEFR, A1 çekirdek, içerik bütünlüğü ve yazma kontrolü, konu ve YDS kelime sayfası denetimleri |
 | **Demo** | https://ingilizce-atolyesi.ysfdurak.com/ |
 | **Yayın** | Cloudflare Workers (statik varlık, `cf-derleme.yml`) |
