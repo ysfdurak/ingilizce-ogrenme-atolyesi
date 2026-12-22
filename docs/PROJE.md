@@ -407,6 +407,7 @@ Tek tekrar motoru; otomatik not; tekrar borcu; A1 çekirdek; neden bildirim yok.
 ## 14. Değişiklik günlüğü
 | Tarih | Değişiklik |
 |---|---|
+| 2026-12-22 | Ortak arayüz parçası bağlandı: odaktaki sayı alanı fare tekerleğiyle değişmez. |
 | 2026-12-08 | Sınav çözümü ve araçları (5.9–5.10), iş/mülakat İngilizcesi ve rol oyunu (5.11), kamera, doğal ses, seçimli hikâye, dış kaynaklar (5.12). Gizlilik sayfasında barındırma bilgisi GitHub Pages değil Cloudflare olarak düzeltildi. |
 | 2026-12-08 | Kullanıcı gibi deneyen ajan için senaryo (`tests/yuk/senaryo.py`); gece ortak iş akışında koşar (7d). |
 | 2026-12-08 | Kurum paketi: `kurulum/paketle.sh`, nginx ve IIS örnekleri (CSP canlıyla eş, ölçüm adresi yok), `docs/KURUMA_HAZIR.md`, elle çalıştırılan Release iş akışı, `tests/kurum_paketi_test.py`. |

@@ -1,7 +1,7 @@
 /* İngilizce Öğrenme Atölyesi: önce ağ, ağ yoksa son kaydedilen kopya.
    Ders verisi (veri/*.js) kurulumda indirilmez: sayfa ilk kullandığında iner ve aşağıdaki fetch adımıyla önbelleğe girer. */
-const CACHE='ingilizce-ogrenme-atolyesi-v39';
-const CORE=['./','index.html','tasima.js','vendor/ts-fsrs/ts-fsrs.umd.js','tekrar.js','cekirdek.js','alan-kelimeleri.js','app.js','exb.js','config.js','hakkinda.html','olcum.js','kurulum.js','manifest.webmanifest','en-tour.js','geri-bildirim.html','geri-bildirim.js','vendor/fonts.css','favicon.svg','vendor/fonts/nunito-latin-wght-normal.woff2','vendor/fonts/nunito-latin-ext-wght-normal.woff2','vendor/fonts/baloo-2-latin-wght-normal.woff2','vendor/fonts/baloo-2-latin-ext-wght-normal.woff2'];
+const CACHE='ingilizce-ogrenme-atolyesi-v40';
+const CORE=['./','index.html','tasima.js','vendor/ts-fsrs/ts-fsrs.umd.js','tekrar.js','cekirdek.js','alan-kelimeleri.js','app.js','ortak-arayuz.js','exb.js','config.js','hakkinda.html','olcum.js','kurulum.js','manifest.webmanifest','en-tour.js','geri-bildirim.html','geri-bildirim.js','vendor/fonts.css','favicon.svg','vendor/fonts/nunito-latin-wght-normal.woff2','vendor/fonts/nunito-latin-ext-wght-normal.woff2','vendor/fonts/baloo-2-latin-wght-normal.woff2','vendor/fonts/baloo-2-latin-ext-wght-normal.woff2'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET'||new URL(q.url).origin!==self.location.origin)return;

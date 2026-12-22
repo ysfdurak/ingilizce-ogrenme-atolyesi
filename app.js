@@ -3178,3 +3178,4 @@ Object.assign(SEC,{seviye:'uniteler',plc:'uniteler',yolculuk:'uniteler',etap:'un
 try{kGoc()}catch(e){}
 try{toparla()}catch(e){}
 try{arkaPlanKaydet()}catch(e){}
+OrtakArayuz.sayiAlaniKoru();
