@@ -28,7 +28,7 @@ const BANKALAR = {
   'veri/is.js': [metinden('veri/is.js'), 40, 0.38],
   'veri/okuma.js': [metinden('veri/okuma.js'), 500, 0.37],
   'veri/konusma.js': [metinden('veri/konusma.js'), 1400, 0.40],
-  'veri/gorevler.js': [metinden('veri/gorevler.js'), 550, 0.37],
+  'veri/gorevler.js': [metinden('veri/gorevler.js'), 550, 0.34],
   'veri/dilbilgisi.js': [metinden('veri/dilbilgisi.js'), 900, 0.31],
   'veri/beceri.js': [metinden('veri/beceri.js'), 170, 0.33],
   'app.js': [metinden('app.js'), 80, 0.41],
@@ -40,6 +40,8 @@ for (const [ad, [L, enAz, sinir]] of Object.entries(BANKALAR)) {
   console.log(yaz(ad, b));
   assert(L.length >= enAz, `${ad}: yalnız ${L.length} soru bulundu, denetim geçersiz`);
   assert(b.enUzun <= 0.41, `${ad}: doğru şık boyundan anlaşılıyor`);
+  assert(b.ortak <= 0.35, `${ad}: öteki şıklarla en çok parça paylaşan şık doğru çıkıyor (%${Math.round(b.ortak * 100)})`);
+  assert.equal(b.azSik.length, 0, `${ad}: dört şıkkı olmayan soru var`);
   assert(b.kor <= sinir, `${ad}: şıklar cevabı ele veriyor; en kolaylar: ` + b.eleVerenler.slice(0, 12).map(x => x.id).join(' | '));
   for (const x of L) assert.equal(new Set(x.o).size, x.o.length, `${ad}: yinelenen şık: ${x.q}`);
   // Bir yanlış öbürünü kapsıyorsa ("in a hotel" / "in a hotel near the harbour") ikisi birden elenir. Saatler ve sayılar ayrı değerdir.
