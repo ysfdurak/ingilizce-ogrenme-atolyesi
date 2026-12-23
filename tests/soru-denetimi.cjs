@@ -3,6 +3,7 @@
 // Eski metinde doğru şık soruların yarısında en uzundu ve çözücü %61'ini biliyordu.
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), assert = require('node:assert/strict');
 const { olc, yaz } = require('./kor-cozucu.cjs');
+const { imza, yazImza } = require('./imza.cjs');
 const c = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'exb.js'), 'utf8'), c);
 const gorulen = new Set();
@@ -26,12 +27,12 @@ const parca = c.window.__EXB.flatMap(x => Object.values(x).filter(v => Array.isA
 const BANKALAR = {
   'deneme okuma': [parca, 500, 0.35],
   'veri/is.js': [metinden('veri/is.js'), 40, 0.38],
-  'veri/okuma.js': [metinden('veri/okuma.js'), 500, 0.37],
-  'veri/konusma.js': [metinden('veri/konusma.js'), 1400, 0.40],
+  'veri/okuma.js': [metinden('veri/okuma.js'), 500, 0.30],
+  'veri/konusma.js': [metinden('veri/konusma.js'), 1400, 0.33],
   'veri/gorevler.js': [metinden('veri/gorevler.js'), 550, 0.34],
   'veri/dilbilgisi.js': [metinden('veri/dilbilgisi.js'), 900, 0.31],
   'veri/beceri.js': [metinden('veri/beceri.js'), 170, 0.33],
-  'app.js': [metinden('app.js'), 80, 0.41],
+  'app.js': [metinden('app.js'), 80, 0.35],
 };
 for (const f of fs.readdirSync(path.join(__dirname, '..', 'veri')).filter(f => f.endsWith('.js')))
   assert(BANKALAR['veri/' + f] || metinden('veri/' + f).length < 10, `veri/${f}: ölçülmeyen soru bankası, BANKALAR listesine ekle`);
@@ -44,6 +45,8 @@ for (const [ad, [L, enAz, sinir]] of Object.entries(BANKALAR)) {
   assert.equal(b.azSik.length, 0, `${ad}: dört şıkkı olmayan soru var`);
   assert(b.kor <= sinir, `${ad}: şıklar cevabı ele veriyor; en kolaylar: ` + b.eleVerenler.slice(0, 12).map(x => x.id).join(' | '));
   for (const x of L) assert.equal(new Set(x.o).size, x.o.length, `${ad}: yinelenen şık: ${x.q}`);
+  // Metin sorularında yanlışlar "too…, new, money" gibi dolgu sözcüklerden kurulmaz; metnin kendi ayrıntısından yazılır.
+  if (/^(veri\/okuma|veri\/konusma|app)\.js$/.test(ad)) { const m = imza(L); assert(m.oran <= 0.01, yazImza(ad, m) + '\n  ' + m.dolgu.slice(0, 10).map(x => x.q).join(' | ')); }
   // Bir yanlış öbürünü kapsıyorsa ("in a hotel" / "in a hotel near the harbour") ikisi birden elenir. Saatler ve sayılar ayrı değerdir.
   if (/^(veri\/okuma|veri\/konusma|app)\.js$/.test(ad)) for (const x of L) {
     const W = x.o.map(o => o.toLowerCase().replace(/[^a-z0-9' ]/g, '').split(' ').filter(w => w && !['a', 'an', 'the'].includes(w)));
