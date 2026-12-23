@@ -49,13 +49,16 @@ Uygulama Türkçe konuşanlar için yazıldığından arayüz Türkçe kalır. �
 | **Otomatik not** | Öğrenci not seçmez: yanlış 1, seçerek doğru 2, yazarak doğru 3, yazarak ve 5 sn'den hızlı 4 | `tekrar.js` `not()` |
 | **Ders içi ilk sınama** | Tanıtımdan hemen sonraki çoktan seçmeli soru zamanlamaya yazılmaz; ilk not yazma adımından | `award()` |
 | **Tekrar borcu** | Bekleyen tekrar günlük hedefin 3 katını aşarsa yeni kelime yarıya, 5 katında sıfıra iner | `yeniKota()` |
-| **Bugün** | Tekrar → Yeni (kelime + ünite adımı) → Uygula (bugünkü kelimelerin hikâyesi ya da 7/30 gün sonra yeniden okuma); başlıkta tahmini süre | `planSteps()` |
+| **Bugün** | Tekrar → Yeni kelimeler → Cümle kur → Ünite → Uygula (bugünkü kelimelerin hikâyesi ya da 7/30 gün sonra yeniden okuma); başlıkta adımların gerçek süre toplamı | `planSteps()` |
 | **Üniteler** | Seviye özeti ve dilbilgisi haritası Üniteler'in sekmeleri; Keşfet'ten kaldırıldı | `unSek()` |
 | **Motivasyon** | Haftada bir seri dondurma, haftalık gün hedefi, kalıcı kelime (kararlılık ≥ 21 gün) | `seriGuncelle()`, `kaliciHafta()` |
 | **Sınavda adım adım çözüm** | Her soruda ipuçları, yanlış şıkların doğru şıktan farkı (zaman, bağlaç yönü, olumsuzluk, niceleyici), kelime şıklarının Türkçesi ve cümleyi parçalama (özne, yüklem, yan cümleler). Veri bir kez spaCy ile üretilir | `tools/sinav-analiz.py` → `exb-ek.js`, `exCozumHTML()` |
 | **Sınav araçları** | 17 taktik ve taktiğe göre soru seti, soru türü raporu (doğru oranı ve süre), zayıf alan denemesi, sınav tarihine göre haftalık program, inatçı kelimeler 🔥, alan çalışması (sağlık/sosyal/fen), ÖSYM sırası | `taktikler`, `exrapor`, `exalan`, `exduzen` |
 | **İş ve Mülakat İngilizcesi** | 8 iş modülü (e-posta, toplantı, telefon, sunum, müzakere, durum raporu, müşteri, sohbet) ve 12 mülakat sorusu (iskelet, örnek, STAR kontrolü, sık hatalar) | `veri/is.js`, `isingilizce`, `mulakat` |
-| **Rol oyunu** | Konuş (Web Speech) ya da yaz; beklenen kalıp kontrolü, ipucu ve örnek cevap; "kendi yapay zekânla devam et" hazır istemi (uygulama hiçbir yapay zekâya bağlanmaz) | `rol`, `aiIstem()` |
+| **Rol oyunu** | Konuş (Web Speech) ya da yaz; beklenen kalıp kontrolü; ipucu istenince ya da ilk denemeden sonra açılır, tek kelimelik cevap geçmez; örnek cevap; "kendi yapay zekânla devam et" hazır istemi (uygulama hiçbir yapay zekâya bağlanmaz) | `rol`, `aiIstem()` |
+| **Cümle kur** | Her gün yeni kelimelerden 2'siyle (YDS hedefinde 1) kendi cümleni söyle ya da yaz; başka bir gün yalnız Türkçesi görünür, cümle yeniden kurulur | `uretim()`, `urtKuyruk()`, `S.urt` |
+| **Konuşma görevinde kanıt** | Görev, söylenen ya da yazılan cevapla tamamlanır: model cevabın üçte biri kadar kelime, İngilizce, modelin kopyası değil | `nxKanit()` |
+| **Ünite testinde dinleme** | Metin testin içinde çalar, şıklar dinlemeye başlayınca açılır; önce henüz dinlenmemiş metinler seçilir | `unLQ()`, `m3Ses()` |
 | **Telaffuz** | Söylenen cümle hedefle kelime kelime hizalanır; anlaşılmayan kelimeler işaretlenir | `sesFark()` |
 | **Kamerayla kelime** | Fotoğraftaki İngilizce kelimeler cihazda tanınır (tesseract.js), sözlükle eşleşir, listeye eklenir | `kamera`, `vendor/tesseract` |
 | **Doğal ses (deneme)** | Dinleme metinleri için kayıtlı ses (Piper, CC BY-SA 4.0 ses); varsayılan kapalı | `tools/dogal-ses.py`, `ses/` |

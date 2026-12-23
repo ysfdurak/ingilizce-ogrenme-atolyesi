@@ -161,7 +161,7 @@ FSRS dört not bekler (Again, Hard, Good, Easy). Anki bunu öğrenciye sorar; bu
 
 ### 5.3 Bugün planı (`planSteps()`)
 
-Sıra: **Tekrar → Yeni (kelime + ünite adımı) → Uygula (hikâye ya da 7/30 gün sonra yeniden okuma) → hedefe özel adım (YDS denemesi vb.)**. Her adımın `m` (dakika) değeri plan başlığında toplanır.
+Sıra: **Tekrar → Yeni kelimeler → Cümle kur → Ünite → Uygula (hikâye ya da 7/30 gün sonra yeniden okuma) → hedefe özel adım (YDS denemesi vb.)**. Her adımın `m` (dakika) değeri plan başlığında toplanır.
 
 Tekrar borcu (`yeniKota()`): bekleyen tekrar günlük yeni hedefin 3 katını aşarsa yeni kelime yarıya, 5 katını aşarsa sıfıra iner. Benzetme: rampada bekleyen mal varken yeni sipariş kabul etmemek.
 
@@ -268,6 +268,30 @@ Yeni kelime için: tanıtım → (araya bir başka kelimenin sorusu) → çoktan
 
 **Burada bir test daha yapalım:** Doğal sesi gerçek bir telefonda dinleyip anlaşılırlığını değerlendir; düşük kaliteli model (16 kHz) seçildi.
 
+### 5.13 Üretim ve kanıt (23 Aralık 2026)
+
+**Neden var:** İncelemede görülen ortak kusur şuydu: uygulama anlamayı ölçüyor, üretimi beyana bırakıyordu. Konuşma görevi "Bu görevi yaptım" düğmesiyle hiç konuşmadan bitiyordu; ünite testindeki dinleme sorusu günler önce dinlenen metni hatırlatıyordu; plan 8 dk yazdığı ünite için iki adım, yani çoğu gün 20 dk'dan fazlasını istiyordu.
+
+**Kavram:** Depoda "saydım" demek ile sayım fişi göstermek arasındaki fark. Tamamlandı bilgisi işin kendi çıktısından gelmeli.
+
+**İçeride ne oluyor:**
+- `urtKuyruk()` son çalışılan kelimelerden (`S.sr`, en yeni `lr`) isim, fiil, sıfat ve zarfları seçer. Cümle `S.urt.s['friend|noun']={c,o,r,n,y}` olarak yazılır: `o` kurulduğu gün, `r` son sorulduğu gün, `n:1` kapandı.
+- Başka bir gün kelimenin yalnız Türkçesi görünür. Doğruysa kart `award(w,true)` ile, "Hatırlayamadım" ise `award(w,false)` ile tekrar motoruna gider.
+- `urtBak()` kelimeyi (düzensiz fiilin geçmiş hâli dahil), en az üç kelimeyi, İngilizce olmasını ve örneğin kopyası olmamasını arar. `wrHata()` uyarır ama engellemez.
+- `nxKanit()` konuşma görevinde alt sınırı görevin model cevabından çıkarır (%35, 8–60 kelime).
+- `unLQ()` ileriki ünitenin metnini kullanmaz; `m3Ses()` sesi çalar, ses gelmezse soru puandan düşmeden geçilir.
+- `unSure()` bugün kalan ünite adımlarının süresini toplar; `planDk()` açıklamada yazan süreyi ("90 dk") plana aynen taşır.
+
+**Karar ve sonucu:** Kontrol cümlenin doğru olduğunu söylemez, işin yapıldığını kanıtlar. Yapay zekâ kullanılsa dilbilgisi de değerlendirilirdi; bedeli sunucu, anahtar ve maliyet olurdu. Ekranda bu sınır yazılıdır.
+
+**Yanlış / doğru:** Rol oyununda `me` kalıbı "time" ve "some" içinde de geçtiği için alakasız cevap kabul ediliyordu. Kısa kalıp `\b` ile sınırlanır; `is_icerik.py` alakasız cümleleri her adımda dener, `uretim_test.py` öğrencinin söyleyebileceği farklı doğru cevapların geçtiğini denetler.
+
+**Kendin dene:** `python3 tests/uretim_test.py "$(which google-chrome)"`
+
+<details><summary>Kelime neden aynı gün değil, başka gün soruluyor?</summary>Aynı gün cümle hâlâ akıldadır; hatırlama ancak araya zaman girince çalışır.</details>
+
+**Burada bir test daha yapalım:** Telefonda gerçek mikrofonla üç cümle söyle; tanınan metin yanlışsa düzeltmenin zor olup olmadığına bak.
+
 ### 5a. "Şunu değiştirmek istersem"
 
 | Değişiklik | Dokunulacak yer | Sonra |
@@ -281,6 +305,8 @@ Yeni kelime için: tanıtım → (araya bir başka kelimenin sorusu) → çoktan
 | Yeni hikâye / dinleme | `veri/okuma.js` STORIES, `veri/konusma.js` LSD (kimlik tekil) | `tests/icerik_yazma_test.py` |
 | Soru bankası değişti | `exb.js` → `python3 tools/sinav-analiz.py` | `--kontrol` ve `tests/sinav_konusma_test.py` |
 | Yeni rol oyunu / iş modülü | `tools/icerik/is_icerik.py` → `python3 tools/icerik/uret.py is` | `tests/sinav_konusma_test.py` |
+| Günlük cümle sayısı | `app.js` `urtHedef()` | `tests/uretim_test.py` |
+| Konuşma görevinin alt sınırı | `app.js` `nxEnAz()` | `tests/uretim_test.py` |
 | Yeni dinleme metni | `veri/konusma.js` LSD → `python3 tools/dogal-ses.py <model>` | `--kontrol` |
 | Önbelleğe giren dosya değişti | `sw.js` `CACHE` adını artır | `node tools/sw-kontrol.mjs` |
 
@@ -297,6 +323,7 @@ Sunucu yok. `main` dalına her birleştirmede Cloudflare Workers derler ve yayı
 | FSRS katmanı | not kuralı, aralık sırası Hard < Good < Easy, eski kutu göçü | `node tools/fsrs-kontrol.mjs` |
 | Tek tekrar motoru | göç, karışık oturum, ders içi sınama, tekrar borcu, deneme yanlışı | `python3 tests/tekrar_motoru_test.py` |
 | Bugün akışı | plan sırası, Üniteler sekmeleri, bildirim gizlenmesi, seri dondurma, ünite testi, A1 çekirdek, metin tekrarı | `python3 tests/akis_test.py` |
+| Üretim ve kanıt | günlük cümle, ertesi gün hatırlama, konuşma görevi kanıtı, rol oyunu kalıpları, sesli ünite testi, plan süresi | `python3 tests/uretim_test.py` |
 | Sınav ve hatırlatıcı | soru başı süre, puan tahmini, alan kelimeleri, .ics, geri dönüş olayı | `python3 tests/sinav_ozellik_test.py` |
 | Taşıma, dinleme, boş sınav | önceki sürümlerden | `tests/*.py` |
 | İçerik denetimleri | CEFR, konu ve YDS kelime sayfaları, soru bankası, A1 çekirdek | `node tools/*.mjs --kontrol`, `python3 tools/a1-cekirdek.py --kontrol` |
@@ -353,6 +380,8 @@ Beklenen son satır: `ÖZET: 0 bulgu (0 kritik/yüksek), 6 geçen deneme`. Sonu�
 ## 8. Bilinen sınırlar ve sonraki adımlar
 - CEFR etiketleri öğretmen onayı bekliyor (`docs/CEFR_INCELEME.md`).
 - Konuşma değerlendirmesi yalnız hedef ifade aramasıdır, telaffuzu ölçmez.
+- Cümle kontrolü sık yapılan 15 hatayı arar; "My friend live" gibi bir cümleyi yakalamaz.
+- Seviye tespit sınavı dinleme ve okuma ölçmüyor; tek seviye veriyor.
 - Sınav puan tahmini gerçek ÖSYM puanıyla doğrulanmadı.
 - "Kolay" eşiği (5 sn) ve tekrar borcu eşikleri (3×, 5×) gerçek kullanım verisiyle ayarlanmalı.
 - Ek paketler için kısa tanıtım metinleri yok (paket = tema filtresi).
@@ -407,6 +436,7 @@ Tek tekrar motoru; otomatik not; tekrar borcu; A1 çekirdek; neden bildirim yok.
 ## 14. Değişiklik günlüğü
 | Tarih | Değişiklik |
 |---|---|
+| 2026-12-23 | Üretim ve kanıt (5.13): günlük "Cümle kur" adımı, kanıtla biten konuşma görevi, ipucusu kapalı rol oyunu ve sıkı kalıplar, sesli ünite testi, plan süresi gerçek adımlardan. |
 | 2026-12-22 | Ortak arayüz parçası bağlandı: odaktaki sayı alanı fare tekerleğiyle değişmez. |
 | 2026-12-08 | Sınav çözümü ve araçları (5.9–5.10), iş/mülakat İngilizcesi ve rol oyunu (5.11), kamera, doğal ses, seçimli hikâye, dış kaynaklar (5.12). Gizlilik sayfasında barındırma bilgisi GitHub Pages değil Cloudflare olarak düzeltildi. |
 | 2026-12-08 | Kullanıcı gibi deneyen ajan için senaryo (`tests/yuk/senaryo.py`); gece ortak iş akışında koşar (7d). |

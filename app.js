@@ -152,9 +152,9 @@ if(ic){if(!ok){RQ=RQ.filter(x=>x.w!==w);RQ.push({w,n:4})}}else if(ok){RQ=RQ.filt
 sq++;if(ok)so++;if(LS&&cur==='lesson'&&LS.res===null)LS.res=!!ok;
 seriGuncelle();save();hud();cntUpd()}
 let cur='home',H=[],hi=-1,pendF=null;
-const SEC={card:'practice',test:'practice',yaz:'practice',match:'practice',quiz:'practice',fill:'practice',typing:'practice',listen:'practice',lesson:'home',gunit:'grammar',idiom:'idioms',dinlex:'dinle',seviye:'home',plc:'home',story:'stories',bk:'stories',bkadd:'stories',mywords:'stats',add:'stats'};Object.assign(SEC,{stories:'dersler',bk:'dersler',bkadd:'dersler',story:'dersler',grammar:'dersler',gunit:'dersler',idioms:'dersler',idiom:'dersler',dinle:'dersler',dinlex:'dersler',seviye:'dersler',plc:'dersler',lesson:'home',etap:'yolculuk',bolum:'yolculuk',hosgeldin:'home',kelimeler:'dersler',diyaloglar:'dersler',diyalog:'dersler',yazma:'dersler',yazt:'dersler',kaliplar:'dersler',kalip:'dersler',aileler:'dersler',aile:'dersler',telaffuz:'dersler',tlf:'dersler',sayilar:'dersler',sayi:'dersler',hatalar:'dersler',hata:'dersler',tekrar:'tekrar',rvplay:'tekrar',uniteler:'dersler',unite:'dersler',konusma:'dersler',ceviri:'dersler',ukus:'dersler',strateji:'dersler',nxv:'dersler',practice:'dersler',card:'dersler',test:'dersler',yaz:'dersler',match:'dersler',quiz:'dersler',fill:'dersler',typing:'dersler',listen:'dersler',ayikla:'dersler',mywords:'stats',add:'stats'});Object.assign(SEC,{karne:'stats',kamera:'dersler',secimler:'dersler',secim:'dersler',kaynaklar:'dersler',roller:'dersler',rol:'dersler',isingilizce:'dersler',ismodul:'dersler',mulakat:'dersler',mlsoru:'dersler',exrapor:'dersler',exalan:'dersler',exduzen:'dersler',taktikler:'dersler',taktik:'dersler',sinav:'dersler',sinavq:'dersler',sinavr:'dersler',ydstest:'dersler',ydsozluk:'dersler',uniteler:'uniteler',unite:'uniteler',yolculuk:'dersler',etap:'dersler',bolum:'dersler'});
+const SEC={card:'practice',test:'practice',yaz:'practice',match:'practice',quiz:'practice',fill:'practice',typing:'practice',listen:'practice',lesson:'home',gunit:'grammar',idiom:'idioms',dinlex:'dinle',seviye:'home',plc:'home',story:'stories',bk:'stories',bkadd:'stories',mywords:'stats',add:'stats'};Object.assign(SEC,{stories:'dersler',bk:'dersler',bkadd:'dersler',story:'dersler',grammar:'dersler',gunit:'dersler',idioms:'dersler',idiom:'dersler',dinle:'dersler',dinlex:'dersler',seviye:'dersler',plc:'dersler',lesson:'home',etap:'yolculuk',bolum:'yolculuk',hosgeldin:'home',kelimeler:'dersler',diyaloglar:'dersler',diyalog:'dersler',yazma:'dersler',yazt:'dersler',kaliplar:'dersler',kalip:'dersler',aileler:'dersler',aile:'dersler',telaffuz:'dersler',tlf:'dersler',sayilar:'dersler',sayi:'dersler',hatalar:'dersler',hata:'dersler',tekrar:'tekrar',rvplay:'tekrar',uniteler:'dersler',unite:'dersler',konusma:'dersler',ceviri:'dersler',ukus:'dersler',strateji:'dersler',nxv:'dersler',practice:'dersler',card:'dersler',test:'dersler',yaz:'dersler',match:'dersler',quiz:'dersler',fill:'dersler',typing:'dersler',listen:'dersler',ayikla:'dersler',mywords:'stats',add:'stats'});Object.assign(SEC,{uretim:'home',karne:'stats',kamera:'dersler',secimler:'dersler',secim:'dersler',kaynaklar:'dersler',roller:'dersler',rol:'dersler',isingilizce:'dersler',ismodul:'dersler',mulakat:'dersler',mlsoru:'dersler',exrapor:'dersler',exalan:'dersler',exduzen:'dersler',taktikler:'dersler',taktik:'dersler',sinav:'dersler',sinavq:'dersler',sinavr:'dersler',ydstest:'dersler',ydsozluk:'dersler',uniteler:'uniteler',unite:'uniteler',yolculuk:'dersler',etap:'dersler',bolum:'dersler'});
 function go(m){if(!ICERIK_HAZIR&&m!=='hosgeldin')return icerikBekle(()=>go(m));if(!YDS_HAZIR){if(YDS_ROTA(m)||AREA()==='yds'||YDS_GEREK){gmToast('YDS kelimeleri yükleniyor…');return ydsYukle().then(()=>go(m),()=>gmToast('YDS kelimeleri yüklenemedi; bağlantını kontrol edip tekrar dene.'))}try{if(ydsOn())ydsYukle().catch(()=>{})}catch(e){}}if(/^sinav|^taktik|^ex(rapor|alan|duzen)/.test(m)){exYukle().catch(()=>{});exEkYukle().catch(()=>{})}flush();UPRI=null;if(m!=='lesson')UWL=null;try{if(typeof LP!=='undefined'&&LP&&LP.on){LP.on=false;speechSynthesis.cancel()}}catch(e){}cur=m;H=[];hi=-1;const wp=$('#wp');if(wp)wp.remove();if(['card','test','yaz','match'].includes(m)){S.m=m;S.started=true;save()}
-document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.m===(SEC[m]||m)));cntUpd();try{navBadge()}catch(e){}({home,lesson,practice,card,test,yaz,match,stories,story,bk:bookEx,bkadd:bookAdd,mywords,grammar,gunit,idioms,idiom,dinle,dinlex,seviye,plc,kelimeler,ayikla,diyaloglar,diyalog,yazma,yazt,kaliplar,kalip,aileler,aile,telaffuz,tlf,sayilar,sayi,hatalar,hata,tekrar,rvplay,paylas,karne,sinav,sinavq,sinavr,taktikler,taktik,exrapor,exalan,exduzen,roller,rol,isingilizce,ismodul,mulakat,mlsoru,kamera,secimler,secim,kaynaklar,ydstest,ydsozluk,uniteler,unite,konusma,ceviri,ukus,strateji,nxv,dersler,hosgeldin,yolculuk,etap,bolum,stats,add,quiz,fill,typing,listen}[m]||home)();try{window.scrollTo(0,0)}catch(e){}try{window.dkScreen&&dkScreen(m,m==='gunit'?GID:'')}catch(e){}}
+document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.m===(SEC[m]||m)));cntUpd();try{navBadge()}catch(e){}({home,lesson,practice,card,test,yaz,match,stories,story,bk:bookEx,bkadd:bookAdd,mywords,grammar,gunit,idioms,idiom,dinle,dinlex,seviye,plc,kelimeler,ayikla,diyaloglar,diyalog,yazma,yazt,kaliplar,kalip,aileler,aile,telaffuz,tlf,sayilar,sayi,hatalar,hata,tekrar,rvplay,uretim,paylas,karne,sinav,sinavq,sinavr,taktikler,taktik,exrapor,exalan,exduzen,roller,rol,isingilizce,ismodul,mulakat,mlsoru,kamera,secimler,secim,kaynaklar,ydstest,ydsozluk,uniteler,unite,konusma,ceviri,ukus,strateji,nxv,dersler,hosgeldin,yolculuk,etap,bolum,stats,add,quiz,fill,typing,listen}[m]||home)();try{window.scrollTo(0,0)}catch(e){}try{window.dkScreen&&dkScreen(m,m==='gunit'?GID:'')}catch(e){}}
 let DOPEN=false;
 const PM=[['card','🃏','Kart','Kelimeleri sırayla gözden geçir'],['test','✅','Test','Çoktan seçmeli, boşluk doldurma ve dinleme'],['yaz','✍️','Yaz','Yazarak ve dinleyerek hatırla. En kalıcı yöntem'],['match','🧩','Eşleştir','10 kelimelik hızlı oyun']];
 const R=f=>({test,yaz}[cur]||f);
@@ -959,7 +959,7 @@ function lsUtter(t,sp,code,rate){const u=new SpeechSynthesisUtterance(t);u.lang=
 // Doğal ses (deneme): tools/dogal-ses.py'nin ürettiği ses/lsd/<id>.ogg ve satır zamanları (ses/lsd.json). Açıkken tarayıcı sesi yerine çalınır.
 let LSDSES=null,LSAU=null;
 function sesManYukle(){if(LSDSES)return Promise.resolve(LSDSES);return fetch('ses/lsd.json').then(r=>{if(!r.ok)throw new Error('ses');return r.json()}).then(j=>LSDSES=j)}
-const lsDogalMi=it=>!!(S.dogal&&LSDSES&&LSDSES[it.id]);
+const lsDogalMi=it=>!!((S.dogal||!canSay())&&LSDSES&&LSDSES[it.id]); // cihazda seslendirme yoksa kayıtlı ses kendiliğinden kullanılır
 function lsStop(){if(LP)LP.on=false;try{speechSynthesis.cancel()}catch(e){}try{if(LSAU)LSAU.pause()}catch(e){}lsUI()}
 function lsPlayFrom(k,one){if(!LX)return;const it=LX.it;if(lsDogalMi(it)){try{speechSynthesis.cancel()}catch(e){}if(!LSAU||LSAU._id!==it.id){try{if(LSAU)LSAU.pause()}catch(e){}LSAU=new Audio('ses/lsd/'+it.id+'.ogg');LSAU._id=it.id}const Z=LSDSES[it.id],A=LSAU;LP={k,on:true,one:!!one};const lp=LP;
   const step=()=>{if(LP!==lp||!lp.on||!LX||LX.it!==it){A.pause();return}const [z0,z1]=Z[lp.k];lsUI();A.playbackRate=lsSpeed()/0.9;A.currentTime=z0;A.play().catch(()=>{lp.on=false;lsUI()});
@@ -1167,11 +1167,11 @@ function gmXP(n){if(!n)return;const g=GMD(),k=gmDay(),before=g.d[k]||0;S.xp=(S.x
 function gmAns(ok){if(GMSKIP||cur==='plc')return;const g=GMD();if(ok){g.combo++;if(g.combo>g.best)g.best=g.combo;const b=g.combo>=10?5:g.combo>=5?3:0;gmXP(10+b);
   if([3,5,10,15,20,30,50].includes(g.combo))gmToast(`<b>🔥 ${g.combo}'li seri!</b><span>${g.combo>=5?'Her doğru cevap +'+(10+(g.combo>=10?5:3))+' XP':'Böyle devam'}</span>`,'combo')}
  else{g.combo=0;save()}}
-const GMBON={gr:20,grt:50,id:15,ids:20,ls:20,dk:15,oa:20,st:15,plc:25,kel:20,et:15,boss:40,ep:25,chest:0,ay:10,dl:15,wr:20,col:15,fam:15,pr:15,nm:15,er:15,rv:15,ut:30,fn:15,cv:15,uk:15,sr:15,sp:10,ur:30,ex:60,exb:15};
+const GMBON={gr:20,grt:50,id:15,ids:20,ls:20,dk:15,oa:20,st:15,plc:25,kel:20,et:15,boss:40,ep:25,chest:0,ay:10,dl:15,wr:20,col:15,fam:15,pr:15,nm:15,er:15,rv:15,ut:30,fn:15,cv:15,uk:15,sr:15,sp:10,urt:15,ur:30,ex:60,exb:15};
 function gmDone(type,pct){const g=GMD(),k=gmDay();g.ev[k]=g.ev[k]||{};g.ev[k][type]=(g.ev[k][type]||0)+1;g.tot[type]=(g.tot[type]||0)+1;
  let b=GMBON[type]||10;if(pct!==undefined&&pct>=80)b+=10;if(type==='grt'&&pct<70)b=15;gmXP(b);
  if(pct===undefined||pct>=60){setTimeout(gmConfetti,150)}
- gmToast(`<b>+${b} XP bonus</b><span>${{gr:'Ünite tamamlandı',grt:'Seviye testi',id:'Deyim dersi',ids:'Deyim hikâyesi',ls:'Dinleme',dk:'Dikte',oa:'Okuma parçası',st:'Hikâye',plc:'Seviye tespit',kel:'Kelime dersi',et:'Etap',boss:'Bölge sınavı',ep:'Hikâye bölümü',ay:'Kelime ayıklama',dl:'Diyalog',wr:'Yazma',col:'Kalıp seti',fam:'Kelime ailesi',pr:'Telaffuz',nm:'Sayılar',er:'Sık hatalar',rv:'Tekrar',ut:'Ünite testi',fn:'Konuşma kalıpları',cv:'Çeviri',uk:'İngiliz/Amerikan',sr:'Strateji',sp:'Konuşma görevi',ur:'Karma tekrar',ex:'Mini deneme',exb:'Sınav pratiği'}[type]||'Tamamlandı'}${pct!==undefined?' · %'+pct:''}</span>`,'bon')}
+ gmToast(`<b>+${b} XP bonus</b><span>${{gr:'Ünite tamamlandı',grt:'Seviye testi',id:'Deyim dersi',ids:'Deyim hikâyesi',ls:'Dinleme',dk:'Dikte',oa:'Okuma parçası',st:'Hikâye',plc:'Seviye tespit',kel:'Kelime dersi',et:'Etap',boss:'Bölge sınavı',ep:'Hikâye bölümü',ay:'Kelime ayıklama',dl:'Diyalog',wr:'Yazma',col:'Kalıp seti',fam:'Kelime ailesi',pr:'Telaffuz',nm:'Sayılar',er:'Sık hatalar',rv:'Tekrar',ut:'Ünite testi',fn:'Konuşma kalıpları',cv:'Çeviri',uk:'İngiliz/Amerikan',sr:'Strateji',sp:'Konuşma görevi',urt:'Cümle kurma',ur:'Karma tekrar',ex:'Mini deneme',exb:'Sınav pratiği'}[type]||'Tamamlandı'}${pct!==undefined?' · %'+pct:''}</span>`,'bon')}
 // ----- rozetler -----
 const gmCnt=t=>(GMD().tot[t]||0);
 const GMBADGE=[
@@ -1922,7 +1922,18 @@ function m3Play(box,T,o){// o:{stKey,id,gm,label,again,next,onDone}
  if(k==='lq'){const od=shuf(q[2].map((x,j)=>j));C.innerHTML=`<div class="m3ear"><button class="btn sm2" id="m3p" style="width:auto;margin:0">🔊 Dinle</button><button class="lnk" id="m3ps">🐢 Yavaş</button></div><p class="ex">Duyduğun cümlenin anlamı hangisi?</p><div class="opts">${od.map(j=>`<button class="opt" data-ea="${esc(j)}">${esc(q[2][j])}</button>`).join('')}</div>`;
   $('#m3p').onclick=()=>say(q[1]);$('#m3ps').onclick=()=>say(q[1],true);setTimeout(()=>say(q[1]),250);
   const bs=C.querySelectorAll('[data-ea]');bs.forEach(b=>b.onclick=()=>{const j=+b.dataset.ea;bs.forEach(x=>{x.disabled=true;if(+x.dataset.ea===q[3])x.classList.add('good')});if(j!==q[3])b.classList.add('bad');done(j===q[3]?'ok':'no',q[1])});return}
+ if(it.ses)return m3Ses(C,it,q,T,o,box,done);
  C.innerHTML=qHTML(q,'m3q');qBind(q,'m3q',v=>done(v,qRight(q)))}
+// Test içinde metin dinletme: şıklar ses başlayınca açılır. Ses çalmıyorsa soru sayılmadan geçilir (eksik ses öğrencinin hatası değil).
+function m3Ses(C,it,q,T,o,box,done){const d=LSD.find(x=>x.id===it.ses);
+ C.innerHTML=`<div class="gbar" style="gap:8px"><button class="btn sm2" id="lplay" style="width:auto;margin:0">▶ Dinle</button><button class="lnk" id="m3re">↺ Baştan</button><span class="ex" id="lcnt">Satır 1 / ${d.x.length}</span></div><p class="ex" id="m3sn" role="status" style="margin:8px 0">Şıklar dinlemeye başlayınca açılır. İstediğin kadar dinleyebilirsin.</p>${qHTML(q,'m3q')}<button class="lnk" id="m3sg">Sesi duyamıyorum, bu soruyu geç</button>`;
+ lsStop();LP=null;LX={m:'t',it:d};const os=C.querySelectorAll('.opt');os.forEach(b=>b.disabled=true);
+ qBind(q,'m3q',v=>{lsStop();const g=$('#m3sg');if(g)g.remove();done(v,qRight(q));$('#m3fb').insertAdjacentHTML('beforeend',`<details class="nxmd"><summary class="ex">Dinlediğin metni göster</summary>${d.x.map(l=>`<p style="margin:6px 0 0">${esc(l[1])}</p><p class="ex" style="margin:0">${esc(l[2])}</p>`).join('')}</details>`)});
+ let acik=false;const ac=()=>{if(acik)return;acik=true;os.forEach(b=>b.disabled=false);const n=$('#m3sn');if(n)n.textContent='Dinlerken ya da bitince cevapla.'};
+ const cal=async k=>{if(!canSay()||S.dogal)try{await sesManYukle()}catch(e){}if(!LX||LX.it!==d||!document.body.contains(C))return;lsPlayFrom(k);const lp=LP,yok=()=>{const n=$('#m3sn');if(n)n.textContent='Bu cihazda ses çalınamadı. Soruyu geçebilirsin, puanın etkilenmez.'};
+  if(!lp||!lp.on)return yok();durdu=false;setTimeout(()=>{if(LP!==lp||durdu||!document.body.contains(C))return;if(lp.on)ac();else yok()},400)};let durdu=false;
+ $('#lplay').onclick=()=>{if(LP&&LP.on){durdu=true;lsStop()}else cal(LP?LP.k:0)};$('#m3re').onclick=()=>cal(0);
+ $('#m3sg').onclick=()=>{lsStop();T.qs.splice(T.i,1);T.res=null;m3Play(box,T,o)}}
 
 // =============== TELAFFUZ ===============
 let PX=null,PQ=null;
@@ -2048,6 +2059,65 @@ const PLGM={ok:['oa','st','ids','ep'],di:['ls','dk'],de:['id','ids'],co:['col'],
 // Vadesinden önce yeniden okumak sayılmaz; iki tekrardan sonra metin listeden çıkar.
 function mtKaydet(t,id){const M=S.mt||(S.mt={}),k=t+'|'+id,e=M[k],now=Date.now();if(!e)M[k]={n:0,due:now+7*864e5};else if(!e.bit&&e.due<=now){e.n++;if(e.n>=2)e.bit=1;else e.due=now+30*864e5}save()}
 function mtSiradaki(){const M=S.mt||{},k=Object.keys(M).filter(k=>!M[k].bit&&M[k].due<=Date.now()).sort((a,b)=>M[a].due-M[b].due)[0];if(!k)return null;const [t,id]=[k.slice(0,k.indexOf('|')),k.slice(k.indexOf('|')+1)],it=t==='st'?STORIES.find(x=>x.id===id):LSD.find(x=>x.id===id);return it?{t,it,n:M[k].n}:null}
+// =============== CÜMLE KUR: günlük üretim adımı (Aralık 2026) ===============
+// Neden: plan tanıma ve hatırlama çalıştırıyordu, kendi cümlesini kurmak kullanıcının keyfine kalıyordu.
+// Kural: o gün çalışılan kelimelerden 2'siyle (YDS hedefinde 1) kendi cümleni söyle ya da yaz; başka bir gün kelimenin yalnız Türkçesi
+// görünür, cümle yeniden kurulur. Kayıt: S.urt.s['kelime|tür']={c:cümle,o:kurulduğu gün,r:son sorulduğu gün,n:1 olunca kapandı,y:hatırlanamadı}.
+const enKel=t=>(String(t||'').toLocaleLowerCase('en').replace(/[’]/g,"'").match(/[a-zçğıöşüâîû]+(?:['-][a-zçğıöşüâîû]+)*/g)||[]);
+let ENSOZ=null;
+// Metin İngilizce mi: kelimelerin en az %60'ı uygulamanın sözlüğünde ya da örnek cümlelerinde geçiyor mu (özel adlara pay kalır).
+function enMi(W){if(!ENSOZ){ENSOZ=new Set();words.forEach(w=>{enKel(w.w).forEach(x=>ENSOZ.add(x));enKel(w.ex).forEach(x=>ENSOZ.add(x));(w.f||[]).forEach(f=>enKel(f.replace(/\//g,' ')).forEach(x=>ENSOZ.add(x)))})}
+ const bil=x=>ENSOZ.has(x)||ENSOZ.has(x.replace(/('s|s|es|d|ed|ing|ly)$/,''));return W.length>0&&W.filter(bil).length>=W.length*.6}
+const URTT=['noun','verb','adjective','adverb'];
+const URTSORU={noun:'Kendi hayatından bir cümle kur: kimin, nerede, nasıl?',verb:'Bunu sen ne zaman ya da nerede yaparsın? Kendinle ilgili bir cümle kur.',adjective:'Çevrende neyi ya da kimi böyle anlatırsın?',adverb:'Bu kelimeyi kendi gününden bir cümlede kullan.'};
+const urtK=()=>{if(!S.urt||typeof S.urt!=='object'||Array.isArray(S.urt))S.urt={};if(!S.urt.s||typeof S.urt.s!=='object'||Array.isArray(S.urt.s))S.urt.s={};return S.urt.s};
+const urtHavuz=()=>ydsOn()&&YDSW.length?words.concat(YDSW):words;
+const urtHedef=()=>ydsOn()?1:2;
+function urtGecer(w,t){if(mkre(w).test(t))return true;const iv=w.p==='verb'&&words.find(x=>x.k==='iv'&&x.w===w.w),W=enKel(t);return !!iv&&iv.f.some(f=>f.split('/').some(y=>W.includes(y.trim().toLowerCase())))}
+function urtKuyruk(){const E=urtK(),T=gmDay(),L=Object.entries(E).filter(([,e])=>e&&typeof e==='object'),B={};urtHavuz().forEach(w=>{const k=key(w);if(!B[k])B[k]=w});
+ const esk=L.filter(([k,e])=>B[k]&&!e.n&&e.o!==T&&e.r!==T).sort((a,b)=>String(a[1].o).localeCompare(String(b[1].o))).slice(0,Math.max(0,2-L.filter(([,e])=>e.r===T).length)).map(([k])=>({t:'r',w:B[k]}));
+ const sn=k=>{const s=S.sr[k];return (s.f&&s.f.lr)||(LS&&LS.seen&&LS.seen.some(w=>key(w)===k)?Date.now():0)};
+ const yeni=Object.keys(B).filter(k=>!E[k]&&S.sr[k]&&S.sr[k].r>0&&!B[k].k&&URTT.includes(B[k].p)&&/^[a-z][a-z-]+$/.test(B[k].w)).sort((a,b)=>sn(b)-sn(a)).slice(0,Math.max(0,urtHedef()-L.filter(([,e])=>e.o===T).length)).map(k=>({t:'n',w:B[k]}));
+ return esk.concat(yeni)}
+function urtPlanStep(hit){const q=urtKuyruk(),bitti=hit(['urt']),r=q.filter(x=>x.t==='r').length,n=urtHedef();
+ return {k:'urt',i:'🗣️',t:'Cümle kur',d:bitti?'Bugünkü cümlelerini kurdun':`Yeni kelimelerinden ${n===1?'biriyle':'ikisiyle'} kendi cümleni söyle ya da yaz${r?`, önceki ${r} kelimeni hatırla`:''}`,done:bitti,m:3,b:'Cümle kur',
+  go:()=>{if(!q.length){gmToast('Önce birkaç kelime öğren; sonra onlarla cümle kuracaksın.');UWL=null;return go('lesson')}URX=null;go('uretim')}}}
+// Cümle denetimi: boş metin = geçti. Bütün dilbilgisini değerlendirmez; ekranda da böyle yazar.
+function urtBak(w,t,gizli){const W=enKel(t),dig=new Set(W.filter(x=>!urtGecer(w,x)));
+ if(!W.length)return 'Önce cümleni söyle ya da yaz.';
+ if(!urtGecer(w,t))return gizli?`Aradığım kelime bu cümlede yok. İpucu: “${w.w[0]}” ile başlıyor, ${w.w.length} harf.`:`Cümlende “${w.w}” geçmiyor.`;
+ if(W.length<3||dig.size<2)return 'Bu henüz bir cümle değil. En az 3 kelimeyle, kim ne yapıyor ya da ne nasıl, onu söyle.';
+ if(!enMi(W))return 'Cümlen İngilizceye benzemiyor. İngilizce kelimelerle yeniden dene.';
+ if(!gizli&&W.join(' ')===enKel(w.ex).join(' '))return 'Bu, örnek cümlenin aynısı. Bir yerini kendine göre değiştir.';
+ return ''}
+let URX=null;
+function uretim(){$('#cnt').textContent='';const M=$('#main'),E=urtK();
+ if(!URX||URX.g!==gmDay()){const q=urtKuyruk();if(!q.length)return go('home');URX={g:gmDay(),q,i:0,son:null,met:'',uy:''}}
+ const U=URX,geri=`<div class="gbar"><button class="lnk" id="urb">‹ Bugün</button><span class="ex">Cümle kur${U.i<U.q.length?` · ${U.i+1} / ${U.q.length}`:''}</span></div>`,cik=()=>{$('#urb').onclick=()=>go('home')};
+ if(U.i>=U.q.length){if(!U.bit){U.bit=1;gmDone('urt',100);save();try{window.dkOlay&&dkOlay('uretim:bitti')}catch(e){}}
+  const L=Object.values(E).filter(e=>e&&typeof e.c==='string').sort((a,b)=>String(b.o).localeCompare(String(a.o)));
+  M.innerHTML=geri+`<div class="card m3res">${MVSVG('c',84)}<p class="big sm">Bugünkü cümlelerin tamam</p><p class="ex">Yeni kelimeleri başka bir gün yalnız Türkçesiyle soracağım; cümleyi yeniden kuracaksın.</p></div><div class="card left"><p class="gal">Cümle defterin · ${L.length}</p>${L.slice(0,10).map(e=>`<p style="margin:8px 0;overflow-wrap:anywhere">${esc(e.c)}${e.n?' <span class="wrok">✓</span>':''}</p>`).join('')}</div><button class="btn" id="urs">Plana dön</button>`;
+  cik();$('#urs').onclick=()=>go('home');return}
+ const {t,w}=U.q[U.i],k=key(w),r=t==='r',tr=String(w.tr),pos=AB[w.p]||w.p;
+ if(U.son){const s=U.son;
+  M.innerHTML=geri+`<div class="card left"><p class="big sm" style="margin:0">${s.ok?'👏 '+(r?'Hatırladın':'Cümlen kaydedildi'):'Sorun değil, yarın yine soracağım'}</p>${s.ok?`<p style="margin:10px 0 0;overflow-wrap:anywhere"><b>${esc(s.c)}</b></p>`:''}${r&&s.es?`<p class="ex" style="margin:10px 0 0;overflow-wrap:anywhere">Önceki cümlen: ${esc(s.es)}</p>`:''}<p class="ex" style="margin:10px 0 0">${esc(w.w)} ${SP(w.w)} · ${esc(tr)}</p>${w.ex?`<p class="ex" style="margin:6px 0 0">Karşılaştır: ${esc(w.ex)} ${SP(w.ex)}</p>`:''}</div><button class="btn" id="urn">${U.i+1<U.q.length?'Sıradaki kelime':'Bitir'}</button>`;
+  cik();$('#urn').onclick=()=>{U.i++;U.son=null;U.met='';U.uy='';uretim()};return}
+ M.innerHTML=geri+`<div class="card left">${r?`<p class="ex" style="margin:0">Daha önce bununla cümle kurmuştun. İngilizcesi neydi?</p><p class="big sm" style="margin:6px 0 0">${esc(tr)} <small class="ex">${esc(pos)}</small></p><p style="margin:8px 0 0">Bu kelimeyle bir cümle kur. Eskisi aklına gelmezse yenisi de olur.</p>`
+  :`<p class="big sm" style="margin:0">${esc(w.w)} ${SP(w.w)} <small class="ex">${esc(pos)} · ${esc(tr)}</small></p><p style="margin:8px 0 0">${URTSORU[w.p]||URTSORU.adverb}</p>`}
+  <textarea class="wrta" id="urt" rows="3" maxlength="300" aria-label="Cümlen" placeholder="Cümleni buraya yaz${M3SR?' ya da söyle':''}…" autocapitalize="sentences" spellcheck="true" style="margin-top:10px;min-height:88px">${esc(U.met)}</textarea>
+  <div class="gbar" style="gap:8px;margin-top:8px">${M3SR?'<button class="btn no sm2" id="urm" style="width:auto;margin:0">🎙️ Söyle</button>':''}<button class="btn sm2" id="urc" style="width:auto;margin:0">Kontrol et</button></div>
+  <div id="urf" class="ex" role="status" style="margin-top:8px"></div>
+  ${r?'<button class="lnk" id="urx" style="margin-top:8px">Hatırlayamadım</button>':w.ex?`<details class="nxmd"><summary class="ex">Takıldın mı? Örnek cümle</summary><p style="margin:6px 0">${esc(w.ex)} ${SP(w.ex)}</p><p class="ex">${esc(w.exTr||'')}</p></details>`:''}
+  <p class="ex" style="margin:10px 0 0">Kontrol, kelimeyi ve sık yapılan 15 hatayı arar; cümlenin tamamını değerlendirmez.</p></div>`;
+ cik();const ta=$('#urt'),F=$('#urf');try{soruBasla('yaz')}catch(e){}
+ const bitir=(ok,c)=>{const e=E[k],es=r&&e?e.c:'';if(r){e.r=U.g;if(ok){e.n=1}else e.y=(e.y||0)+1;award(w,ok)}else{E[k]={c,o:U.g,n:0};urtBudama()}save();U.son={ok,c,es};uretim()};
+ const bak=zorla=>{const c=ta.value.trim().replace(/\s+/g,' ');U.met=ta.value;const ne=urtBak(w,c,r);if(ne){F.innerHTML=`<div class="ckb bad" style="text-align:left">${esc(ne)}</div>`;return}
+  const h=zorla?[]:wrHata(c);if(h.length){F.innerHTML=`<div class="ckb bad" style="text-align:left"><b>Şuna bir bak:</b>${h.map(x=>`<p style="margin:4px 0">${esc(x)}</p>`).join('')}<button class="lnk" id="urz">Böyle kalsın</button></div>`;$('#urz').onclick=()=>bak(true);return}
+  bitir(true,c)};
+ ta.oninput=()=>{U.met=ta.value};$('#urc').onclick=()=>bak(false);const x=$('#urx');if(x)x.onclick=()=>bitir(false,'');
+ const mb=$('#urm');if(mb)mb.onclick=()=>sesDinle('',t=>{if(!document.body.contains(ta))return;ta.value=t;U.met=t;F.textContent='Doğru anlaşıldıysa Kontrol et\'e bas; değilse düzelt.'},mb,F)}
+// Defter 400 cümleyi aşınca en eski tamamlanmışlar düşer (kayıt tek nesne olarak yazılıyor, sınırsız büyümesin).
+function urtBudama(){const E=urtK(),K=Object.keys(E);if(K.length<=400)return;K.filter(k=>E[k]&&E[k].n).sort((a,b)=>String(E[a].o).localeCompare(String(E[b].o))).slice(0,K.length-400).forEach(k=>delete E[k])}
 function planDayN(){const d=new Date();return Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)}
 // Bugünkü plan (Aralık 2026): Tekrar → Yeni → Uygula. Her adımın tahmini süresi (m, dakika) plan başlığında toplanır.
 function ydsGunluk(){const h=HD(),n=typeof hdDays==='function'?hdDays():null;if(h.w!=='yds'||!(n>0)||typeof YDSW==='undefined'||!YDSW.length)return 10;
@@ -2060,13 +2130,16 @@ function planSteps(){const L=S.lvl||'A1',e=GMD().ev[gmDay()]||{},hit=ts=>ts.some
  const kDone=hit(['kel'])||(dl===0&&nn===0),yd=ydsOn()&&HD().w==='yds'&&hdDays()>0?` (sınava ${hdDays()} gün)`:'';
  out.push({k:'kel',i:'🃏',t:ydsOn()?'YDS kelime dersi':'Yeni kelimeler',d:kDone?'Bugünkü kelime dersi tamam':ydsOn()?`Sınavda sık çıkan ${yg} yeni kelime${yd}`:YK.borc?`Bugün tekrar günü: ${nn?`yalnız ${nn} yeni kelime`:'yeni kelime yok'}, önce birikenler`:`${nn} yeni ${AREA()==='pv'?'phrasal verb':AREA()==='iv'?'düzensiz fiil':'kelime'}${dl?`, ${Math.min(dl,20)} tekrarla birlikte`:''}`,done:kDone,m:Math.max(2,Math.round((ydsOn()?yg:nn)*1.2+Math.min(dl,20)*.3)),
   go:()=>{DOPEN=false;const yl=()=>{UWL=ydsLesson();UWL.gunluk=ydsGunluk()};if(ydsOn()&&!YDS_HAZIR){gmToast('YDS kelimeleri yükleniyor…');return ydsYukle().then(()=>{yl();go('lesson')},()=>gmToast('YDS kelimeleri yüklenemedi; bağlantını kontrol edip tekrar dene.'))}if(ydsOn())yl();go('lesson')},b:LS&&!LS.done?'Derse devam et':'Derse başla'});
- const us=unPlanStep();if(us){us.m=us.m||8;out.push(us)}
+ const ur=urtPlanStep(hit);if(ur)out.push(ur);
+ const us=unPlanStep();if(us)out.push(us);
  // 3) uygula: bugünkü kelimelerin geçtiği bir metin
  if(typeof STORIES!=='undefined'&&STORIES.length){const ug=hit(['st','oa','ids','ep','ls','dk']),sw=LS&&LS.seen&&LS.seen.length?LS.seen:null,st=bestStory(sw);
   const mt=mtSiradaki();if(mt)out.push({k:'ug',i:mt.t==='st'?'📖':'🎧',t:'Yeniden '+(mt.t==='st'?'oku':'dinle')+': '+mt.it.t,d:ug?'Bugün bir metin okudun ya da dinledin':`İlk seferden bu yana ${mt.n?'bir ay':'bir hafta'} geçti; bu kez daha hızlı ${mt.t==='st'?'oku':'dinle'}, kaçırdığın kelimelere dikkat et`,done:ug,m:4,go:()=>{if(mt.t==='st'){CUR=mt.it;go('story')}else{LX={m:'it',it:mt.it};go('dinlex')}},b:mt.t==='st'?'Oku':'Dinle'});
   else if(st)out.push({k:'ug',i:'📖',t:'Uygula: '+st.t,d:ug?'Bugün bir metin okudun ya da dinledin':'Öğrendiğin kelimeleri bir hikâyede gör',done:ug,m:5,go:()=>{CUR=bestStory(LS&&LS.seen&&LS.seen.length?LS.seen:null);go(CUR?'story':'stories')},b:'Oku'})}
- const hd=hdPlanStep(hit);if(hd){hd.m=hd.m||10;out.push(hd)}
+ const hd=hdPlanStep(hit);if(hd){hd.m=hd.m||planDk(hd.d)||10;out.push(hd)}
  return out}
+// Adımın açıklamasında yazan süre (ör. "40 soru · 90 dk") plan toplamına aynen girer: ekranda iki farklı süre görünmesin.
+const planDk=t=>{const m=/(\d+) dk/.exec(t||'');return m?+m[1]:0};
 function planCard(){const st=planSteps(),L=S.lvl||'A1',nx=st.find(x=>!x.done),dn=st.filter(x=>x.done).length;
  return `<div class="card left plan"><div class="gbar" style="margin:0 0 6px"><p class="big sm" style="margin:0">Bugünkü planın</p><span class="ex">${L} · ${dn}/${st.length}${nx?` · ~${st.filter(x=>!x.done).reduce((a,x)=>a+(x.m||5),0)} dk`:''}</span></div>
  ${S.lvl?'':`<p class="ex" style="margin:0 0 8px">Seviyeni seçmediğin için A1'den başlıyorsun. <button class="lnk" onclick="go('seviye')">Seviye seç ›</button></p>`}
@@ -2355,8 +2428,12 @@ function unite(){$('#cnt').textContent='';const M=$('#main');
  document.querySelectorAll('[data-us]').forEach(b=>b.onclick=()=>{const [i,j]=b.dataset.us.split(':').map(Number);st[i].items[j].open()})}
 // --- ünite testi ---
 // Ünite testinde dinleme ve okuma (Aralık 2026): çeviri eşleştirme yerine metnin kendi İngilizce anlama sorusu.
-function unLQ(u){const L=[];u.dl.forEach(id=>{const d=dlById(id);if(d&&d.q&&d.q.length)L.push(d)});u.ls.forEach(id=>{const t=LSD.find(y=>y.id===id);if(t&&t.q&&t.q.length)L.push(t)});
- return shuf(L).slice(0,2).map(d=>{const q=d.q[Math.floor(Math.random()*d.q.length)],ad=d.t||d.ti||'';return {q:['mc',q[0],q[1],q[2],q[3]||''],lab:`Dinlediğin “${ad}” hakkında`,wr:`${ad}: ${q[1][q[2]]}`}})}
+// Dinleme sorusu sesiyle sorulur (Aralık 2026, ikinci tur): eskiden günler önce dinlenen metin hatırlanıyordu; bu dinlemeyi değil belleği ölçer.
+// Önce bu seviyede ulaşılan ünitelerin henüz dinlenmemiş metinleri, sonra hiçbir üniteye bağlı olmayanlar, en son bu ünitenin metinleri.
+// İleriki ünitenin metni kullanılmaz: o ders geldiğinde eskimiş olmasın.
+function unLQ(u){const lr=LSR(),us=unByL(u.l),bag=new Set(us.flatMap(x=>x.ls)),al=f=>shuf(LSD.filter(t=>t.l===u.l&&t.q&&t.q.length&&f(t))),yeni=t=>lr[t.id]===undefined;
+ const ul=new Set(us.filter(x=>x.n<=u.n).flatMap(x=>x.ls)),L=[...al(t=>yeni(t)&&ul.has(t.id)),...al(t=>yeni(t)&&!bag.has(t.id)),...al(t=>!yeni(t)&&u.ls.includes(t.id))];
+ return L.slice(0,2).map(d=>{const q=d.q[Math.floor(Math.random()*d.q.length)];return {q:['mc',q[0],q[1],q[2],q[3]||''],ses:d.id,lab:'Metni dinle ve cevapla',wr:`${d.t}: ${q[1][q[2]]}`}})}
 function unRQ(u){const ss=u.rd.filter(x=>typeof x==='string'&&!x.startsWith('i:')).map(x=>STORIES.find(y=>y.id===x)).filter(s=>s&&s.q&&s.q.length);
  return shuf(ss).slice(0,1).map(s=>{const q=s.q[Math.floor(Math.random()*s.q.length)];return {q:['mc',q[0],q[1],q[2],q[3]||''],lab:`Okuduğun “${s.t}” hakkında`,wr:`${s.t}: ${q[1][q[2]]}`}})}
 function unTestQs(u){const ws=unWords(u),C={};const add=(k,a)=>{C[k]=(C[k]||[]).concat(a)};
@@ -2373,15 +2450,19 @@ function unTestQs(u){const ws=unWords(u),C={};const add=(k,a)=>{C[k]=(C[k]||[]).
  add('yz',shuf(ws.filter(w=>w.ex&&w.tr&&mkre(w).test(w.ex))).slice(0,3).map(w=>{const m=w.ex.match(mkre(w));return {q:['gap',w.ex.replace(m[0],'___')+` (${w.tr.split(/[;,]/)[0]})`,[m[0]],`${w.w}: ${w.tr}`],lab:'Kelimeyi yaz',wr:`${w.w} = ${w.tr}`}}));
  const Q={gr:7,w:3,yz:2,pv:1,id:1,fn:2,cv:2,lq:2,rq:1,ex:2},out=[],rest=[];
  Object.keys(C).forEach(k=>{const a=shuf(C[k]);out.push(...a.slice(0,Q[k]||0));rest.push(...a.slice(Q[k]||0))});
- return shuf(out.concat(shuf(rest).slice(0,Math.max(0,20-out.length)))).slice(0,20)}
+ // Kontenjan toplamı 20'yi aşabiliyor; rastgele kesim sesli soruların ikisini birden düşürmesin
+ const ses=out.find(x=>x.ses),L=shuf(out.concat(shuf(rest).slice(0,Math.max(0,20-out.length)))).slice(0,20);
+ if(ses&&!L.some(x=>x.ses))L[Math.floor(Math.random()*L.length)]=ses;return L}
 // --- plan ve kelime dersi bağlantısı ---
 let UPRI=null;
 function unPri(w){if(!UPRI){UPRI=new Set();LSL.forEach(L=>{const u=unCur(L);if(u)unWords(u).forEach(x=>UPRI.add(key(x)))})}return UPRI.has(key(w))?1:0}
 function unDoneItems(L){let n=0;unByL(L).forEach(u=>unSteps(u).forEach(s=>n+=s.dn));return n}
 function unToday(){const k=gmDay(),L=S.lvl||'A1',c=unDoneItems(L);if(!S.ubase||S.ubase.d!==k||S.ubase.l!==L){S.ubase={d:k,l:L,n:c};save()}return Math.max(0,c-S.ubase.n)}
+// Bugün kalan ünite adımlarının süresi (Aralık 2026): eskiden sabit 8 dk yazılıyordu, oysa yalnız ilk dilbilgisi adımı ~12 dk.
+function unSure(u,k){let t=0;for(const s of unSteps(u)){if(!s.core||s.done||s.k==='kel')continue;let g=s.need-s.dn;for(const it of s.items){if(k<=0)return t;if(it.done||g<=0)continue;t+=it.m||5;g--;k--}}return t||12}
 function unPlanStep(){const L=S.lvl||'A1',u=unCur(L);if(!u)return null;const rk=unRvPend(L);
- if(rk){const us=unRvUnits(L,rk);return {k:'un',i:'🔁',t:`Karma tekrar: Ünite ${us[0].n}–${us[us.length-1].n}`,d:'Üç üniteyi bitirdin; eski konuları pekiştirmek için 20 soruluk karışık test',done:false,go:()=>{UX={id:unRvId(L,rk)};UTQ=null;go('unite')},b:'Teste gir'}}const t=unToday(),nx=unNext(u,1),[d,n]=unProg(u),all=unTestDone(u)&&!nx;
- return {k:'un',i:u.ic,t:`Ünite ${u.n}: ${u.tt}`,d:all?'Bu seviyenin üniteleri tamamlandı':t>=2?`Bugünkü hedef tamam (${t} adım) · ünite ${d}/${n}`:`Bugün 2 adım (${t}/2) · Sıradaki: ${nx?nx.it.lab+' (~'+(nx.it.m||5)+' dk)':'ünite testi'}`,done:t>=2||all,
+ if(rk){const us=unRvUnits(L,rk);return {k:'un',i:'🔁',t:`Karma tekrar: Ünite ${us[0].n}–${us[us.length-1].n}`,d:'Üç üniteyi bitirdin; eski konuları pekiştirmek için 20 soruluk karışık test',done:false,m:12,go:()=>{UX={id:unRvId(L,rk)};UTQ=null;go('unite')},b:'Teste gir'}}const t=unToday(),nx=unNext(u,1),[d,n]=unProg(u),all=unTestDone(u)&&!nx;
+ return {k:'un',i:u.ic,t:`Ünite ${u.n}: ${u.tt}`,d:all?'Bu seviyenin üniteleri tamamlandı':t>=2?`Bugünkü hedef tamam (${t} adım) · ünite ${d}/${n}`:`Bugün 2 adım (${t}/2) · Sıradaki: ${nx?nx.it.lab+' (~'+(nx.it.m||5)+' dk)':'ünite testi'}`,done:t>=2||all,m:unSure(u,2-t),
   go:()=>nx?nx.it.open():(UX={id:u.id},go('unite')),b:nx&&nx.s.k==='ut'?'Teste gir':'Devam et',alt:['Ünite sayfasını aç',()=>{UX={id:u.id};go('unite')}]}}
 
 var FN=[],CV=[],UKS=[],STR=[];
@@ -2425,25 +2506,38 @@ function nxv(){$('#cnt').textContent='';const C=NXC[NXO.g],M=$('#main');
   if(!NXQ)NXQ={i:0,ok:0,res:null,wr:[],qs:C.qs(x)};const nx=C.it().find(y=>y.l===x.l&&y.id!==x.id&&!m3Done(C.st,y.id));
   return m3Play($('#nxqb'),NXQ,{stKey:C.st,id:x.id,gm:C.gm,label:C.t+' '+x.id,again:()=>{NXQ=null;nxv()},next:nx,openNext:id=>nxOpen(NXO.g,id,'o',NXO.from)})}
  if(NXO.tab==='k'){const st=m3St(C.st,x.id),sd=st.sp||{};
-  B.innerHTML=`<p class="ex" style="margin:0 0 10px">Yüksek sesle konuş. Önce süreyi başlat ve aklına gelenleri söyle; sonra model cevabı dinleyip kendi cevabınla karşılaştır.${M3SR?' İstersen 🎙️ ile söylediklerini yazıya dökebilirsin.':''}</p>`+x.sp.map((t,i)=>`<div class="card left nxsp ${esc(sd[i]?'ok':'')}"><p class="gal">🎤 Görev ${i+1}: ${esc(t.tt)}${sd[i]?' ✓':''}</p><p style="margin:4px 0 8px">${esc(t.p)}</p>
+  B.innerHTML=`<p class="ex" style="margin:0 0 10px">Yüksek sesle konuş. Süreyi başlat ve ${M3SR?'🎙️ düğmesine basıp ':''}aklına gelenleri söyle; sonra model cevabı dinleyip kendininkiyle karşılaştır. Konuşamayacağın bir yerdeysen yazarak da tamamlayabilirsin.</p>`+x.sp.map((t,i)=>`<div class="card left nxsp ${esc(sd[i]?'ok':'')}"><p class="gal">🎤 Görev ${i+1}: ${esc(t.tt)}${sd[i]?' ✓':''}</p><p style="margin:4px 0 8px">${esc(t.p)}</p>
    <p class="ex" style="margin:0 0 4px">İşine yarayacak ifadeler</p><div class="nxch">${t.h.map(h=>`<button class="nxc" data-say="${esc(h)}">${esc(h)}</button>`).join('')}</div>
    <div class="m3ear" style="margin-top:10px"><button class="btn sm2" data-nxt="${esc(i)}" style="width:auto;margin:0">⏱️ Başla (${t.s||60} sn)</button><span class="ex" id="nxtc${esc(i)}"></span>${M3SR?`<button class="lnk" data-nxm="${esc(i)}">🎙️ Konuş ve yazıya dök</button>`:''}</div><p class="ex nxtr" id="nxtr${esc(i)}"></p>
    <details class="nxmd"><summary class="ex">Model cevap</summary><p style="margin:6px 0">${esc(t.m)} ${SP(t.m)}</p><p class="ex">${esc(t.mt)}</p></details>
-   <button class="btn ${esc(sd[i]?'no':'')} sm2" data-nxd="${esc(i)}" style="margin-top:8px">${sd[i]?'✓ Yaptın (tekrar yapabilirsin)':'✓ Bu görevi yaptım'}</button></div>`).join('')+(nt?`<button class="btn" id="nxgo">Alıştırmaya geç</button>`:'');
+   <label class="ex" for="nxk${esc(i)}" style="display:block;margin:10px 0 4px">${M3SR?'Söylediğin buraya yazılır; istersen elle yaz ya da düzelt.':'Cevabını yaz.'} En az ${nxEnAz(t)} kelime.</label><textarea class="wrta" rows="3" id="nxk${esc(i)}" data-nxk="${esc(i)}" autocapitalize="sentences" spellcheck="true" maxlength="4000" style="min-height:88px">${esc(NXTX[x.id+'|'+i]||'')}</textarea>
+   <div id="nxf${esc(i)}" class="ex" role="status"></div><button class="btn ${esc(sd[i]?'no':'')} sm2" data-nxd="${esc(i)}" style="margin-top:8px">${sd[i]?'✓ Tamamlandı · yeniden dene':'Cevabımı kontrol et'}</button></div>`).join('')+(nt?`<button class="btn" id="nxgo">Alıştırmaya geç</button>`:'');
   const g=$('#nxgo');if(g)g.onclick=goNext;
   B.querySelectorAll('[data-nxt]').forEach(b=>b.onclick=()=>{const i=+b.dataset.nxt,el=$('#nxtc'+i);let s=x.sp[i].s||60;clearInterval(b._t);el.textContent=s+' sn';b._t=setInterval(()=>{s--;if(!document.body.contains(el)){clearInterval(b._t);return}el.textContent=s>0?s+' sn':'Süre doldu ✓';if(s<=0)clearInterval(b._t)},1000)});
-  B.querySelectorAll('[data-nxm]').forEach(b=>b.onclick=()=>nxRec(b,$('#nxtr'+b.dataset.nxm),(x.ph||[]).map(p=>p[0])));
-  B.querySelectorAll('[data-nxd]').forEach(b=>b.onclick=()=>{const i=+b.dataset.nxd,st2=m3St(C.st,x.id);st2.sp=st2.sp||{};const first=!st2.sp[i];st2.sp[i]=1;save();if(first)gmDone('sp',100);nxv()});return}
+  B.querySelectorAll('[data-nxm]').forEach(b=>b.onclick=()=>{const i=b.dataset.nxm;nxRec(b,$('#nxtr'+i),(x.ph||[]).map(p=>p[0]),t=>{const k=$('#nxk'+i);if(!k)return;k.value=(k.value.trim()?k.value.trim()+' ':'')+t;NXTX[x.id+'|'+i]=k.value})});
+  B.querySelectorAll('[data-nxk]').forEach(k=>k.oninput=()=>{NXTX[x.id+'|'+k.dataset.nxk]=k.value});
+  B.querySelectorAll('[data-nxd]').forEach(b=>b.onclick=()=>{const i=+b.dataset.nxd,st2=m3St(C.st,x.id),ne=nxKanit(x.sp[i],$('#nxk'+i).value);if(ne){$('#nxf'+i).innerHTML=`<div class="ckb bad" style="text-align:left">${esc(ne)}</div>`;return}delete NXTX[x.id+'|'+i];st2.sp=st2.sp||{};const first=!st2.sp[i];st2.sp[i]=1;save();if(first)gmDone('sp',100);nxv()});return}
  B.innerHTML=`<div class="card left">${gBlocks(x.b,'nxb')}</div>${x.ph&&x.ph.length?`<div class="card left"><p class="gal">Anahtar ifadeler <small class="ex">dokunup dinle</small></p>${x.ph.map(p=>`<div class="nxpr"><div><p class="gen" style="margin:0">${esc(p[0])}${p[2]&&p[2]!=='n'?` <span class="nxrg ${esc(p[2])}">${p[2]==='f'?'resmî':'samimi'}</span>`:''}</p><p class="ex" style="margin:0">${esc(p[1])}</p></div>${SP(p[0])}</div>`).join('')}</div>`:''}${nt?`<button class="btn" id="nxgo">${nt[0]==='k'?'Konuşma görevlerine geç':nt[0]==='a'&&NXO.g==='sr'?'Bir metinde uygula':'Alıştırmaya geç'}</button>`:''}`;
  gBindBlocks(x.b,'nxb');const g=$('#nxgo');if(g)g.onclick=goNext}
 // Konuşma görevinde hedef ifade kontrolü (Aralık 2026): yazıya dökülen konuşmada görevin anahtar ifadeleri aranır; "…" boşlukları serbesttir.
 function nxIfade(t,ph){const nz2=x=>' '+String(x).toLowerCase().replace(/[’']/g,"'").replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim()+' ',T=nz2(t);return ph.map(p=>{const par=String(p).split(/…|\.\.\.|_{2,}|\/|\(.*?\)/).map(nz2).filter(x=>x.trim().split(' ').length>=1&&x.trim());return [p,!!par.length&&par.every(x=>T.includes(x))]})}
-function nxRec(btn,out,ph){if(!M3SR){out.textContent='Bu tarayıcı konuşma tanımayı desteklemiyor.';return}
+// Konuşma görevi kanıtla biter (Aralık 2026): eskiden "Bu görevi yaptım" düğmesi hiç konuşmadan tamamlıyordu.
+// Alt sınır görevin kendi model cevabının üçte biri kadardır (8-60 kelime). Bu bir yeterlik puanı değil, görevin yapıldığının kanıtıdır.
+const NXTX={};
+const nxEnAz=t=>Math.max(8,Math.min(60,Math.round(String(t.m).split(/\s+/).filter(Boolean).length*.35)));
+function nxKanit(t,metin){const W=enKel(metin),az=nxEnAz(t);
+ if(!W.length)return 'Önce cevabını söyle ya da yaz.';
+ if(W.length<az)return `${W.length} kelime oldu, en az ${az} gerekiyor. Bir ayrıntı daha ekle: ne zaman, nerede, neden?`;
+ if(!enMi(W))return 'Cevabın İngilizceye benzemiyor. İngilizce kelimelerle yeniden dene.';
+ if(new Set(W).size<az*.4)return 'Aynı kelimeler tekrarlanıyor. Farklı cümlelerle anlat.';
+ if(W.join(' ')===enKel(t.m).join(' '))return 'Bu, model cevabın aynısı. İsimleri ve ayrıntıları kendine göre değiştir.';
+ return ''}
+function nxRec(btn,out,ph,cb){if(!M3SR){out.textContent='Bu tarayıcı konuşma tanımayı desteklemiyor.';return}
  if(NXREC){try{NXREC.stop()}catch(e){}NXREC=null;return}
  const r=new M3SR();r.lang='en-US';r.continuous=true;r.interimResults=true;let fin='';NXREC=r;btn.textContent='⏹ Bitir';out.textContent='Dinliyorum…';
  r.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)fin+=e.results[i][0].transcript+' ';else t+=e.results[i][0].transcript}out.textContent=(fin+t).trim()||'Dinliyorum…'};
  r.onerror=e=>{out.textContent=e.error==='not-allowed'?'Mikrofon izni verilmedi.':'Ses alınamadı, tekrar dene.'};
- r.onend=()=>{NXREC=null;btn.textContent='🎙️ Konuş ve yazıya dök';const w=fin.trim().split(/\s+/).filter(Boolean).length;if(w){out.textContent=fin.trim()+`  (${w} kelime)`;if(ph&&ph.length){const R=nxIfade(fin,ph),k=R.filter(x=>x[1]).length,yok=R.filter(x=>!x[1]).map(x=>x[0]);out.textContent+=`\nHedef ifadeler: ${k} / ${R.length}${k?' ✓':''}${yok.length?' · Kullanmadıkların: '+yok.slice(0,4).join(' · '):''}`;out.style.whiteSpace='pre-line'}}};try{r.start()}catch(e){}}
+ r.onend=()=>{NXREC=null;btn.textContent='🎙️ Konuş ve yazıya dök';const w=fin.trim().split(/\s+/).filter(Boolean).length;if(w){if(cb)cb(fin.trim());out.textContent=fin.trim()+`  (${w} kelime)`;if(ph&&ph.length){const R=nxIfade(fin,ph),k=R.filter(x=>x[1]).length,yok=R.filter(x=>!x[1]).map(x=>x[0]);out.textContent+=`\nHedef ifadeler: ${k} / ${R.length}${k?' ✓':''}${yok.length?' · Kullanmadıkların: '+yok.slice(0,4).join(' · '):''}`;out.style.whiteSpace='pre-line'}}};try{r.start()}catch(e){}}
 
 ERU.sort((a,b)=>a.id.localeCompare(b.id)); // PRU ve WRT.T sıralaması icerikBagla() içinde
 
@@ -2868,14 +2962,15 @@ function rol(){$('#cnt').textContent='';const r=ROL.find(x=>x.id===(RX&&RX.id));
  const a=r.ad[RX.i];if(!RX.log.length||RX.log[RX.log.length-1][0]!=='k'||RX.log[RX.log.length-1][1]!==a[0])RX.log.push(['k',a[0],a[1]]);
  M.innerHTML=`<div class="gbar"><button class="lnk" id="rlb">‹ Rol oyunu</button><span class="ex">${esc(r.tt)} · ${RX.i+1} / ${r.ad.length}</span></div>
  <div class="card left"><p class="ex" style="margin:0 0 8px">Sen: <b>${esc(r.sen)}</b> · ${esc(r.d)}</p><div class="rlg">${RX.log.map(([k,en,tr,c])=>k==='k'?`<div class="rlk"><b>🗨️</b> ${esc(en)} ${SP(en)}<br><small class="ex">${esc(tr)}</small></div>`:`<div class="rls ${esc(c?'ok':'')}"><b>Sen:</b> ${esc(en)}</div>`).join('')}</div>
- <p class="ex" style="margin:10px 0 4px">İpucu: ${a[2].map(x=>`<i>${esc(x)}</i>`).join(' · ')}</p>
+ <p class="ex" style="margin:10px 0 4px">${RX.ip?`İpucu: ${a[2].map(x=>`<i>${esc(x)}</i>`).join(' · ')}`:'<button class="lnk" id="rlh">💡 İpucu göster</button> <small>(bu adım ilk denemede geçilmiş sayılmaz)</small>'}</p>
  <div class="gbar" style="gap:8px">${M3SR?'<button class="btn sm2" id="rlm" style="width:auto;margin:0">🎙️ Konuş</button>':''}<input class="rlin" id="rli" placeholder="ya da cevabını yaz" autocapitalize="sentences" enterkeyhint="send"><button class="btn no sm2" id="rlg" style="width:auto;margin:0">Gönder</button></div>
  <div id="rlo" class="ex" style="margin-top:8px"></div></div>${aiKart(r)}`;
- try{say(a[0])}catch(_){}
- const deg=t=>{t=String(t||'').trim();if(!t)return;const ok=a[3].some(g=>new RegExp(g,'i').test(t));const ilk=RX.den===0;RX.den++;
-  if(ok){RX.log.push(['s',t,'',1]);if(ilk)RX.ok++;RX.i++;RX.den=0;rol()}
-  else{$('#rlo').innerHTML=`<div class="ckb bad" style="text-align:left"><b>Biraz daha net söyleyebilirsin.</b><p>Bu adımda şunlardan biri beklenir: ${a[2].map(x=>`<i>${esc(x)}</i>`).join(' · ')}</p><p>Örnek cevap: <b>${esc(a[4])}</b> ${SP(a[4])}</p><button class="lnk" id="rlx">Örnek cevapla devam et ›</button></div>`;
-   $('#rlx').onclick=()=>{RX.log.push(['s',t,'',0]);RX.i++;RX.den=0;rol()}}};
+ if(RX.sy!==RX.i){RX.sy=RX.i;try{say(a[0])}catch(_){}}
+ {const h=$('#rlh');if(h)h.onclick=()=>{const v=$('#rli').value;RX.ip=1;rol();$('#rli').value=v}}
+ const deg=t=>{t=String(t||'').trim();if(!t)return;const tek=enKel(t).length<2;const ok=!tek&&a[3].some(g=>new RegExp(g,'i').test(t.replace(/[’]/g,"'")));const ilk=RX.den===0&&!RX.ip;RX.den++;
+  if(ok){RX.log.push(['s',t,'',1]);if(ilk)RX.ok++;RX.i++;RX.den=0;RX.ip=0;rol()}
+  else{$('#rlo').innerHTML=`<div class="ckb bad" style="text-align:left"><b>${tek?'Tek kelime yetmez, cümleyle cevap ver.':'Biraz daha net söyleyebilirsin.'}</b><p>Bu adımda şunlardan biri beklenir: ${a[2].map(x=>`<i>${esc(x)}</i>`).join(' · ')}</p><p>Örnek cevap: <b>${esc(a[4])}</b> ${SP(a[4])}</p><button class="lnk" id="rlx">Örnek cevapla devam et ›</button></div>`;
+   $('#rlx').onclick=()=>{RX.log.push(['s',t,'',0]);RX.i++;RX.den=0;RX.ip=0;rol()}}};
  $('#rlb').onclick=()=>go('roller');$('#rlg').onclick=()=>deg($('#rli').value);$('#rli').onkeydown=e=>{if(e.key==='Enter')deg($('#rli').value)};
  const mb=$('#rlm');if(mb)mb.onclick=()=>sesDinle('',t=>{$('#rli').value=t;deg(t)},mb,$('#rlo'));aiBagla()}
 // --- İş İngilizcesi ---

@@ -47,6 +47,7 @@ ORTAK = [
     ("yazma", ekran("wrOpen((WRT.T.find(t=>t.l==='A1')||WRT.T[0]).id,'y')", "#wrta")),
     ("hikaye", ekran("CUR=STORIES.find(s=>s.id==='a1h01')||STORIES[0];go('story')")),
     ("dinleme", ekran("LX={m:'it',it:LSD.find(x=>x.id==='x-b1-01')||LSD[0]};go('dinlex')")),
+    ("cumle-kur", ekran("['friend','age'].forEach(n=>{const w=words.find(x=>x.w===n&&x.p==='noun');S.sr[key(w)]={b:1,due:Date.now()+864e5,w:0,r:2}});URX=null;go('uretim')", "#urt")),
     ("sik-hata", ekran("erOpen('h19','o')")),
 ]
 ADIMLAR = {
