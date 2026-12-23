@@ -26,7 +26,7 @@ const parca = c.window.__EXB.flatMap(x => Object.values(x).filter(v => Array.isA
 // banka: [sorular, en az kaç soru, sınır]. Sınır bugünkü ölçümün biraz üstü; kırmızıysa sınır değil soru düzeltilir.
 const BANKALAR = {
   'deneme okuma': [parca, 500, 0.35],
-  'veri/is.js': [metinden('veri/is.js'), 40, 0.38],
+  'veri/is.js': [metinden('veri/is.js'), 40, 0.30],
   'veri/okuma.js': [metinden('veri/okuma.js'), 500, 0.30],
   'veri/konusma.js': [metinden('veri/konusma.js'), 1400, 0.33],
   'veri/gorevler.js': [metinden('veri/gorevler.js'), 550, 0.34],
