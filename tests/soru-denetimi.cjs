@@ -26,12 +26,12 @@ const parca = c.window.__EXB.flatMap(x => Object.values(x).filter(v => Array.isA
 const BANKALAR = {
   'deneme okuma': [parca, 500, 0.35],
   'veri/is.js': [metinden('veri/is.js'), 40, 0.38],
-  'veri/okuma.js': [metinden('veri/okuma.js'), 500, 0.38],
+  'veri/okuma.js': [metinden('veri/okuma.js'), 500, 0.37],
   'veri/konusma.js': [metinden('veri/konusma.js'), 1400, 0.40],
   'veri/gorevler.js': [metinden('veri/gorevler.js'), 550, 0.37],
-  'veri/dilbilgisi.js': [metinden('veri/dilbilgisi.js'), 900, 0.38],
-  'veri/beceri.js': [metinden('veri/beceri.js'), 170, 0.42],
-  'app.js': [metinden('app.js'), 80, 0.44],
+  'veri/dilbilgisi.js': [metinden('veri/dilbilgisi.js'), 900, 0.31],
+  'veri/beceri.js': [metinden('veri/beceri.js'), 170, 0.33],
+  'app.js': [metinden('app.js'), 80, 0.41],
 };
 for (const f of fs.readdirSync(path.join(__dirname, '..', 'veri')).filter(f => f.endsWith('.js')))
   assert(BANKALAR['veri/' + f] || metinden('veri/' + f).length < 10, `veri/${f}: ölçülmeyen soru bankası, BANKALAR listesine ekle`);
@@ -45,7 +45,7 @@ for (const [ad, [L, enAz, sinir]] of Object.entries(BANKALAR)) {
   // Bir yanlış öbürünü kapsıyorsa ("in a hotel" / "in a hotel near the harbour") ikisi birden elenir. Saatler ve sayılar ayrı değerdir.
   if (/^(veri\/okuma|veri\/konusma|app)\.js$/.test(ad)) for (const x of L) {
     const W = x.o.map(o => o.toLowerCase().replace(/[^a-z0-9' ]/g, '').split(' ').filter(w => w && !['a', 'an', 'the'].includes(w)));
-    W.forEach((A, i) => W.forEach((B, j) => assert(i === j || i === x.a || j === x.a || A.length < 2 || /\d|half|past/.test(x.o[i] + x.o[j]) || A.length >= B.length || B.length - A.length > 2 || !A.every(w => B.includes(w)),
+    W.forEach((A, i) => W.forEach((B, j) => assert(i === j || i === x.a || j === x.a || A.length < 2 || /\d|half|past/.test(x.o[i] + x.o[j]) || A.length >= B.length || !A.every(w => B.includes(w)),
       `${ad}: bir yanlış şık öbürünü kapsıyor: ${x.q} → ${x.o[i]} / ${x.o[j]}`)));
   }
 }
