@@ -19,3 +19,14 @@ const ornek = [
 const bozuk = ornek.filter(([k, c, b]) => ctx.checkAns(c, k)?.v !== b).map(([k, c, b, n]) => `${n}: "${c}" → ${ctx.checkAns(c, k)?.v} (beklenen ${b})`);
 if (bozuk.length) { console.error('Cevap denetimi örnekleri KIRMIZI:\n- ' + bozuk.join('\n- ')); process.exit(1); }
 console.log(`Cevap denetimi: ${ornek.length} örnek doğru hükmü aldı.`);
+
+// Yazma çalışması (judge): havuzdaki başka bir kelime yazım hatası sayılmaz (23 Aralık 2026: "week" için "weak" doğru sayılıyordu).
+{
+  const c2 = { words: [['week', 'hafta'], ['weak', 'zayıf'], ['book', 'kitap'], ['look', 'bakmak'], ['father', 'baba, ata'], ['feather', 'tüy'], ['beautiful', 'güzel']].map(([w, tr]) => ({ w, tr, p: 'noun' })), S: { alt: {} } };
+  vm.createContext(c2);
+  vm.runInContext([satir('const nz='), blok('function dist(a,b)'), 'let SOZL=null,SOZN=0;', blok('function sozluk(rev)'), satir('const baskaKelime='), blok('function judge(inp,c,rev)')].join('\n') + '\nglobalThis.judge = judge;', c2);
+  const o = [['weak', ['week', 'to week'], true, 'no'], ['look', ['book'], true, 'no'], ['feather', ['father'], true, 'no'], ['wek', ['week'], true, 'near'], ['beatiful', ['beautiful'], true, 'near'], ['week', ['week'], true, 'ok'], ['hafat', ['hafta'], false, 'near'], ['zayif', ['zayif'], false, 'ok']];
+  const b2 = o.filter(([i, c, r, b]) => c2.judge(i, c, r) !== b).map(([i, c, r, b]) => `${i} → ${c[0]}: ${c2.judge(i, c, r)} (beklenen ${b})`);
+  if (b2.length) { console.error('Yazma hükmü KIRMIZI:\n- ' + b2.join('\n- ')); process.exit(1); }
+  console.log(`Yazma hükmü: ${o.length} örnek doğru.`);
+}

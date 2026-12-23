@@ -3202,7 +3202,12 @@ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1]
 function cands(w,rev){const l=rev?[w.w]:w.tr.split(/[,;\/]/),out=new Set();
 l.forEach(x=>{const n=nz(x);if(!n)return;out.add(n);if(rev){out.add('to '+n)}else out.add(n.replace(/ (mak|mek)$/,''))});
 (S.alt[key(w)+(rev?'r':'t')]||[]).forEach(x=>out.add(x));return [...out]}
-function judge(inp,c){const n=nz(inp);if(!n)return null;if(c.includes(n))return 'ok';
+// Yazılan sözcük havuzdaki başka bir kelimeyse yazım hatası değildir: "week" için "weak" doğru sayılıyordu (23 Aralık 2026).
+let SOZL=null,SOZN=0;
+function sozluk(rev){if(!SOZL||SOZN!==words.length){SOZL={en:new Map(),tr:new Map()};SOZN=words.length;
+for(const w of words){const e=nz(w.w);if(e&&!SOZL.en.has(e))SOZL.en.set(e,w);w.tr.split(/[,;\/]/).forEach(x=>{const t=nz(x);if(t){if(!SOZL.tr.has(t))SOZL.tr.set(t,w);const k=t.replace(/ (mak|mek)$/,'');if(!SOZL.tr.has(k))SOZL.tr.set(k,w)}})}}return rev?SOZL.en:SOZL.tr}
+const baskaKelime=(inp,rev)=>sozluk(rev).get(nz(inp).replace(rev?/^to /:/^$/,''))||null;
+function judge(inp,c,rev){const n=nz(inp);if(!n)return null;if(c.includes(n))return 'ok';if(baskaKelime(inp,rev))return 'no';
 for(const x of c){const t=x.length<=3?0:x.length<=7?1:2;if(t&&dist(n,x)<=t)return 'near'}return 'no'}
 function typing(q){if(!q){const nw=nextWord();if(!nw)return finished();q={w:nw,rev:dirRev()};H.push(q);hi=H.length-1}
 const w=q.w,rev=q.rev,c=cands(w,rev),shown=rev?w.w:w.tr;soruBasla('yaz');
@@ -3212,9 +3217,9 @@ $('#main').innerHTML=`<div class="card">${bd(w)}${head}</div><input id="in" clas
 const inp=$('#in');inp.focus();let done=false,hl=0;const ans=rev?w.w:w.tr.split(/[,;\/]/)[0].trim(),nL=ans.replace(/\s/g,'').length;
 $('#hn').onclick=()=>{hl++;if(hl>=nL){$('#sa').click();return}let c=0;$('#hp').textContent=[...ans].map(ch=>ch===' '?'  ':(c++<hl?ch:'_')).join('');inp.focus()};
 $('#sa').onclick=()=>{if(done)return;done=true;inp.disabled=true;$('#chk').hidden=true;$('#hr').hidden=true;$('#hp').textContent='';award(w,0);sayA(w);$('#fb').innerHTML=`<p class="vd bad">Cevap: <b>${esc(shown)}</b></p><p class="ex">Bu kelime birkaç soru sonra tekrar gelecek.</p>${rv(w)}`};
-const check=()=>{if(done)return;const r=judge(inp.value,c);if(!r)return;done=true;inp.disabled=true;$('#chk').hidden=true;$('#hr').hidden=true;$('#hp').textContent='';
+const check=()=>{if(done)return;const r=judge(inp.value,c,rev);if(!r)return;done=true;inp.disabled=true;$('#chk').hidden=true;$('#hr').hidden=true;$('#hp').textContent='';
 if(r!=='no'){award(w,1);sayA(w);inp.classList.add(r==='ok'?'ok':'near');$('#fb').innerHTML=`<p class="vd good">${r==='ok'?'Doğru!':'Doğru sayıldı, küçük bir yazım farkı var.'}</p><p class="se">Tam yazım: ${esc(shown)}</p>${rv(w)}`}
-else{inp.classList.add('bad');sayA(w);pendF=()=>award(w,0);$('#fb').innerHTML=`<p class="vd bad">Yanlış. Kabul edilen cevap: <b>${esc(shown)}</b></p>${rv(w)}<button class="btn no" id="ov">Aslında doğruydu</button>`;
+else{const bk=baskaKelime(inp.value,rev);inp.classList.add('bad');sayA(w);pendF=()=>award(w,0);$('#fb').innerHTML=`<p class="vd bad">Yanlış. Kabul edilen cevap: <b>${esc(shown)}</b></p>${bk?`<p class="ex">Yazdığın <b>${esc(inp.value.trim())}</b> başka bir kelime: ${esc(rev?bk.tr:bk.w)}</p>`:''}${rv(w)}<button class="btn no" id="ov">Aslında doğruydu</button>`;
 $('#ov').onclick=()=>{pendF=null;const k=key(w)+(rev?'r':'t');(S.alt[k]=S.alt[k]||[]).push(nz(inp.value));award(w,1);$('#ov').hidden=true;$('#fb').insertAdjacentHTML('afterbegin','<p>Kaydedildi, bundan sonra doğru sayılır.</p>')}}};
 $('#chk').onclick=check;inp.onkeydown=e=>{if(e.key==='Enter')check()};wire(R(q.au?listen:typing));if(q.au)setTimeout(()=>say(w.w),300);else if(!rev)sayQ(w)}
 function add(){
