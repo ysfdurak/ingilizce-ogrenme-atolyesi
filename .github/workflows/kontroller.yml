@@ -33,6 +33,8 @@ jobs:
         run: node tools/exb-kontrol.mjs
       - name: Sınav şıkları bilmeden çözülemesin (kör çözücü)
         run: node tests/soru-denetimi.cjs
+      - name: İş ve alan soruları kaynağından aynı üretiliyor (elle düzeltme koruması)
+        run: python3 tests/uretim-denetimi.py
       - name: Kelime içeriği tutarlılığı (CEFR kiti, GH-027)
         run: node tools/cefr-ornek.mjs --kontrol
       - name: A1 çekirdek seti (cekirdek.js) ünitelerle uyumlu
