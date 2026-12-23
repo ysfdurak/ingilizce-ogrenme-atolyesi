@@ -1,5 +1,5 @@
 """Bugün akışı ve arayüz testi (Aralık 2026). Çalıştırma: python3 tests/akis_test.py [chrome-yolu]
-Plan Tekrar → Yeni → Uygula sırasında; Seviye özeti ve harita Üniteler sekmesinde; Keşfet'te taşınanlar yok;
+Plan Tekrar → Yeni → Cümle kur → Ünite → Uygula sırasında; Seviye özeti ve harita Üniteler sekmesinde; Keşfet'te taşınanlar yok;
 gizlenen bildirim telefonda alt menünün üstünde kalmıyor; seri haftada bir kez donduruluyor."""
 import functools, http.server, socketserver, sys, threading, os
 from playwright.sync_api import sync_playwright
@@ -22,7 +22,7 @@ with sync_playwright() as p:
     pg.evaluate("""()=>{const ws=words.filter(w=>w.l==='A1'&&!w.k).slice(0,12);ws.forEach(w=>S.sr[key(w)]={b:3,due:Date.now()-1,w:0,r:3});save()}""")
     pg.evaluate("go('home')"); pg.wait_for_timeout(600)
     sira=pg.evaluate("planSteps().map(x=>x.k)")
-    ok('plan sırası: tekrar, yeni, ünite, uygula', sira[:4]==['rv','kel','un','ug'], sira)
+    ok('plan sırası: tekrar, yeni, cümle kur, ünite, uygula', sira[:5]==['rv','kel','urt','un','ug'], sira)
     ok('plan başlığında tahmini süre', ' dk' in pg.inner_text('.plan .gbar'))
     for ekran in ['seviye','yolculuk']:
         pg.evaluate(f"go('{ekran}')"); pg.wait_for_timeout(500)
@@ -35,7 +35,7 @@ with sync_playwright() as p:
       S.streak=5;S.last=d(1);seriGuncelle();return [a,b2,S.streak]}""")
     ok('seri: bir gün kaçınca dondurma korur, aynı hafta ikinci kez korumaz', r[0]==6 and r[1]==1 and r[2]==6, r)
     r=pg.evaluate("""()=>{const u=UNITS.find(x=>x.l==='A1');const qs=unTestQs(u);const w=qs.filter(x=>/Kelimeyi seç/.test(x.lab||''));
-      return [qs.some(x=>x.q[0]==='gap'),w.every(x=>x.q[2].length>=4),qs.filter(x=>/hakkında/.test(x.lab||'')).every(x=>/^[A-Z]/.test(x.q[1])&&!/[ğüşıöç]/.test(x.q[1]))]}""")
+      return [qs.some(x=>x.q[0]==='gap'),w.every(x=>x.q[2].length>=4),qs.filter(x=>x.ses||/hakkında/.test(x.lab||'')).every(x=>/^[A-Z]/.test(x.q[1])&&!/[ğüşıöç]/.test(x.q[1]))]}""")
     ok('ünite testi: yazma sorusu var, kelime soruları 4 şıklı, anlama soruları İngilizce', all(r), r)
     r=pg.evaluate("""()=>{const a=words.filter(w=>w.l==='A1'&&!w.k);const ek=a.filter(wEk);S.f.t='';UWL=null;const h=nwHavuz(a);return [ek.length>500&&ek.length<900,h.every(w=>!wEk(w)),lvMods('A1').some(m=>m.k==='ek')]}""")
     ok('A1 çekirdek/ek: ek paketler ayrı, günlük ders önce çekirdek', all(r), r)

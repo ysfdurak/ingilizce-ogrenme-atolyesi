@@ -12,6 +12,7 @@
     idioms: ['Idioms', '835 idioms and proverbs, each with a short story so the meaning sticks.'],
     grammar: ['Grammar', '193 grammar topics from A1 to C2, explained in Turkish with exercises and level tests. The explanations compare English with Turkish structures.'],
     hatalar: ['Common mistakes', 'The errors Turkish speakers make most often (for example “I am agree”), with the reason and the fix.'],
+    uretim: ['Make a sentence', 'Each day you say or type your own sentence with two new words. On another day you see only the Turkish meaning and build the sentence again.'],
     konusma: ['Speaking', 'Functional language and speaking tasks: asking for help, disagreeing politely, giving opinions.'],
     strateji: ['Strategies', 'Reading and listening strategies: skimming, scanning, predicting.'],
     stories: ['Reading', '155 graded stories and reading passages with comprehension questions.'],

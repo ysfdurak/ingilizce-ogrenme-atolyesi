@@ -85,6 +85,17 @@
    ]
   },
   {
+   "ad": "Cümle kur",
+   "adimlar": [
+    {
+     "js": "() => { ['friend','age'].forEach(n => { const w = words.find(x => x.w === n && x.p === 'noun'); S.sr[key(w)] = {b: 1, due: Date.now() + 864e5, w: 0, r: 2} }); URX = null; go('uretim') }"
+    },
+    {
+     "bekle": 900
+    }
+   ]
+  },
+  {
    "ad": "Dilbilgisi",
    "adimlar": [
     {
