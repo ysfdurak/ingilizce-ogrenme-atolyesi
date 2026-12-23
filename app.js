@@ -54,7 +54,22 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const key=w=>w.w+'|'+w.p;
 const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
-const save=()=>{try{localStorage.setItem('kv1',JSON.stringify(S))}catch(e){}};
+/* Cihaz deposu dolu ya da kapalıyken çözülenler uyarısız kayboluyordu (24 Aralık 2026). Yazma başarısızsa kapatılana kadar
+   duran tek uyarı çıkar; sonraki kayıt başarılı olursa kendiliğinden kalkar. */
+let depoUyariKapandi = false;
+function depoUyar(sorun, metin) {
+  const v = document.getElementById('depoUyari');
+  if (!sorun) { if (v) v.remove(); return; }
+  if (v || depoUyariKapandi || !document.body) return;
+  const d = document.createElement('div'); d.id = 'depoUyari'; d.setAttribute('role', 'alert');
+  d.style.cssText = 'position:sticky;top:0;z-index:60;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 16px;background:#7a1f12;color:#fff;font-weight:600;font-size:15px;line-height:1.4';
+  const m = document.createElement('span'); m.textContent = metin;
+  const k = document.createElement('button'); k.type = 'button'; k.textContent = 'Anladım';
+  k.style.cssText = 'flex:none;min-height:44px;padding:0 14px;border:1px solid #fff;border-radius:10px;background:transparent;color:#fff;font:inherit;cursor:pointer';
+  k.onclick = () => { depoUyariKapandi = true; d.remove(); };
+  d.append(m, k); document.body.prepend(d);
+}
+const save=()=>{let tamam=true;try{localStorage.setItem('kv1',JSON.stringify(S))}catch(e){tamam=false}depoUyar(!tamam,'İlerlemen bu cihaza kaydedilemiyor: tarayıcının deposu dolu ya da kapalı. Sayfayı kapatırsan bu oturumda öğrendiklerin kaybolur. Tarayıcı ayarlarından yer aç ya da yedeğini indir.')};
 /* Tur 2 (19 Aralık 2026): aynı tarayıcıda iki sekme açıkken son kaydeden sekme öbüründe öğrenilen kelimeleri, XP'yi ve tekrar
    kartlarını siliyordu. Öbür sekmenin kaydı belleğe birleştirilir (yazılmaz; bu sekmenin sonraki kaydı birleşmiş hâli yazar).
    Hiçbir şey silinmez: bu sekmede olmayan alan alınır, sayılarda büyüğü, listelerde birleşim; tekrar kartında (sr) daha çok
