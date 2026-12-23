@@ -16,7 +16,7 @@ window.__okunan=[];Object.defineProperty(window,'speechSynthesis',{value:{cancel
 with sync_playwright() as p:
     b=p.chromium.launch(**({'executable_path':CHROME} if CHROME else {})); pg=b.new_page(viewport={'width':390,'height':844}); hatalar=[]; pg.on('pageerror',lambda e:hatalar.append(str(e)))
     pg.add_init_script(SAHTE)
-    pg.goto(URL+'?notour'); pg.wait_for_selector('#onquick'); pg.click('#onquick'); pg.wait_for_function("cur==='lesson'"); pg.evaluate("icerikYukle()")
+    pg.goto(URL+'?notour'); pg.wait_for_selector('#onquick'); pg.click('#onquick'); pg.wait_for_function("typeof cur!=='undefined'&&cur==='lesson'"); pg.evaluate("icerikYukle()")
     # --- plan süresi ---
     r=pg.evaluate("""()=>{S.lvl='A1';S.sr={};LS=null;go('home');const u=unCur('A1'),x=planSteps().find(s=>s.k==='un');const st=unSteps(u).filter(s=>s.core&&s.k!=='kel').flatMap(s=>s.items).slice(0,2);return [x.m,st.reduce((a,i)=>a+i.m,0)]}""")
     ok('ünite adımının süresi sıradaki iki adımın toplamı', r[0]==r[1] and r[0]>8, r)
