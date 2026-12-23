@@ -12,7 +12,7 @@ assert(S.length >= 900, 'yalnız ' + S.length + ' soru bulundu, denetim geçersi
 const r = olc(S);
 console.log(yaz('Sınav bankası', r));
 assert(r.enUzun <= 0.30 && r.enKisa <= 0.30, 'doğru şık boyundan anlaşılıyor');
-assert(r.kor <= 0.40, 'şıklar cevabı ele veriyor; en kolaylar: ' + r.eleVerenler.slice(0, 15).map(x => x.id).join(', '));
+assert(r.kor <= 0.33, 'şıklar cevabı ele veriyor; en kolaylar: ' + r.eleVerenler.slice(0, 15).map(x => x.id).join(', '));
 for (const x of S) assert.equal(new Set(x.o).size, 5, x.id + ': yinelenen şık');
 // Öbür bankalar da aynı ölçüyle (23 Aralık 2026). İlk denetim yalnız exb.js'in ana sorularına bakıyordu; ölçülmeyen
 // altı bankada doğru şık soruların yarısından çoğunda en uzundu. Sorular dosya metninden okunur: [şıklar], doğru sırası.
@@ -24,11 +24,11 @@ const parca = c.window.__EXB.flatMap(x => Object.values(x).filter(v => Array.isA
   .filter(s => Array.isArray(s.o) && Number.isInteger(s.a)).map(s => ({ id: String(s.q).slice(0, 50), q: String(s.q), o: s.o, a: s.a }));
 // banka: [sorular, en az kaç soru, sınır]. Sınır bugünkü ölçümün biraz üstü; kırmızıysa sınır değil soru düzeltilir.
 const BANKALAR = {
-  'deneme okuma': [parca, 500, 0.41],
-  'veri/is.js': [metinden('veri/is.js'), 40, 0.47],
-  'veri/okuma.js': [metinden('veri/okuma.js'), 500, 0.50],
-  'veri/konusma.js': [metinden('veri/konusma.js'), 1400, 0.47],
-  'veri/gorevler.js': [metinden('veri/gorevler.js'), 550, 0.40],
+  'deneme okuma': [parca, 500, 0.35],
+  'veri/is.js': [metinden('veri/is.js'), 40, 0.38],
+  'veri/okuma.js': [metinden('veri/okuma.js'), 500, 0.38],
+  'veri/konusma.js': [metinden('veri/konusma.js'), 1400, 0.40],
+  'veri/gorevler.js': [metinden('veri/gorevler.js'), 550, 0.37],
   'veri/dilbilgisi.js': [metinden('veri/dilbilgisi.js'), 900, 0.38],
   'veri/beceri.js': [metinden('veri/beceri.js'), 170, 0.42],
   'app.js': [metinden('app.js'), 80, 0.44],

@@ -182,7 +182,7 @@ TRE = [
   ["Urbanisation has not only accelerated migration from rural areas but also led to fundamental changes in family structure.",
    "Urbanisation has not only slowed down migration from rural areas but also led to fundamental changes in family structure.",
    "Urbanisation has not only slowed down migration from rural areas but also led to temporary changes in family structure.",
-   "Urbanisation has not only slowed down migration from rural areas but also led to fundamental changes in family structure.",
+   "Urbanisation has not only accelerated migration from rural areas but also led to temporary changes in family structure.",
    "Urbanisation has not only accelerated migration from other countries but also led to fundamental changes in family structure."], 0,
   "'-makla kalmamış, … da' = not only … but also."),
  ('sosyal', "Anketi yanıtlayanların yarısından fazlası, yerel yönetimlere güvenmediklerini belirtti.",
