@@ -70,7 +70,7 @@ with sync_playwright() as p:
     pg.fill('#rli','I have a reservation'); pg.click('#rlg'); ok('ipucuyla geçilen adım ilk deneme sayılmaz, sonraki adımda ipucu kapalı', pg.evaluate("RX.i===1&&RX.ok===0") and pg.locator('#rlh').count()==1)
     # --- ünite testi dinleme ---
     r=pg.evaluate("""()=>UNITS.map(u=>{const q=unLQ(u),us=unByL(u.l),il=new Set(us.filter(x=>x.n>u.n).flatMap(x=>x.ls));return [q.length,q.every(x=>!il.has(x.ses))]})"""); ok('her ünitede dinleme sorusu var, ileriki ünitenin metni kullanılmaz', all(x[0]>=1 and x[1] for x in r), [i for i,x in enumerate(r) if not(x[0]>=1 and x[1])])
-    ok('bütün ünitelerde testte en az bir sesli soru', pg.evaluate("UNITS.every(u=>unTestQs(u).some(x=>x.ses))"))
+    ok('bütün ünitelerde testte en az bir sesli soru (15 kez)', pg.evaluate("Array.from({length:15}).every(()=>UNITS.every(u=>{const L=unTestQs(u);return L.length<=20&&L.some(x=>x.ses)}))"))
     ac="()=>{const u=UNITS[0];UX={id:u.id,test:1};UTQ={i:0,ok:0,res:null,wr:[],qs:unLQ(u).concat(unTestQs(u).filter(x=>!x.ses).slice(0,2))};go('unite')}"
     pg.evaluate(ac); pg.wait_for_selector('#lplay'); ok('şıklar dinlemeden kapalı', pg.locator('#m3card .opt:not([disabled])').count()==0)
     pg.evaluate("window.__okunan=[]"); pg.click('#lplay'); pg.wait_for_timeout(600)
