@@ -42,5 +42,11 @@ for (const [ad, [L, enAz, sinir]] of Object.entries(BANKALAR)) {
   assert(b.enUzun <= 0.41, `${ad}: doğru şık boyundan anlaşılıyor`);
   assert(b.kor <= sinir, `${ad}: şıklar cevabı ele veriyor; en kolaylar: ` + b.eleVerenler.slice(0, 12).map(x => x.id).join(' | '));
   for (const x of L) assert.equal(new Set(x.o).size, x.o.length, `${ad}: yinelenen şık: ${x.q}`);
+  // Bir yanlış öbürünü kapsıyorsa ("in a hotel" / "in a hotel near the harbour") ikisi birden elenir. Saatler ve sayılar ayrı değerdir.
+  if (/^(veri\/okuma|veri\/konusma|app)\.js$/.test(ad)) for (const x of L) {
+    const W = x.o.map(o => o.toLowerCase().replace(/[^a-z0-9' ]/g, '').split(' ').filter(w => w && !['a', 'an', 'the'].includes(w)));
+    W.forEach((A, i) => W.forEach((B, j) => assert(i === j || i === x.a || j === x.a || A.length < 2 || /\d|half|past/.test(x.o[i] + x.o[j]) || A.length >= B.length || B.length - A.length > 2 || !A.every(w => B.includes(w)),
+      `${ad}: bir yanlış şık öbürünü kapsıyor: ${x.q} → ${x.o[i]} / ${x.o[j]}`)));
+  }
 }
 console.log('PASS: sorular biçiminden çözülemiyor.');
