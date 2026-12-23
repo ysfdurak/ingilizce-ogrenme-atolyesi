@@ -1,6 +1,7 @@
 // İmza sözcükler: yalnız yanlış şıklarda (ya da yalnız doğrularda) toplanan sözcükleri ve onlardan kurulu soruları listeler.
 // Kör çözücü "kaç" der, bu dosya "neden" der. Yanlışlar metnin ayrıntısı yerine "too…, new, money, shop" gibi genel
 // sözcüklerle doldurulunca okuyan kişi metne bakmadan eler. Kullanım: const { imza, yazImza } = require('./imza.cjs').
+// Kaynak: ysfdurak.com/sablonlar/soru-denetimi/imza.cjs (kopyaları elle değiştirme).
 'use strict';
 const kok = s => [...new Set(String(s).toLocaleLowerCase('tr').match(/[\p{L}\d']{2,}/gu) || [])];
 function imza(liste, esik = 2.5) {
