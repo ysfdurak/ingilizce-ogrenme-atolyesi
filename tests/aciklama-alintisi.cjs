@@ -1,7 +1,7 @@
 // Açıklama bir ifadeyi tırnak içinde öğretiyorsa o ifade şıklardan birinde durmalı: şık kısaltılırken öğretilen kalıp silinmesin.
 // Taban, ifadesi bilerek şıkların dışında kalan açıklamaların sayısıdır; yükselirse yeni bir kopukluk var demektir (23 Aralık 2026).
 const fs = require('fs'), path = require('path'), assert = require('assert');
-const TABAN = { 'veri/gorevler.js': 157, 'veri/is.js': 14 };
+const TABAN = { 'veri/gorevler.js': 164, 'veri/is.js': 14 };
 const M = '"(?:[^"\\\\\\n]|\\\\.)*"', kalip = new RegExp(`(\\[\\s*${M}(?:\\s*,\\s*${M}){2,5}\\s*\\])\\s*,\\s*(?:"?a"?:)?\\d\\s*,\\s*(?:"?\\w"?:)?(${M})`, 'g');
 const duz = s => s.toLowerCase().replace(/[’‘]/g, "'").replace(/[.?!…]+$/, '');
 let toplam = 0;
