@@ -7,7 +7,7 @@
 // Kapsam: YDS sözlüğünde sıklığı en yüksek (fr = 3) ve tek kelimelik girişler; ilk adımda SAYI kadarı.
 // İçeriği zayıf binlerce sayfa açmamak için bilerek sınırlı. Sayıyı artırmak için SAYI'yı değiştir.
 //
-// Veri: veri/yds.js içindeki YDSW (YDS sözlüğü) ve app.js içindeki KWX (genel sözlük). Betik tekrar çalıştırılabilir:
+// Veri: veri/yds.js içindeki YDSW (YDS sözlüğü) ve veri/kelime.js içindeki KWX (genel sözlük). Betik tekrar çalıştırılabilir:
 //   node tools/yds-kelime-sayfalari.mjs            -> sayfaları, harf sayfalarındaki bağlantıları ve sitemap'i yazar
 //   node tools/yds-kelime-sayfalari.mjs --kontrol  -> hiçbir şey yazmaz; güncel değilse hata verir (CI)
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync } from 'node:fs';
@@ -17,8 +17,8 @@ const KONTROL = process.argv.includes('--kontrol');
 const SITE = 'https://ingilizce-atolyesi.ysfdurak.com';
 const KOK = 'yds-kelimeleri';
 
-// YDSW veri/yds.js'te (tembel yüklenir), KWX app.js'te.
-const KAYNAK = { YDSW: readFileSync('veri/yds.js', 'utf8'), KWX: readFileSync('app.js', 'utf8') };
+// YDSW veri/yds.js'te (tembel yüklenir), KWX veri/kelime.js'te.
+const KAYNAK = { YDSW: readFileSync('veri/yds.js', 'utf8'), KWX: readFileSync('veri/kelime.js', 'utf8') };
 function dizi(ad) {
   const src = KAYNAK[ad];
   const i = src.indexOf(ad + '=['); if (i < 0) throw new Error(ad + ' bulunamadı');

@@ -95,7 +95,7 @@ Google Trends (Türkiye) ve Search Console'a göre seçildi: "yds puan hesaplama
 
 Ölçüm olayları: `islem:pdf_indir`, `islem:yazdir`, `donus:goster`, `donus:tikla`; kelime sayfaları `web-yds-kelime` türüyle sayılır.
 
-**Bilinçli olarak yapılmayanlar:** (1) Günlük bildirim: sunucu (abonelik kaydı, VAPID anahtarı, zamanlayıcı) gerektirir; VPS'te ortak ölçüm servisinin yanına kurulmalı. (2) `app.js` bölme: ölçümde 4 kat yavaş işlemcide bile açılış ~0,9 sn, asıl maliyet ilk ziyaretteki ~3,2 MB (gzip) indirme. Aramadan gelenler statik sayfalara düştüğü ve bu sayfalar `app.js` yüklemediği için öncelik düşük; ekran verilerini (GU, STX, DLG, IDD, WRT…) ihtiyaçta yüklemek ayrı ve testli bir iş.
+**Bilinçli olarak yapılmayanlar:** (1) Günlük bildirim: sunucu (abonelik kaydı, VAPID anahtarı, zamanlayıcı) gerektirir; VPS'te ortak ölçüm servisinin yanına kurulmalı. (2) `app.js`'i modüllere bölme (kelime verisi 24 Aralık 2026'da `veri/kelime.js`'e ayrıldı, kod tek dosyada kaldı): ölçümde 4 kat yavaş işlemcide bile açılış ~0,9 sn, asıl maliyet ilk ziyaretteki ~3,2 MB (gzip) indirme. Aramadan gelenler statik sayfalara düştüğü ve bu sayfalar `app.js` yüklemediği için öncelik düşük; ekran verilerini (GU, STX, DLG, IDD, WRT…) ihtiyaçta yüklemek ayrı ve testli bir iş.
 
 ## Arama görünümü ve uygulama olarak kurma (4 Aralık 2026)
 
@@ -115,7 +115,7 @@ Google Trends (Türkiye) ve Search Console'a göre seçildi: "yds puan hesaplama
 
 Yusuf Durak ürün kapsamını, seviye bazlı öğrenme akışını ve sınav hazırlığı bölümünü belirledi. Kod ve öğrenme içeriği yapay zekâ desteğiyle geliştirildi.
 
-HTML, CSS ve JavaScript ile hazırlanan statik uygulama derleme gerektirmez. Çalışma akışı `app.js` dosyasında, tanıtım `tanitim/` altında, statik içerik sayfaları `dilbilgisi/` ve `yds-kelimeleri/` altında bulunur. Service worker ve web manifesti PWA desteğini sağlar.
+HTML, CSS ve JavaScript ile hazırlanan statik uygulama derleme gerektirmez. Çalışma akışı `app.js`, kelime verisi `veri/kelime.js` dosyasında (değişince `node tools/kelime-surum.mjs --yaz` ve `node tools/csp-ozet.mjs --yaz`), tanıtım `tanitim/` altında, statik içerik sayfaları `dilbilgisi/` ve `yds-kelimeleri/` altında bulunur. Service worker ve web manifesti PWA desteğini sağlar.
 
 ## English
 

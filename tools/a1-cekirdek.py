@@ -6,7 +6,7 @@ Saf sıklık kullanılmaz: carrot, waiter, cloudy gibi gündelik somut kelimeler
 import re, json, subprocess, sys, os
 KOK=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ESIK=5.5  # Zipf 5,5 ≈ milyon kelimede 300+ geçiş: and, because, between, change gibi işlev ve temel kelimeler
-src=open(os.path.join(KOK,'app.js'),encoding='utf-8').read()
+src=''.join(open(os.path.join(KOK,f),encoding='utf-8').read() for f in ('veri/kelime.js','app.js'))  # kelimeler + üniteler
 rows=re.findall(r'\["([^"]+)","([a-z ]+)","[^"]*","[^"]*","[^"]*","[^"]*","(A1|A2|B1|B2|C1|C2)","([^"]*)"',src)
 a1=[(w,p) for w,p,l,t in rows if l=='A1']
 U=json.loads(re.search(r'const UNITS=(\[.*?\]);\n',src,re.S).group(1))

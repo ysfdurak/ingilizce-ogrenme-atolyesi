@@ -20,7 +20,7 @@ const sw = readFileSync('sw.js', 'utf8');
 const list = sw.match(/const\s+(?:CORE|FILES|core)\s*=\s*\[([\s\S]*?)\]/);
 if (!list) { console.error('sw.js içinde önbellek listesi (CORE/FILES) bulunamadı.'); process.exit(1); }
 const files = new Set([...list[1].matchAll(/['"]([^'"]+)['"]/g)].map(m => {
-  let f = m[1].replace(/^\.\//, '').replace(/^\//, '');
+  let f = m[1].replace(/\?.*$/, '').replace(/^\.\//, '').replace(/^\//, '');
   if (f === '' || f.endsWith('/')) f += 'index.html';
   return f;
 }));

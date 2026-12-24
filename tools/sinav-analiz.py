@@ -418,7 +418,7 @@ def main():
 
 
 def sozluk():
-    s = open(os.path.join(KOK, 'app.js'), encoding='utf-8').read(); D = {}
+    s = open(os.path.join(KOK, 'veri/kelime.js'), encoding='utf-8').read(); D = {}
     for ad in ('BASE', 'PACK'):
         i = s.find(ad + '=['); i = s.find('[', i)
         try:
