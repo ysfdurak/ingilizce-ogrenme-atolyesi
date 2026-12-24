@@ -67,3 +67,15 @@ console.log(`Cevap denetimi: ${ornek.length} örnek doğru hükmü aldı.`);
   if (b3.length) { console.error('Dilbilgisi çevirisi KIRMIZI:\n- ' + b3.join('\n- ')); process.exit(1); }
   console.log(`Dilbilgisi çevirisi: ${o.length} örnek ve ileti doğru.`);
 }
+
+// Cihaz deposu işlem kapanırken dolarsa yalnız "abort" gelir; dinlenmezse kitap yükleme sonsuza dek bekler (24 Aralık 2026).
+{
+  const { readFileSync } = await import('node:fs');
+  const kod = readFileSync(new URL('../app.js', import.meta.url), 'utf8').match(/const IDB=\{[\s\S]*?t\.onabort=\(\)=>res\(\)\}\)\}\};|const IDB=\{[\s\S]*?\n(?=let PJ=)/)[0];
+  const t = { objectStore: () => ({ put() {} }), error: new Error('QuotaExceededError') };
+  const IDB = new Function(`${kod}; return IDB;`)(); IDB.db = { transaction: () => t };
+  setTimeout(() => t.onabort?.(), 5);
+  const sonuc = await Promise.race([IDB.set('a', 1).then(() => 'tamam', () => 'red'), new Promise((ok) => setTimeout(() => ok('asılı'), 300))]);
+  if (sonuc !== 'red') { console.error(`HATA depo dolunca kitap kaydı: ${sonuc}`); process.exit(1); }
+  console.log('Depo dolunca kitap kaydı hata verir, asılı kalmaz.');
+}

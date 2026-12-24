@@ -455,8 +455,8 @@ let CKAH=null;document.addEventListener('click',e=>{const b=e.target.closest&&e.
 const OA={};
 const IDB={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);try{const r=indexedDB.open('kelime-kitap',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
 async get(k){const db=await this.open();return new Promise((res,rej)=>{const q=db.transaction('f').objectStore('f').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
-async set(k,v){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('f','readwrite');t.objectStore('f').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})},
-async del(k){const db=await this.open();return new Promise(res=>{const t=db.transaction('f','readwrite');t.objectStore('f').delete(k);t.oncomplete=()=>res();t.onerror=()=>res()})}};
+async set(k,v){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('f','readwrite');t.objectStore('f').put(v,k);t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error||new Error('depo'))})},
+async del(k){const db=await this.open();return new Promise(res=>{const t=db.transaction('f','readwrite');t.objectStore('f').delete(k);t.oncomplete=()=>res();t.onerror=t.onabort=()=>res()})}};
 let PJ=null,BKS={},BOOKS=null,PDFD=null,BKB=null,BKC=null,BKCU=false,BADD=null;
 // pdf.js depodan gelir (vendor/pdfjs, 4.10.38 legacy): CDN'e ve bütünlüğü denetlenmeyen dış koda bağlı değil.
 // 3.11.174'te kötü niyetli PDF sayfada kod çalıştırabiliyordu (CVE-2024-4367); ayrıca getDocument'e isEvalSupported:false verilir.
