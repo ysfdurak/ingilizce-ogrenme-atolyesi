@@ -58,7 +58,7 @@ Kullanıcı gözüyle incelemede iki kök sorun bulundu: tekrar üç ayrı kural
 flowchart LR
   T[Tarayıcı] -->|ilk açılış| CF[Cloudflare Workers<br/>statik dosyalar]
   CF --> IDX[index.html<br/>hazır ilk ekran]
-  IDX -->|ilk boyamadan sonra| JS[config.js · ts-fsrs · tekrar.js · cekirdek.js · app.js]
+  IDX -->|ilk boyamadan sonra| JS[config.js · ts-fsrs · tekrar.js · cekirdek.js · veri/kelime.js · app.js]
   JS -->|ilk etkileşimde| VERI[veri/*.js<br/>dilbilgisi, okuma, konuşma…]
   JS -->|sınav ekranında| EXB[exb.js soru bankası]
   JS -->|gerekince| YDS[veri/yds.js sözlük]
@@ -331,6 +331,8 @@ Dilbilgisi çevirisi: 14 örnek ve ileti doğru.
 | Yeni hikâye / dinleme | `veri/okuma.js` STORIES, `veri/konusma.js` LSD (kimlik tekil) | `tests/icerik_yazma_test.py` |
 | Soru bankası değişti | `exb.js` → `python3 tools/sinav-analiz.py` | `--kontrol` ve `tests/sinav_konusma_test.py` |
 | Yeni rol oyunu / iş modülü | `tools/icerik/is_icerik.py` → `python3 tools/icerik/uret.py is` | `tests/sinav_konusma_test.py` |
+| Kelime ekleme, düzeltme (genel sözlük) | `veri/kelime.js` (BASE, PACK, KWX, KWP) | `node tools/kelime-surum.mjs --yaz`, `node tools/csp-ozet.mjs --yaz` |
+| Keşfet'te seviyeye göre öne çıkan alanlar | `app.js` `KESFET` | `tests/kesfet_test.py` |
 | Çeviride kabul edilen cevap | `veri/dilbilgisi.js` sorunun üçüncü alanı; sayı kuralı `app.js` `grSayi()` | `node tools/cevap-kontrol.mjs` |
 | Günlük cümle sayısı | `app.js` `urtHedef()` | `tests/uretim_test.py` |
 | Konuşma görevinin alt sınırı | `app.js` `nxEnAz()` | `tests/uretim_test.py` |
@@ -369,7 +371,7 @@ Hepsi CI'da (`kontroller.yml`) her PR'da koşar. Chrome testleri Playwright ile 
 | 390 px bildirim | kaybolunca görünmez | düzeltildi (önce alt menüyü örtüyordu) | ✓ |
 
 ### 7a. Ölçülmüş sayılar
-- `app.js` gzip ≈ 742 KB (24 Aralık 2026). İçerik `veri/` altında ≈ 7,7 MB (sıkıştırmasız), ilk etkileşimde iner.
+- `app.js` gzip ≈ 267 KB, `veri/kelime.js` ≈ 468 KB (24 Aralık 2026; ayrılmadan önce tek dosya 735 KB). İlk ziyarette toplam aynıdır; sonraki kod sürümünde yalnız 267 KB iner. İçerik `veri/` altında ≈ 7,7 MB (sıkıştırmasız), ilk etkileşimde iner.
 - Yük: statik site; istemci performansı haftalık ortak iş akışında ölçülür [doğrulanacak: son ölçüm değeri ysfdurak.com `araclar/istemci` raporundan alınmalı].
 - Geri dönüş oranı: `donus:7gun` / `donus:ilk` [doğrulanacak: ilk değer 2 hafta sonra].
 
@@ -465,6 +467,7 @@ Tek tekrar motoru; otomatik not; tekrar borcu; A1 çekirdek; neden bildirim yok.
 ## 14. Değişiklik günlüğü
 | Tarih | Değişiklik |
 |---|---|
+| 2026-12-24 | Keşfet'te seviyeye uygun altı alan üstte, kalan 18'i "Tümü" altında; bu seviyede biten alan yerini sıradakine bırakır, arama hepsinde arar (ING-05). Kelime verisi `veri/kelime.js`'e ayrıldı: adresinde içeriğinin parmak izi var, içerik değişmedikçe yeniden inmez (ING-06). |
 | 2026-12-24 | Çeviri cevabı (5.14): rakam ve yazıyla sayı eşit, kabul edilen biçimler gösterilir, "Yanlış" yerine "Listemizdeki cevapla aynı değil" (ING-02); `ı`/`İ` harfi hatayı görünmez yapmaz (ING-04). |
 | 2026-12-23 | Üretim ve kanıt (5.13): günlük "Cümle kur" adımı, kanıtla biten konuşma görevi, ipucusu kapalı rol oyunu ve sıkı kalıplar, sesli ünite testi, plan süresi gerçek adımlardan. |
 | 2026-12-22 | Ortak arayüz parçası bağlandı: odaktaki sayı alanı fare tekerleğiyle değişmez. |

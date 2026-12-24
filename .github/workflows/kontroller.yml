@@ -27,6 +27,8 @@ jobs:
         run: for f in *.js tools/*.mjs; do node --check "$f"; done
       - name: FSRS-6 tekrar katmanı (örneklem)
         run: node tools/fsrs-kontrol.mjs
+      - name: Kelime verisi app.js'ten ayrı, parmak izi güncel (ING-06)
+        run: node tools/kelime-surum.mjs
       - name: Açık uçlu cevap denetimi örnekleri (tur 2, 19 Aralık 2026)
         run: node tools/cevap-kontrol.mjs
       - name: Sınav soru bankası (exb.js) ile EXFULL uyumu
@@ -64,6 +66,8 @@ jobs:
         run: python3 tests/bos_sinav_test.py "$(which google-chrome)"
       - name: Dolu tarayıcı deposunda uyarı (24 Aralık 2026)
         run: python3 tests/dolu_depo_test.py "$(which google-chrome)"
+      - name: Keşfet'te seviyeye uygun altı alan, sözlük ikinci açılışta inmez (ING-05, ING-06)
+        run: python3 tests/kesfet_test.py "$(which google-chrome)"
       - name: Tek tekrar motoru (göç, karışık oturum, ders içi sınama, yanlış defteri)
         run: python3 tests/tekrar_motoru_test.py "$(which google-chrome)"
       - name: Bugün akışı, Üniteler sekmeleri, seri, ünite testi, A1 çekirdek (Chrome)

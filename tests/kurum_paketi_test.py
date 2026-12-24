@@ -9,12 +9,12 @@ z=os.path.join(tempfile.mkdtemp(),'paket.zip')
 r=subprocess.run(['bash',os.path.join(REPO,'kurulum/paketle.sh'),z],capture_output=True,text=True)
 ok('paketle.sh çalışır',r.returncode==0,r.stderr)
 ad=set(zipfile.ZipFile(z).namelist()) if os.path.exists(z) else set()
-gerek=['index.html','sw.js','app.js','manifest.webmanifest','veri/beceri.js','vendor/ts-fsrs/ts-fsrs.umd.js','kurulum/nginx.conf','kurulum/web.config','LICENSE.md']
+gerek=['index.html','sw.js','app.js','veri/kelime.js','manifest.webmanifest','veri/beceri.js','vendor/ts-fsrs/ts-fsrs.umd.js','kurulum/nginx.conf','kurulum/web.config','LICENSE.md']
 ok('uygulama dosyaları pakette',all(g in ad for g in gerek),[g for g in gerek if g not in ad])
 ok('testler, araçlar, belgeler, .git pakette yok',not any(re.match(r'^(tests|tools|docs|\.git|\.github)/',n) for n in ad))
 sw=open(os.path.join(REPO,'sw.js'),encoding='utf-8').read()
 core=re.search(r"CORE=\[(.*?)\]",sw).group(1)
-eksik=[c for c in re.findall(r"'([^']+)'",core) if c!='./' and c not in ad]
+eksik=[c for c in re.findall(r"'([^']+)'",core) if c!='./' and c.split('?')[0] not in ad]  # adresteki ?v= parmak izi dosya adı değildir
 ok('service worker çekirdek dosyalarının hepsi pakette',not eksik,eksik)
 h=open(os.path.join(REPO,'_headers'),encoding='utf-8').read()
 csp=re.search(r'Content-Security-Policy: (.*)',h).group(1).replace(' https://olcum.ysfdurak.com','')

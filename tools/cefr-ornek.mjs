@@ -1,5 +1,5 @@
 // CEFR seviye ve içerik doğruluğu için uzman inceleme kiti (denetim GH-027).
-// app.js içindeki kelime kayıtlarını ([kelime, tür, tanım, Türkçe, örnek, örnek Türkçe, seviye, tema]) okur:
+// veri/kelime.js içindeki kelime kayıtlarını ([kelime, tür, tanım, Türkçe, örnek, örnek Türkçe, seviye, tema]) okur:
 //  1) Otomatik tutarlılık: örnek cümle kelimeyi içeriyor mu; örnek uzunluğu seviyeyle artıyor mu; boş alan var mı.
 //  2) Tohumlu örneklem: her seviyeden N kelime CSV'ye yazılır (docs/cefr-inceleme.csv); dil uzmanı "uzman seviyesi"
 //     ve "not" sütununu doldurur, sonuç docs/CEFR_INCELEME.md'deki kabul ölçütüyle değerlendirilir.
@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const arg = (ad, v) => { const i = process.argv.indexOf(ad); return i > 0 ? process.argv[i + 1] : v; };
 const N = Number(arg('--n', 25)), TOHUM = Number(arg('--tohum', 7)), SADECE_KONTROL = process.argv.includes('--kontrol');
 const LV = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-const src = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+const src = readFileSync(new URL('../veri/kelime.js', import.meta.url), 'utf8');
 const re = /\["((?:[^"\\]|\\.)*)","((?:[^"\\]|\\.)*)","((?:[^"\\]|\\.)*)","((?:[^"\\]|\\.)*)","((?:[^"\\]|\\.)*)","((?:[^"\\]|\\.)*)","(A1|A2|B1|B2|C1|C2)","((?:[^"\\]|\\.)*)"\]/g;
 const kayit = [];
 for (const m of src.matchAll(re)) kayit.push({ kelime: m[1], tur: m[2], tanim: m[3], tr: m[4], ornek: m[5], ornekTr: m[6], seviye: m[7], tema: m[8] });
