@@ -292,6 +292,32 @@ Yeni kelime için: tanıtım → (araya bir başka kelimenin sorusu) → çoktan
 
 **Burada bir test daha yapalım:** Telefonda gerçek mikrofonla üç cümle söyle; tanınan metin yanlışsa düzeltmenin zor olup olmadığına bak.
 
+### 5.14 Çeviri sorusunda doğru cevap (24 Aralık 2026)
+
+**Neden var:** "Film saat onda bitti." sorusuna "The film ended at 10." yazan öğrenciye "✗ Yanlış" deniyordu. Uygulama cevabı bir kabul listesiyle karşılaştırır; listede yalnız "ten" vardı. Denetimde bilerek denenen 10 doğru çevirinin 10'u da yanlış çıktı.
+
+**Kavram:** Liste bütün doğru cevapları içeremez. Depoda barkodu sistemde tanımlı olmayan ürün "yanlış ürün" değil, "tanımsız ürün"dür. Mesaj da bunu söylemeli.
+
+**İçeride ne oluyor:**
+- `grCheck(cevap, kabuller, soru, tür)` iki tarafı da sadeleştirir (`grN`: küçük harf, noktalama, `I'm` → `I am`) ve karşılaştırır.
+- `grSayi()` yazıyla sayıyı rakama çevirir: `twenty-five` → `25`, `a hundred` → `100`, `1,250` → `1250`. Asıl hâl de listede kalır; böylece yazım hatası denetimi eskisi gibi çalışır.
+- `qFb()` çeviride "Listemizdeki cevapla aynı değil" der ve kabul edilen biçimlerin hepsini gösterir.
+- Türkçe klavyedeki `ı` ve `İ` harfi `i` sayılır (`fılm`, `TİCKET`). Aynı eksik açık uçlu cevap denetiminde (`nzE`) de vardı, orada da düzeldi.
+
+**Karar ve sonucu:** Sayı eşitliği yalnız çeviri sorusunda geçerli. Boşluk doldurmada sorulan şey sayının yazılışı olabilir: `fifteen` beklenirken `15` doğru sayılmaz. Uzun rakamda bir hane farkı da "küçük yazım hatası" değildir: `20000` yerine `25000` yanlıştır.
+
+**Bedeli:** Listede olmayan doğru çeviri hâlâ tekrar kuyruğuna düşer. Kelime çalışmasındaki "Aslında doğruydu" düğmesi burada yok; eklenip eklenmeyeceği açık karar.
+
+**Kendin dene:**
+```
+$ node tools/cevap-kontrol.mjs
+Cevap denetimi: 6 örnek doğru hükmü aldı.
+Yazma hükmü: 8 örnek doğru.
+Dilbilgisi çevirisi: 14 örnek ve ileti doğru.
+```
+
+<details><summary>Neden kabul listesini büyütmek yerine iletiyi değiştirdik?</summary>İkisi birbirinin yerine geçmez. Liste büyüse de hep eksik kalır; ileti, eksik kaldığında öğrenciyi yanıltmamalı.</details>
+
 ### 5a. "Şunu değiştirmek istersem"
 
 | Değişiklik | Dokunulacak yer | Sonra |
@@ -305,6 +331,7 @@ Yeni kelime için: tanıtım → (araya bir başka kelimenin sorusu) → çoktan
 | Yeni hikâye / dinleme | `veri/okuma.js` STORIES, `veri/konusma.js` LSD (kimlik tekil) | `tests/icerik_yazma_test.py` |
 | Soru bankası değişti | `exb.js` → `python3 tools/sinav-analiz.py` | `--kontrol` ve `tests/sinav_konusma_test.py` |
 | Yeni rol oyunu / iş modülü | `tools/icerik/is_icerik.py` → `python3 tools/icerik/uret.py is` | `tests/sinav_konusma_test.py` |
+| Çeviride kabul edilen cevap | `veri/dilbilgisi.js` sorunun üçüncü alanı; sayı kuralı `app.js` `grSayi()` | `node tools/cevap-kontrol.mjs` |
 | Günlük cümle sayısı | `app.js` `urtHedef()` | `tests/uretim_test.py` |
 | Konuşma görevinin alt sınırı | `app.js` `nxEnAz()` | `tests/uretim_test.py` |
 | Yeni dinleme metni | `veri/konusma.js` LSD → `python3 tools/dogal-ses.py <model>` | `--kontrol` |
@@ -321,6 +348,7 @@ Sunucu yok. `main` dalına her birleştirmede Cloudflare Workers derler ve yayı
 | Kontrol | Ne doğrular | Komut |
 |---|---|---|
 | FSRS katmanı | not kuralı, aralık sırası Hard < Good < Easy, eski kutu göçü | `node tools/fsrs-kontrol.mjs` |
+| Cevap hükmü | açık uçlu cevap, yazma ve çeviri: rakam/yazı eşitliği, `ı` harfi, ileti metni | `node tools/cevap-kontrol.mjs` |
 | Tek tekrar motoru | göç, karışık oturum, ders içi sınama, tekrar borcu, deneme yanlışı | `python3 tests/tekrar_motoru_test.py` |
 | Bugün akışı | plan sırası, Üniteler sekmeleri, bildirim gizlenmesi, seri dondurma, ünite testi, A1 çekirdek, metin tekrarı | `python3 tests/akis_test.py` |
 | Üretim ve kanıt | günlük cümle, ertesi gün hatırlama, konuşma görevi kanıtı, rol oyunu kalıpları, sesli ünite testi, plan süresi | `python3 tests/uretim_test.py` |
@@ -341,7 +369,7 @@ Hepsi CI'da (`kontroller.yml`) her PR'da koşar. Chrome testleri Playwright ile 
 | 390 px bildirim | kaybolunca görünmez | düzeltildi (önce alt menüyü örtüyordu) | ✓ |
 
 ### 7a. Ölçülmüş sayılar
-- `app.js` gzip ≈ 703 KB (önceki sürüm ≈ 694 KB). İçerik `veri/` altında ≈ 7,5 MB (sıkıştırmasız), ilk etkileşimde iner.
+- `app.js` gzip ≈ 742 KB (24 Aralık 2026). İçerik `veri/` altında ≈ 7,7 MB (sıkıştırmasız), ilk etkileşimde iner.
 - Yük: statik site; istemci performansı haftalık ortak iş akışında ölçülür [doğrulanacak: son ölçüm değeri ysfdurak.com `araclar/istemci` raporundan alınmalı].
 - Geri dönüş oranı: `donus:7gun` / `donus:ilk` [doğrulanacak: ilk değer 2 hafta sonra].
 
@@ -379,6 +407,7 @@ Beklenen son satır: `ÖZET: 0 bulgu (0 kritik/yüksek), 6 geçen deneme`. Sonu�
 
 ## 8. Bilinen sınırlar ve sonraki adımlar
 - CEFR etiketleri öğretmen onayı bekliyor (`docs/CEFR_INCELEME.md`).
+- Çeviri sorusunda kabul listesi sınırlı (537 çeviri sorusunda ortalama 4,4 biçim, 23 Aralık denetimi); listede olmayan doğru cevap tekrar kuyruğuna düşer.
 - Konuşma değerlendirmesi yalnız hedef ifade aramasıdır, telaffuzu ölçmez.
 - Cümle kontrolü sık yapılan 15 hatayı arar; "My friend live" gibi bir cümleyi yakalamaz.
 - Seviye tespit sınavı dinleme ve okuma ölçmüyor; tek seviye veriyor.
@@ -396,7 +425,7 @@ Beklenen son satır: `ÖZET: 0 bulgu (0 kritik/yüksek), 6 geçen deneme`. Sonu�
 **Zor sorular:**
 - *"Kodu yapay zekâ yazdıysa sen ne yaptın?"* Ürünü ve öğrenme kurgusunu ben belirledim: hangi sorunun çözüleceği, neyin yapılmayacağı (hesap, bildirim), A1'in nasıl bölüneceği, YDS önceliği. Kararları ve testleri anlatabilirim; bu doküman ve testler bunun kanıtı.
 - *"Neden FSRS, neden SM-2 değil?"* SM-2 tek bir kolaylık çarpanıyla çalışır ve fazla tekrar ettirir; FSRS her öğenin unutma eğrisini ayrı modeller.
-- *"Bugün baştan yapsan?"* Tekrar motorunu ilk günden tek kurardım; `app.js`'i modüllere bölerdim (bugün 2.700 satır, ölü `*_old` fonksiyonlar var).
+- *"Bugün baştan yapsan?"* Tekrar motorunu ilk günden tek kurardım; `app.js`'i modüllere bölerdim (24 Aralık 2026'da 3.300 satır).
 - *"Güvenlik açığı olabilir mi?"* Dışarıdan gelen kayıt (yedek, taşıma bağlantısı) HTML'e girmeden temizleniyor; CSP yalnız ölçüm adresine açık. Haftalık ortak tarama temiz.
 
 ## 10. Kendini test et
@@ -436,6 +465,7 @@ Tek tekrar motoru; otomatik not; tekrar borcu; A1 çekirdek; neden bildirim yok.
 ## 14. Değişiklik günlüğü
 | Tarih | Değişiklik |
 |---|---|
+| 2026-12-24 | Çeviri cevabı (5.14): rakam ve yazıyla sayı eşit, kabul edilen biçimler gösterilir, "Yanlış" yerine "Listemizdeki cevapla aynı değil" (ING-02); `ı`/`İ` harfi hatayı görünmez yapmaz (ING-04). |
 | 2026-12-23 | Üretim ve kanıt (5.13): günlük "Cümle kur" adımı, kanıtla biten konuşma görevi, ipucusu kapalı rol oyunu ve sıkı kalıplar, sesli ünite testi, plan süresi gerçek adımlardan. |
 | 2026-12-22 | Ortak arayüz parçası bağlandı: odaktaki sayı alanı fare tekerleğiyle değişmez. |
 | 2026-12-08 | Sınav çözümü ve araçları (5.9–5.10), iş/mülakat İngilizcesi ve rol oyunu (5.11), kamera, doğal ses, seçimli hikâye, dış kaynaklar (5.12). Gizlilik sayfasında barındırma bilgisi GitHub Pages değil Cloudflare olarak düzeltildi. |
