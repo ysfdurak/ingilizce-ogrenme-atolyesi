@@ -369,7 +369,7 @@ Hepsi CI'da (`kontroller.yml`) her PR'da koşar. Chrome testleri Playwright ile 
 | 390 px bildirim | kaybolunca görünmez | düzeltildi (önce alt menüyü örtüyordu) | ✓ |
 
 ### 7a. Ölçülmüş sayılar
-- `app.js` gzip ≈ 703 KB (önceki sürüm ≈ 694 KB). İçerik `veri/` altında ≈ 7,5 MB (sıkıştırmasız), ilk etkileşimde iner.
+- `app.js` gzip ≈ 742 KB (24 Aralık 2026). İçerik `veri/` altında ≈ 7,7 MB (sıkıştırmasız), ilk etkileşimde iner.
 - Yük: statik site; istemci performansı haftalık ortak iş akışında ölçülür [doğrulanacak: son ölçüm değeri ysfdurak.com `araclar/istemci` raporundan alınmalı].
 - Geri dönüş oranı: `donus:7gun` / `donus:ilk` [doğrulanacak: ilk değer 2 hafta sonra].
 
