@@ -50,7 +50,10 @@ jobs:
       - name: CSP satır içi betik özetleri (_headers)
         run: node tools/csp-ozet.mjs
       - name: Önbellek adı (sw.js) güncel mi
-        run: node tools/sw-kontrol.mjs "${{ github.event.before || github.event.pull_request.base.sha }}"
+        # PR'da taban base.sha; github.event.before PR'da önceki itmedir (yalnız son itmeye bakardı)
+        run: |
+          node --test tools/sw-kontrol.test.mjs
+          node tools/sw-kontrol.mjs "${{ github.event.pull_request.base.sha || github.event.before }}"
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
