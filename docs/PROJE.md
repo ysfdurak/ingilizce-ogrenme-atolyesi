@@ -318,12 +318,49 @@ Dilbilgisi çevirisi: 14 örnek ve ileti doğru.
 
 <details><summary>Neden kabul listesini büyütmek yerine iletiyi değiştirdik?</summary>İkisi birbirinin yerine geçmez. Liste büyüse de hep eksik kalır; ileti, eksik kaldığında öğrenciyi yanıltmamalı.</details>
 
+### 5.15 Aramadan gelen konu sayfaları ve derinleştirme (26 Aralık 2026)
+
+**Neden var:** `dilbilgisi/` altındaki 193 konu sayfası uygulamanın vitrinidir: Google'dan gelen kişi önce bunlardan birini okur. Search Console'da (27 Kasım–24 Aralık 2026) bu sayfaların yaklaşık 100'ü "Tarandı, şu anda dizine eklenmiş değil" durumundaydı. Bağlantı yapısı sağlamdı (ana sayfa → konu dizini → konu, her konudan komşularına bağlantı) ve dizine giren ile girmeyen sayfa arasında uzunluk farkı yoktu: hepsi 284–513 kelime ve aynı şablondandı.
+
+**Kavram:** Arama motoru bir sayfayı dizine almak için "bu sayfa, aynı konudaki öteki sayfaların söylemediği ne söylüyor?" diye bakar. Depoda aynı raf etiketinden 193 tane basmak gibidir: hepsi doğru, ama hiçbiri ötekinden ayırt edilmiyor. Çözüm sayfayı uzatmak değil, arayanın gerçekten sorduğu soruyu o sayfada cevaplamaktır.
+
+**İki katman var, ikisi de `tools/seo-konu.mjs`'ten geçer:**
+
+| Katman | Kaynak | Ne üretir |
+|---|---|---|
+| Başlık, açıklama, "Kısaca" kutusu | betikteki `FARK`, `OZEL`, `ARAMA` listeleri | `<title>`, açıklama, özet kutusu (Kasım 2026) |
+| Derinleştirme bölümleri | `tools/konu-ek.mjs` | "Sık yapılan hatalar"dan önce `<section class="ek">` |
+
+Bölüm başlıkları Search Console'daki sorgulardan yazıldı: "can ne demek", "can ile do farkı", "must ile have to farkı", "past continuous zaman zarfları", "despite kullanımı", "discourse markers ne demek". Sayfa elle düzenlenmez; kaynak `konu-ek.mjs`'tir ve `node tools/seo-konu.mjs --kontrol` (CI) sayfa ile kaynağın aynı olduğunu denetler.
+
+**Karar ve sonucu:** 193 konunun hepsi yerine önce gösterim alan sekiz konu derinleştirildi (kullanıcı kararı). Gerekçe: hangi bölüm türünün sıra kazandırdığı bilinmeden aynı kalıbı her sayfaya uygulamak, 300 YDS kelime sayfasının birlikte yayımlanıp 293'ünün kuyrukta kalmasıyla aynı hata olurdu. Bedeli: kalan 185 sayfa şimdilik eski hâlinde. Alıştırma sorusu eklenmedi; soru arama için değil, gelen kişinin kalması için işe yarar ve ayrı kurala (`ysfdurak.com/docs/SORU_YAZMA_KURALLARI.md`) bağlıdır.
+
+**Ölçüm tabanı (27 Kasım–24 Aralık 2026, Search Console):**
+
+| Konu | Gösterim | Ortalama konum | Kelime (önce → sonra) |
+|---|---|---|---|
+| a1-10 can / can't | 127 | 31,9 | 436 → 761 |
+| c1-09 discourse markers | 50 | 8,7 | 571 → 999 |
+| a2-13 must / have to | 36 | 27,6 | 428 → 766 |
+| a1-06 have got / has got | 31 | 34,5 | 403 → 735 |
+| a2-01 past continuous | 24 | 30,1 | 431 → 823 |
+| a1-02 subject pronouns | 15 | 16,5 | 438 → 740 |
+| c1-03 nominalisation | 13 | 5,9 | 410 → 702 |
+| b1-26 although / however / despite | 13 | 46,2 | 437 → 816 |
+
+Üç hafta sonra aynı sekiz sayfanın konumuna ve dizin durumuna bakılır. Konumu iyileşen sayfaların ortak bölüm türü (anlam tablosu, fark tablosu, kullanım listesi) öteki konulara önce uygulanır.
+
+**Kendin dene:** `tools/konu-ek.mjs`'te bir tablo satırına fazladan bir hücre ekle ve `node tools/seo-konu.mjs` çalıştır → "tablosunda sütun sayısı tutmuyor" hatası. Bir sayfada `<section class="ek">` içindeki bir kelimeyi elle değiştir ve `node tools/seo-konu.mjs --kontrol` çalıştır → "1 sayfa güncel değil".
+
+**Mülakatta sorulursa:** "Sayfalarınız neden dizine girmiyordu, ne yaptınız?" Cevap: teknik engel yoktu, sayfalar birbirinden ayırt edilmiyordu. Hepsini birden değiştirmek yerine veriyle seçilen sekiz sayfada, aranan sorulara cevap veren bölümler eklendi ve ölçüm tabanı kaydedildi; sonuca göre yayılacak.
+
 ### 5a. "Şunu değiştirmek istersem"
 
 | Değişiklik | Dokunulacak yer | Sonra |
 |---|---|---|
 | Yeni bir tekrar türü | `kSoru()` (soru kurucu), `RQP`/`RVSRC`, kaydı yazan yer `kRec('tür|id',ok)` | `tests/tekrar_motoru_test.py` |
 | "Kolay" süre eşiği | `tekrar.js` `HIZLI_MS` | `node tools/fsrs-kontrol.mjs` |
+| Bir konu sayfasına bölüm eklemek | `tools/konu-ek.mjs` (sayfanın kendisi değil) | `node tools/seo-konu.mjs`, sonra `--kontrol` |
 | Tekrar borcu eşikleri | `yeniKota()` | `tests/tekrar_motoru_test.py` |
 | Bugün adımı eklemek | `planSteps()` (adıma `m` ver) | `tests/akis_test.py` |
 | A1 çekirdek eşiği | `tools/a1-cekirdek.py` `ESIK` → betiği çalıştır | `--kontrol` |
@@ -467,6 +504,7 @@ Tek tekrar motoru; otomatik not; tekrar borcu; A1 çekirdek; neden bildirim yok.
 ## 14. Değişiklik günlüğü
 | Tarih | Değişiklik |
 |---|---|
+| 2026-12-26 | Konu derinleştirme (5.15): gösterim alan sekiz dilbilgisi konusuna aranan sorulara göre ek bölümler (`tools/konu-ek.mjs`); sayfalar 400–570 kelimeden 700–1.000 kelimeye çıktı; ölçüm tabanı kaydedildi. |
 | 2026-12-24 | Keşfet'te seviyeye uygun altı alan üstte, kalan 18'i "Tümü" altında; bu seviyede biten alan yerini sıradakine bırakır, arama hepsinde arar (ING-05). Kelime verisi `veri/kelime.js`'e ayrıldı: adresinde içeriğinin parmak izi var, içerik değişmedikçe yeniden inmez (ING-06). |
 | 2026-12-24 | Çeviri cevabı (5.14): rakam ve yazıyla sayı eşit, kabul edilen biçimler gösterilir, "Yanlış" yerine "Listemizdeki cevapla aynı değil" (ING-02); `ı`/`İ` harfi hatayı görünmez yapmaz (ING-04). |
 | 2026-12-23 | Üretim ve kanıt (5.13): günlük "Cümle kur" adımı, kanıtla biten konuşma görevi, ipucusu kapalı rol oyunu ve sıkı kalıplar, sesli ünite testi, plan süresi gerçek adımlardan. |
