@@ -9,9 +9,14 @@
 //
 // Tekrar çalıştırılabilir: girdiler h1, alt satır ve bölüm paragraflarıdır; bunlar değişmez,
 // özet kutusu varsa yeniden yazılır. Kullanım:
+// Derinleştirme bölümleri (tools/konu-ek.mjs): gösterim alan konularda arayanın sorduğu soruları cevaplayan ek
+// bölümler "Sık yapılan hatalar"dan önce <section class="ek"> içinde yerleştirilir. Kaynak tek yerdedir; sayfa
+// elle düzenlenirse --kontrol kırmızı olur.
+//
 //   node tools/seo-konu.mjs            -> sayfaları ve sitemap.xml'i günceller
 //   node tools/seo-konu.mjs --kontrol  -> hiçbir şey yazmaz; güncel olmayan sayfa varsa hata verir (CI)
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
+import { EK } from './konu-ek.mjs';
 
 const KONTROL = process.argv.includes('--kontrol');
 const KOK = 'dilbilgisi';
@@ -65,6 +70,25 @@ const ARAMA = {
   },
 };
 
+// ---- Derinleştirme bölümleri (konu-ek.mjs) ----
+const EK_BLOK = /<section class="ek">[\s\S]*?<\/section>/;
+const EK_YERI = '<h2>Sık yapılan hatalar</h2>';
+const kacis = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
+function ekParca([tur, a, b]) {
+  if (tur === 'p') return `<p>${kacis(a)}</p>`;
+  if (tur === 't') return `<div class="tw"><table><thead><tr>${a.map(h => `<th>${kacis(h)}</th>`).join('')}</tr></thead><tbody>${b.map(r => `<tr>${r.map(h => `<td>${kacis(h)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  if (tur === 'e') return `<ul class="eg">${a.map(([en, tr]) => `<li lang="en">${kacis(en)}<span lang="tr">${kacis(tr)}</span></li>`).join('')}</ul>`;
+  if (tur === 'l') { if (!existsSync(`${KOK}/${b}/index.html`)) throw new Error(`konu-ek.mjs: bağlantı verilen konu yok: ${b}`); return `<p><a href="../${b}/">${kacis(a)}</a></p>`; }
+  throw new Error(`konu-ek.mjs: bilinmeyen parça türü "${tur}"`);
+}
+function ekBlok(slug) {
+  for (const bolum of EK[slug]) {
+    if (!bolum.h || !bolum.b?.length) throw new Error(`konu-ek.mjs: ${slug} içinde başlıksız ya da boş bölüm`);
+    for (const [tur, a, b] of bolum.b) if (tur === 't' && b.some(r => r.length !== a.length)) throw new Error(`konu-ek.mjs: ${slug} "${bolum.h}" tablosunda sütun sayısı tutmuyor`);
+  }
+  return `<section class="ek">${EK[slug].map(b => `<h2>${kacis(b.h)}</h2>${b.b.map(ekParca).join('')}`).join('')}</section>`;
+}
+
 const strip = s => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 // Cümle sonu: nokta/ünlem/soru + boşluk. Konu adları küçük harfle başlayabildiği için (can, must) büyük harf
 // aranmaz; bunun yerine kısaltmalardan (e.g., a.m., vs.) sonra bölünmez.
@@ -98,7 +122,8 @@ function yap(slug, html) {
            : `${en} Konu Anlatımı: ${tr} | ${seviye} İngilizce`;
 
   // Bölümlerin ilk paragrafları: Kısaca kutusu ve açıklama bunlardan.
-  const govde = html.replace(/<div class="ozet">[\s\S]*?<\/div>/, '');
+  // Ek bölümler özet kutusuna ve açıklamaya karışmaz: onlar sayfanın kendi bölümlerinden üretilir.
+  const govde = html.replace(/<div class="ozet">[\s\S]*?<\/div>/, '').replace(EK_BLOK, '');
   const paragraflar = [...govde.matchAll(/<h2>[^<]*<\/h2><p>([\s\S]*?)<\/p>/g)].map(m => ilkCumle(strip(m[1])));
   const esc = t => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;').replace(/</g, '&lt;');
   const ozet = OZEL[slug] ? OZEL[slug].map(esc) : paragraflar.filter(c => c.length >= 25 && c.length <= 260).slice(0, 3);
@@ -119,16 +144,21 @@ function yap(slug, html) {
     .replace(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${existsSync(`${KOK}/${slug}/og.png`) ? `${SITE}/${KOK}/${slug}/og.png` : `${SITE}/og.png`}">`)
     .replace(/<div class="ozet">[\s\S]*?<\/div>/, '')
     .replace(/(<p class="sub">.*?<\/p>)/, `$1${kutu}`)
+    .replace(EK_BLOK, '')
     .replace(/<section class="karis">[\s\S]*?<\/section>/, '')
     .replace(/<p class="yazdir">[\s\S]*?<\/p>/, '')
     .replace(/(<h2>Kendini dene<\/h2>)/, `${YAZDIR}$1`)
     .replace(/(<nav class="nav">)/, `${karisBlok(slug)}$1`);
+  if (EK[slug]) {
+    if (!out.includes(EK_YERI)) throw new Error(`${slug}: ek bölümlerin yeri ("Sık yapılan hatalar") bulunamadı`);
+    out = out.replace(EK_YERI, ekBlok(slug) + EK_YERI);
+  }
   return out;
 }
 
 const KARIS = JSON.parse(readFileSync('tools/karistirilanlar.json', 'utf8')).kumeler;
 const sluglar = readdirSync(KOK, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name).sort();
-const eksikFark = [...FARK, ...Object.keys(OZEL), ...Object.keys(ARAMA)].filter(s => !sluglar.includes(s));
+const eksikFark = [...FARK, ...Object.keys(OZEL), ...Object.keys(ARAMA), ...Object.keys(EK)].filter(s => !sluglar.includes(s));
 if (eksikFark.length) { console.error('FARK listesinde olmayan sayfa:', eksikFark.join(', ')); process.exit(1); }
 
 // Karıştırılanlar: kümelerden komşu listesi (kısa kimlik -> tam sayfa adı).
