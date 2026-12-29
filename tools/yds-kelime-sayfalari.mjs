@@ -48,7 +48,7 @@ const secilen = adaylar.slice(0, SAYI).sort((a, b) => a.w.localeCompare(b.w));
 const sayfa = new Map(secilen.map(w => [w.w.toLowerCase(), w]));
 
 // Dizine açık kelimeler (tools/yds-dizin.json). 300 benzer sayfanın 293'ü Google'da "Keşfedildi, dizine eklenmedi"
-// kuyruğunda bekliyordu (Aralık 2026); yalnız arama gösterimi alanlar dizine açık, gerisi ziyaretçi için durur.
+// kuyruğunda bekliyordu (Aralık 2026). 29 Aralık'tan beri liste boş: sayfalar ziyaretçi için durur, dizine harf sayfaları açıktır.
 const ACIK = new Set(JSON.parse(readFileSync('tools/yds-dizin.json', 'utf8')).acik);
 const bilinmeyen = [...ACIK].filter(k => !sayfa.has(k));
 if (bilinmeyen.length) { console.error('yds-dizin.json: sayfası olmayan kelime:', bilinmeyen.join(', ')); process.exit(1) }

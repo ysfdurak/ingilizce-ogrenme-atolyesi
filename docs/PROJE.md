@@ -354,6 +354,27 @@ Bölüm başlıkları Search Console'daki sorgulardan yazıldı: "can ne demek",
 
 **Mülakatta sorulursa:** "Sayfalarınız neden dizine girmiyordu, ne yaptınız?" Cevap: teknik engel yoktu, sayfalar birbirinden ayırt edilmiyordu. Hepsini birden değiştirmek yerine veriyle seçilen sekiz sayfada, aranan sorulara cevap veren bölümler eklendi ve ölçüm tabanı kaydedildi; sonuca göre yayılacak.
 
+### 5.16 Alt alan adı aramadan düştü: ana sayfa ve şablon sayfalar (29 Aralık 2026)
+
+**Ne oldu:** Search Console'da bu sitenin gösterimi 12 Aralık'ta 45, 13'ünde 36, 14'ünde 4, 16'sından sonra 0. Denetlenen altı sayfanın altısı (ana sayfa, YDS dizini, bir kelime sayfası, üç konu) "Tarandı, şu anda dizine eklenmiş değil". Derinleştirilen can / can't ve discourse markers 28 Aralık'ta yeni hâliyle tarandı, yine alınmadı.
+
+**Elenen nedenler:** noindex, robots.txt, canonical, sayfa getirme hatası, manuel işlem, güvenlik sorunu, kaldırma isteği: hiçbiri yok. 280 kelime sayfasını kapatan değişiklik 15 Aralık akşamı çıktı, düşüş ondan önce.
+
+**Bulunan kusur:** Google sayfayı betik çalıştıktan sonraki hâliyle okur. `app.js` ilk açılışta `#main`'i yeniden çizerken tanıtım metnini ve bütün konu bağlantılarını siliyordu. Kaynak HTML'de 116 kelime ve altı bağlantı varken Google'ın gördüğü sayfada 55 kelime vardı, konu bağlantısı yoktu.
+
+**Kök neden, dürüst hâli:** Bütün alt alan adının birkaç günde birlikte düşmesi tek sayfa hatası değil, Google'ın siteyi bütün olarak yeniden değerlendirmesi gibi görünüyor; tarih Aralık spam ve çekirdek güncellemeleriyle örtüşüyor. Google gerekçe bildirmez, bu yüzden kanıtlanmış değildir. Düzeltilebilen iki etken düzeltildi, dizine dönüş garanti değildir.
+
+| Değişiklik | Nerede | Neden |
+|---|---|---|
+| Tanıtım `#main`'in dışına, `<section id="tanit">` olarak | `index.html` | Uygulama çizilince silinmesin. Yalnız karşılama kartı ekrandayken görünür (`#main:has(#onquick):not(:has(#boot)) ~ #tanit`); geri gelen kullanıcı görmez, yükleme sırasında kayma yapmaz |
+| 300 kelime sayfasının hepsi `noindex` | `tools/yds-dizin.json` boş | Metinlerinin yarıya yakını ortak şablon, kalanı harf sayfalarında zaten var. Harf sayfaları dizine açık |
+
+**Koruma:** `tests/arama_gorunumu_test.py` (CI): betikten sonra en az 150 kelime ve konu bağlantıları, kapalı kelime sayfaları, site haritasında kapalı ya da dosyası olmayan adres yok. Düzeltmeden önce kırmızıydı (14/21).
+
+**5.15'in tabanı hakkında:** 27 Kasım–24 Aralık toplamı düşüşten önceki günleri içeriyordu; sekiz konu derinleştirildiğinde zaten gösterim almıyordu. Karşılaştırma tabanı 16–27 Aralık'tır: sıfır gösterim. Başarı ölçütü konum değil, önce dizine dönmektir.
+
+**Mülakatta sorulursa:** "Trafik düştüğünde ne yaptınız?" Cevap: toplam sayıya değil güne ve alt alan adına göre baktım, düşüşün tek siteden geldiğini gördüm, teknik nedenleri tek tek eledim, sayfayı Googlebot gibi açıp kaynak HTML ile karşılaştırdım. Kesin bilinenle tahmini ayırdım.
+
 ### 5a. "Şunu değiştirmek istersem"
 
 | Değişiklik | Dokunulacak yer | Sonra |
@@ -504,6 +525,7 @@ Tek tekrar motoru; otomatik not; tekrar borcu; A1 çekirdek; neden bildirim yok.
 ## 14. Değişiklik günlüğü
 | Tarih | Değişiklik |
 |---|---|
+| 2026-12-29 | Arama düşüşü (5.16): ana sayfa tanıtımı ve konu bağlantıları uygulama açılınca silinmiyor; 300 kelime sayfasının hepsi dizine kapalı; `tests/arama_gorunumu_test.py`. |
 | 2026-12-26 | Konu derinleştirme (5.15): gösterim alan sekiz dilbilgisi konusuna aranan sorulara göre ek bölümler (`tools/konu-ek.mjs`); sayfalar 400–570 kelimeden 700–1.000 kelimeye çıktı; ölçüm tabanı kaydedildi. |
 | 2026-12-24 | Keşfet'te seviyeye uygun altı alan üstte, kalan 18'i "Tümü" altında; bu seviyede biten alan yerini sıradakine bırakır, arama hepsinde arar (ING-05). Kelime verisi `veri/kelime.js`'e ayrıldı: adresinde içeriğinin parmak izi var, içerik değişmedikçe yeniden inmez (ING-06). |
 | 2026-12-24 | Çeviri cevabı (5.14): rakam ve yazıyla sayı eşit, kabul edilen biçimler gösterilir, "Yanlış" yerine "Listemizdeki cevapla aynı değil" (ING-02); `ı`/`İ` harfi hatayı görünmez yapmaz (ING-04). |
