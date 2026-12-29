@@ -1,4 +1,4 @@
 {
-  "aciklama": "Arama dizinine açık YDS kelime sayfaları. Kaynak: Search Console, 16 Kasım - 13 Aralık 2026, en az 1 gösterim alan sayfalar. Listede olmayan kelime sayfası sitede kalır ama noindex taşır ve site haritasına girmez. Bir kelimeyi açmak için buraya ekle, sonra: node tools/yds-kelime-sayfalari.mjs",
-  "acik": ["array","assumption","behavior","bias","biological","boost","cancer","chronic","citizen","coastal","collaboration","combat","comprise","contradict","emission","estimate","evoke","exceed","globalization","habitat"]
+  "aciklama": "Arama dizinine açık YDS kelime sayfaları. 29 Aralık 2026'dan beri boş: 300 sayfanın hepsi noindex taşır ve site haritasına girmez; aynı içerik harf sayfalarında (yds-kelimeleri/<harf>/) zaten dizine açıktır. 15 Aralık'ta gösterim alan 20'si açık bırakılmıştı; alt alan adının tamamı dizinden düşünce onlar da kapatıldı. Yeniden açmadan önce sayfa şablondan farklı bir şey söylemeli; tests/arama_gorunumu_test.py açık sayfa görürse kırmızı olur. Gerekçe: docs/PROJE.md 5.16.",
+  "acik": []
 }
