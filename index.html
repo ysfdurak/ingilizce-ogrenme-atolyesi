@@ -305,7 +305,7 @@ header .hcs{flex-shrink:0}
 header h1 .beta{font:800 11px Nunito,system-ui,sans-serif;letter-spacing:.04em;color:var(--ctad);background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:2px 7px}
 #boot{text-align:center;padding:36px 8px;color:var(--mute)}#boot p{margin:6px auto;max-width:44ch}.hcs .fbk{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid var(--line);border-radius:20px;background:var(--surf);text-decoration:none;font-size:15px}
 [data-geri-bildirim-yer]{display:inline-flex;width:40px;height:40px;flex:none;align-self:center}
-#tanit{display:none}#main:has([data-statik]) ~ #tanit,#main:has(#onquick) ~ #tanit{display:block;margin:28px 4px 24px;color:var(--ink);line-height:1.6}#tanit h2{font-size:21px;margin:0 0 8px}#tanit h3{font-size:17px;margin:20px 0 4px}#tanit p{margin:6px 0}#tanit ul{margin:6px 0;padding-left:20px}#tanit li{margin:6px 0}#tanit a{color:var(--acc)}
+#tanit{display:none}#main:has(#onquick):not(:has(#boot)) ~ #tanit{display:block;margin:28px 4px 24px;color:var(--ink);line-height:1.6}#tanit h2{font-size:21px;margin:0 0 8px}#tanit h3{font-size:17px;margin:20px 0 4px}#tanit p{margin:6px 0}#tanit ul{margin:6px 0;padding-left:20px}#tanit li{margin:6px 0}#tanit a{color:var(--acc)}
 
 </style>
 </head>
@@ -327,7 +327,10 @@ hosgeldin() ilk adımının metni değişirse bu kopya da güncellenmeli (günce
 </div></main>
 <!-- Karşılama ekranının altındaki tanıtım. #main'in DIŞINDA durur: app.js #main'i yeniden çizerken silmesin. Google sayfayı
 betik çalıştıktan sonra okur; bu bölüm #main'in içindeyken ana sayfa 55 kelimeye iniyor, konu bağlantıları kayboluyordu
-(29 Aralık 2026, tests/arama_gorunumu_test.py). Yalnız karşılama kartı ekrandayken görünür (CSS: #main:has(...)). -->
+(29 Aralık 2026, tests/arama_gorunumu_test.py). Yalnız karşılama kartı
+ekrandayken ve yükleme yazısı (#boot) kalktıktan sonra görünür: daha erken görünürse yazı kalkınca ve yazı tipi gelince aşağı
+yukarı kayıyordu (ekran testi, CLS 0,109). JavaScript kapalıysa hep görünür. -->
+<noscript><style>#tanit{display:block!important}</style></noscript>
 <section id="tanit" aria-labelledby="tanitb">
 <h2 id="tanitb">Türkçe anlatımlı İngilizce ve YDS hazırlığı</h2>
 <p>İngilizceyi Türkçeyle karşılaştırarak anlatan bir çalışma uygulaması. A1'den C2'ye dilbilgisi, kelime, hikâye ve dinleme bir arada; yanlış yaptığın kelime ve konu, unutmaya yakın olduğun gün yeniden sorulur. Ücretsizdir, hesap istemez, ilerlemen bu tarayıcıda durur.</p>

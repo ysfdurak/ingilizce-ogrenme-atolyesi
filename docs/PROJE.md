@@ -366,7 +366,7 @@ Bölüm başlıkları Search Console'daki sorgulardan yazıldı: "can ne demek",
 
 | Değişiklik | Nerede | Neden |
 |---|---|---|
-| Tanıtım `#main`'in dışına, `<section id="tanit">` olarak | `index.html` | Uygulama çizilince silinmesin. Yalnız karşılama kartı ekrandayken görünür (`#main:has(#onquick) ~ #tanit`); geri gelen kullanıcı görmez |
+| Tanıtım `#main`'in dışına, `<section id="tanit">` olarak | `index.html` | Uygulama çizilince silinmesin. Yalnız karşılama kartı ekrandayken görünür (`#main:has(#onquick):not(:has(#boot)) ~ #tanit`); geri gelen kullanıcı görmez, yükleme sırasında kayma yapmaz |
 | 300 kelime sayfasının hepsi `noindex` | `tools/yds-dizin.json` boş | Metinlerinin yarıya yakını ortak şablon, kalanı harf sayfalarında zaten var. Harf sayfaları dizine açık |
 
 **Koruma:** `tests/arama_gorunumu_test.py` (CI): betikten sonra en az 150 kelime ve konu bağlantıları, kapalı kelime sayfaları, site haritasında kapalı ya da dosyası olmayan adres yok. Düzeltmeden önce kırmızıydı (14/21).
