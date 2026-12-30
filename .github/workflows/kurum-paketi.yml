@@ -1,7 +1,7 @@
 # Kurum paketi: Actions → Kurum paketi → Run workflow (main). İç ağda yayınlamak için statik dosyaların zip'i,
-# SHA256 özeti ile birlikte GitHub Releases'e "kurum-YYYY-AA-GG" etiketiyle yüklenir.
+# SHA256 özeti ile birlikte GitHub Releases'e "kurum-YYYY-AA-GG" etiketiyle yüklenir (aynı gün ikinci paket: -2).
 # Sürüm numarası yok: canlı site her birleştirmede güncellenir, kurum paketi tarihle anılır. Haftada bir kendiliğinden:
-# son kurum-* paketinden beri main'e commit girmediyse sessizce geçer (her birleştirmede paket çıkmasın diye haftalık).
+# main'in son hâli zaten paketlendiyse sessizce geçer (her birleştirmede paket çıkmasın diye haftalık).
 name: Kurum paketi
 on:
   workflow_dispatch:
@@ -25,12 +25,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
-            SON=$(gh release list --limit 50 --json tagName,createdAt --jq '[.[]|select(.tagName|startswith("kurum-"))][0].createdAt // empty')
-            if [ -n "$SON" ] && [ -z "$(git log --since="$SON" --format=%h -1)" ]; then echo "::notice::Son kurum paketinden ($SON) beri değişiklik yok; atlandı."; exit 0; fi
-          fi
-          T="kurum-$(TZ=Europe/Istanbul date +%F)"
-          if gh release view "$T" >/dev/null 2>&1; then echo "$T zaten var; yarın yeniden deneyin ya da eskisini silin"; exit 1; fi
+          T=$(bash .github/betik/paket-etiketi.sh "$GITHUB_SHA")
+          if [ -z "$T" ]; then echo "::notice::Bu commit'in kurum paketi zaten yayında; atlandı."; exit 0; fi
           bash kurulum/paketle.sh ingilizce-atolyesi-kurum.zip
           sha256sum ingilizce-atolyesi-kurum.zip > SHA256SUMS.txt
           gh release create "$T" ingilizce-atolyesi-kurum.zip SHA256SUMS.txt --title "Kurum paketi $T" \
