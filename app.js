@@ -33,16 +33,28 @@ function depoUyar(sorun, metin) {
   k.onclick = () => { depoUyariKapandi = true; d.remove(); };
   d.append(m, k); document.body.prepend(d);
 }
-const save=()=>{let tamam=true;try{localStorage.setItem('kv1',JSON.stringify(S))}catch(e){tamam=false}depoUyar(!tamam,'İlerlemen bu cihaza kaydedilemiyor: tarayıcının deposu dolu ya da kapalı. Sayfayı kapatırsan bu oturumda öğrendiklerin kaybolur. Tarayıcı ayarlarından yer aç ya da yedeğini indir.')};
+/* Günlük kelime, haftalık gün, hatırlama hedefi ve günlük XP hedefi ilerleme değil ayardır: değiştiği an S.ayT'ye yazılır, iki
+   sekme birleşirken yenisi kalır. Büyüğü alınırken düşürülen hedef öbür sekme yüzünden geri yükseliyordu (1 Ocak 2027). */
+const AYAR=['dn','hg','rr','goal'],ayarOku=(s,k)=>k==='goal'?(s.gm||{}).goal:s[k],ayarZaman=(s,k)=>+((s.ayT||{})[k])||0;
+const ayarSon={};AYAR.forEach(k=>ayarSon[k]=ayarOku(S,k));
+const ayarDamga=()=>AYAR.forEach(k=>{const v=ayarOku(S,k),o=ayarSon[k];if(v===o)return;ayarSon[k]=v;if(k==='goal'&&o===undefined&&v===50)return;(S.ayT=S.ayT||{})[k]=Date.now()});
+const save=()=>{let tamam=true;ayarDamga();try{localStorage.setItem('kv1',JSON.stringify(S))}catch(e){tamam=false}depoUyar(!tamam,'İlerlemen bu cihaza kaydedilemiyor: tarayıcının deposu dolu ya da kapalı. Sayfayı kapatırsan bu oturumda öğrendiklerin kaybolur. Tarayıcı ayarlarından yer aç ya da yedeğini indir.')};
 /* Tur 2 (19 Aralık 2026): aynı tarayıcıda iki sekme açıkken son kaydeden sekme öbüründe öğrenilen kelimeleri, XP'yi ve tekrar
    kartlarını siliyordu. Öbür sekmenin kaydı belleğe birleştirilir (yazılmaz; bu sekmenin sonraki kaydı birleşmiş hâli yazar).
    Hiçbir şey silinmez: bu sekmede olmayan alan alınır, sayılarda büyüğü, listelerde birleşim; tekrar kartında (sr) daha çok
-   tekrar edilmiş ya da daha ileri tarihli kart kazanır (kartın alanları karıştırılmaz). Metin ayarlarında bu sekme kazanır. */
-const kvBirlestir=(a,b,yol)=>{for(const k in b){if(k==='__proto__'||k==='constructor'||k==='prototype')continue;const x=a[k],y=b[k];if(x===undefined){a[k]=y;continue}
+   tekrar edilmiş ya da daha ileri tarihli kart kazanır (kartın alanları karıştırılmaz). Metin ayarlarında bu sekme kazanır.
+   Seri, son çalışma günüyle birlikte alınır: yalnız sayının büyüğü alınırken seri aynı gün her sekmede bir artıyordu. */
+const seriGun=s=>Date.parse(s.last)||0;
+function sekmeBirlestir(a,b){const x=seriGun(a),y=seriGun(b);
+ if(y>x){a.streak=+b.streak||0;a.last=b.last}else if(y===x)a.streak=Math.max(+a.streak||0,+b.streak||0);
+ AYAR.forEach(k=>{const v=ayarOku(b,k);if(v===undefined||(ayarOku(a,k)!==undefined&&ayarZaman(b,k)<=ayarZaman(a,k)))return;
+  if(k==='goal')(a.gm=a.gm||{}).goal=v;else a[k]=v;ayarSon[k]=v;if(ayarZaman(b,k))(a.ayT=a.ayT||{})[k]=ayarZaman(b,k)});
+ kvBirlestir(a,b,'')}
+const kvBirlestir=(a,b,yol)=>{for(const k in b){if(k==='__proto__'||k==='constructor'||k==='prototype'||(yol===''&&(k==='streak'||k==='last'||k==='ayT'||AYAR.includes(k)))||(yol==='gm'&&k==='goal'))continue;const x=a[k],y=b[k];if(x===undefined){a[k]=y;continue}
  if(typeof x==='number'&&typeof y==='number'){a[k]=Math.max(x,y);continue}
  if(Array.isArray(x)&&Array.isArray(y)){const g=new Set(x.map(v=>v&&typeof v==='object'&&v.id!=null?'id:'+v.id:JSON.stringify(v)));y.forEach(v=>{const j=v&&typeof v==='object'&&v.id!=null?'id:'+v.id:JSON.stringify(v);if(!g.has(j)){g.add(j);x.push(v)}});continue}
  if(x&&y&&typeof x==='object'&&typeof y==='object'&&!Array.isArray(x)&&!Array.isArray(y)){if(yol==='sr'){if(((+y.r||0)>(+x.r||0))||((+y.r||0)===(+x.r||0)&&(+y.due||0)>(+x.due||0)))a[k]=y;continue}kvBirlestir(x,y,k);continue}}};
-addEventListener('storage',e=>{if(e.key!=='kv1'||!e.newValue)return;let o;try{o=JSON.parse(e.newValue)}catch(x){return}if(!o||typeof o!=='object'||Array.isArray(o))return;try{kvBirlestir(S,o,'')}catch(x){}});
+addEventListener('storage',e=>{if(e.key!=='kv1'||!e.newValue)return;let o;try{o=JSON.parse(e.newValue)}catch(x){return}if(!o||typeof o!=='object'||Array.isArray(o))return;try{sekmeBirlestir(S,o)}catch(x){}});
 const bd=w=>`<span class="lv">${esc(w.l)}</span><span class="lv tp">${esc(w.t)}</span>`;
 function fopts(){if(!$('#fl'))return;
 const lc={},tc={};
@@ -118,7 +130,7 @@ $('#cnt').innerHTML=esc(lbl())+': <b>'+(wc[3]+wc[4])+'</b> öğrenildi, <b>'+(wc
 const navRow=()=>'<div class="row nv"><button class="btn nb" id="pv">‹ Önceki</button><button class="btn nf" id="nt">Sonraki ›</button></div>';
 function flush(){if(pendF){const f=pendF;pendF=null;f()}}
 function wire(redo){if(LS&&cur==='lesson'){$('#pv').hidden=true;const n=$('#nt');n.textContent='Devam ›';n.onclick=()=>{flush();lsNext()};return}$('#pv').onclick=()=>{flush();if(hi>0){hi--;redo(H[hi])}};$('#nt').onclick=()=>{flush();if(hi<H.length-1){hi++;redo(H[hi])}else redo()}}
-function hud(){const lv=gmLevel(S.xp||0),r=gmRank(lv);$('#xp').innerHTML=`<span class="hc xp">⚡ ${S.xp||0}</span><span class="hc lvc">${r[2]} Lv ${lv}</span>`;$('#st').innerHTML=`<span class="hc fl">🔥 ${S.streak||0}</span>`}
+function hud(){const lv=gmLevel(S.xp||0),r=gmRank(lv);$('#xp').innerHTML=`<span class="hc xp">⚡ ${S.xp||0}</span><span class="hc lvc">${r[2]} Lv ${lv}</span>`;$('#st').innerHTML=`<span class="hc fl">🔥 ${seriVar()}</span>`}
 function pick(n,ex){ex=ex||[];let base=filt();if(base.length<n+ex.length+3)base=words.filter(inA);if(base.length<n+ex.length+3)base=words;const pool=base.filter(w=>!ex.includes(w)),out=[];
 while(out.length<n&&pool.length){const ws=pool.map(w=>1/(1+(S.sc[key(w)]||0)));let r=Math.random()*ws.reduce((a,b)=>a+b,0),i=0;
 while(r>ws[i]&&i<pool.length-1){r-=ws[i];i++}out.push(pool.splice(i,1)[0])}return out}
@@ -1126,7 +1138,7 @@ function gmConfetti(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matc
 const MAVI='<span class="mavi" aria-hidden="true">'+MVSVG('n',34)+'</span>';
 function gmMavi(){const g=GMD(),h=new Date().getHours(),nm=g.name?', '+esc(g.name):'',td=gmToday(),goal=g.goal;
  if(td>=goal)return `Bugünkü hedefini tamamladın${nm}! Yarın da gel, serini büyütelim.`;
- if(S.streak>=3&&td===0)return `${S.streak} günlük serin var${nm}. Bugün de küçük bir adım atalım mı?`;
+ if(seriVar()>=3&&td===0)return `${seriVar()} günlük serin var${nm}. Bugün de küçük bir adım atalım mı?`;
  if(td>0)return `Hedefine ${goal-td} XP kaldı${nm}. Planındaki sıradaki adıma geçelim mi?`;
  return (h<12?`Günaydın${nm}!`:h<18?`Merhaba${nm}!`:`İyi akşamlar${nm}!`)+' Bugünkü planın hazır; aşağıdaki düğmeyle başla.'}
 // ----- XP ve olaylar -----
@@ -1137,6 +1149,8 @@ function seriGuncelle(){const t=new Date().toDateString();if(S.last===t)return;c
  if(S.last===y)S.streak=(S.streak||0)+1;
  else if(S.last===y2&&(S.streak||0)>0&&S.dond!==hb){S.streak=(S.streak||0)+1;S.dond=hb;setTimeout(()=>{try{gmToast(`${MAVI}<b>Serin korundu ❄️</b><span>Dün çalışmadın; bu haftaki dondurma hakkın kullanıldı.</span>`,'goal')}catch(e){}},600)}
  else S.streak=1;S.last=t}
+// Ekranda görünen seri: bugün ya da dün çalışıldıysa (ya da dünü dondurma hakkı kurtarıyorsa) sürer; yoksa kopmuştur, 0 yazar.
+function seriVar(){const g=n=>new Date(Date.now()-n*864e5).toDateString();return S.last===g(0)||S.last===g(1)||(S.last===g(2)&&S.dond!==haftaBas())?S.streak||0:0}
 function haftaGun(){const e=GMD().ev,b=haftaBas();let n=0;for(let i=0;i<7;i++){const t=b+i*864e5+36e5;if(t>Date.now())break;const v=e[gmDay(t)];if(v&&Object.values(v).some(x=>x>0))n++}return n}
 // Kalıcı kelime: FSRS kararlılığı 21 günü geçen kelime (o kadar sonra bile %90 hatırlanır).
 const kaliciN=()=>Object.values(S.sr||{}).filter(s=>s&&s.f&&s.f.s>=21).length;
@@ -1190,7 +1204,7 @@ function gmRing(v,max){const p=Math.min(1,max?v/max:0),R=34,C=2*Math.PI*R;return
 function gmHomeTop(){const g=GMD();gmQuests();const td=gmToday(),L=gmQList(),lv=gmLevel(S.xp||0),r=gmRank(lv);
  return `<div class="card left gmtop"><div class="gmrow"><div class="gmring">${gmRing(td,g.goal)}<div><b>${td}</b><small>/ ${g.goal} XP</small></div></div>
  <div class="gmsay">${MAVI}<p>${gmMavi()}</p></div></div>
- <div class="gmstat"><span>🔥 <b>${S.streak||0}</b> gün</span><span>${r[2]} <b>${r[1]}</b> · Lv ${lv}</span><span>🏅 <b>${Object.keys(g.bd).length}</b> rozet</span></div>
+ <div class="gmstat"><span>🔥 <b>${seriVar()}</b> gün</span><span>${r[2]} <b>${r[1]}</b> · Lv ${lv}</span><span>🏅 <b>${Object.keys(g.bd).length}</b> rozet</span></div>
  <div class="gmq"><p class="gal" style="margin:10px 0 4px">Bugünün görevleri</p>${L.map(q=>{const v=Math.min(q.n,gmQVal(q.t));return `<div class="gmqi ${esc(q.ok?'ok':'')}"><span>${q.ok?'✅':'⬜'}</span><span>${esc(q.d)}</span><small>${v}/${q.n}</small></div>`}).join('')}</div></div>
  ${typeof yolHomeCard==='function'?yolHomeCard():''}`}
 // ----- Dersler merkezi -----
@@ -1198,7 +1212,7 @@ function gmHomeTop(){const g=GMD();gmQuests();const td=gmToday(),L=gmQList(),lv=
 function gmProfile(){const g=GMD(),lv=gmLevel(S.xp||0),r=gmRank(lv),a=GMLV(lv),b=GMLV(lv+1),p=Math.round(((S.xp||0)-a)/(b-a)*100);
  const days=[...Array(7)].map((_,i)=>{const t=Date.now()-(6-i)*864e5;return [new Date(t).toLocaleDateString('tr-TR',{weekday:'short'}),g.d[gmDay(t)]||0]}),mx=Math.max(g.goal,...days.map(d=>d[1]));
  $('#main').insertAdjacentHTML('afterbegin',`<div class="card left gmprof"><div class="gmrow"><span class="gmav">${r[2]}</span><div><p class="big sm" style="margin:0">${g.name?esc(g.name):'Profilim'}</p><p class="ex" style="margin:2px 0">${r[1]} · Lv ${lv} · ${S.xp||0} XP</p></div></div><div class="tk" style="margin:8px 0 2px"><i style="width:${esc(p)}%"></i></div><p class="ex" style="margin:0">Sonraki seviyeye ${b-(S.xp||0)} XP</p>
- <div class="gmstat"><span>🔥 <b>${S.streak||0}</b> gün seri</span><span>⚡ En iyi kombo <b>${g.best}</b></span><span>🎯 Hedef <b>${Object.keys(g.gd).length}</b> gün</span></div>
+ <div class="gmstat"><span>🔥 <b>${seriVar()}</b> gün seri</span><span>⚡ En iyi kombo <b>${g.best}</b></span><span>🎯 Hedef <b>${Object.keys(g.gd).length}</b> gün</span></div>
  <p class="gal" style="margin:14px 0 6px">Son 7 gün</p><div class="gmweek">${days.map(d=>`<div><i style="height:${esc(Math.round(d[1]/mx*100))}%" class="${esc(d[1]>=g.goal?'ok':'')}"></i><small>${d[1]}</small><span>${d[0]}</span></div>`).join('')}</div>
  <label class="ex" for="gmgoal" style="display:block;margin-top:12px">Günlük hedef</label><select id="gmgoal">${[[20,'Rahat · 20 XP'],[50,'Normal · 50 XP'],[100,'Ciddi · 100 XP'],[150,'Yoğun · 150 XP']].map(([v,t])=>`<option value="${esc(v)}" ${g.goal===v?'selected':''}>${t}</option>`).join('')}</select>
  <label class="ex" style="display:block;margin-top:8px">Adın</label><input class="inp" id="gmname" value="${esc(g.name||'')}" placeholder="İstersen adını yaz" maxlength="24"></div>
@@ -2134,13 +2148,13 @@ function home(){if(!S.fdef){S.fdef=1;S.f=S.f||{};if(!S.f.l)S.f.l=S.lvl||'A1';sav
  const g=GMD();gmQuests();const td=gmToday(),lv=gmLevel(S.xp||0),r=gmRank(lv),QL2=gmQList(),L=S.lvl||'A1';
  $('#cnt').textContent='';
  $('#main').innerHTML=`<div class="card left gmtop"><div class="gmrow"><div class="gmring">${gmRing(td,g.goal)}<div><b>${td}</b><small>/ ${g.goal} XP</small></div></div><div class="gmsay">${MAVI}<p>${gmMavi()}</p></div></div>
- <div class="gmstat"><span>🔥 <b>${S.streak||0}</b> gün</span><span>${r[2]} <b>${r[1]}</b> · Lv ${lv}</span><span>🏅 <b>${Object.keys(g.bd).length}</b> rozet</span></div></div>
+ <div class="gmstat"><span>🔥 <b>${seriVar()}</b> gün</span><span>${r[2]} <b>${r[1]}</b> · Lv ${lv}</span><span>🏅 <b>${Object.keys(g.bd).length}</b> rozet</span></div></div>
  ${toparlaKart()}${planCard()}${gununKart()}
  <button class="scard" onclick="go('uniteler')"><span class="cv">📚</span><span class="sx"><small>Ünitelerim · ${L} seviyesi %${lvTotal(L)}</small><b>${(()=>{const u=unCur(L);return u?'Ünite '+u.n+' / '+unByL(L).length+': '+esc(u.tt):L})()}</b><small>Seviye özeti ve dilbilgisi haritası da burada</small></span></button>
  <details class="dset plmore"><summary class="ex">Bonus görevler ve kelime dersi ayarları</summary>
  <div class="gmq"><p class="gal" style="margin:10px 0 4px">Bonus görevler <small class="ex">her biri +20 XP</small></p>${QL2.map(q=>{const v=Math.min(q.n,gmQVal(q.t));return `<div class="gmqi ${esc(q.ok?'ok':'')}"><span>${q.ok?'✅':'⬜'}</span><span>${esc(q.d)}</span><small>${v}/${q.n}</small></div>`}).join('')}</div>
  <p class="gal" style="margin:12px 0 4px">Kelime dersi</p><p class="ex" style="margin:0">Kapsam: ${esc(lbl())}, günde ${S.dn||8} yeni kelime</p><label class="ex">Seviye</label><select id="fl"></select><label class="ex">Konu</label><select id="ft"></select><label class="ex">Haftalık hedef</label><select id="fhg">${[3,4,5,6,7].map(n=>`<option value="${esc(n)}">Haftada ${n} gün</option>`).join('')}</select><label class="ex">Günlük yeni kelime</label><select id="fn">${[5,8,10,15,20].map(n=>`<option value="${esc(n)}">${n}</option>`).join('')}</select><label class="ex">Tekrar sıklığı</label><select id="frr">${[[.85,'Daha az tekrar (%85 hatırlama)'],[.9,'Önerilen (%90 hatırlama)'],[.95,'Daha kalıcı, daha çok tekrar (%95)']].map(([v,t])=>`<option value="${esc(v)}">${t}</option>`).join('')}</select>${wHomeLine()}</details>
- <div class="kp">${(()=>{const [kn,kh]=kaliciHafta(),hg=S.hg||5,hd=haftaGun();return `<div><b>🔥 ${S.streak||0}</b><small>gün seri${S.dond!==haftaBas()?' · ❄️ 1 dondurma':''}</small></div><div><b>${hd} / ${hg}</b><small>bu hafta gün${hd>=hg?' ✓':''}</small></div><div><b>${kn}</b><small>kalıcı kelime${kh?` · bu hafta +${kh}`:''}</small></div>`})()}</div>`;
+ <div class="kp">${(()=>{const [kn,kh]=kaliciHafta(),hg=S.hg||5,hd=haftaGun();return `<div><b>🔥 ${seriVar()}</b><small>gün seri${S.dond!==haftaBas()?' · ❄️ 1 dondurma':''}</small></div><div><b>${hd} / ${hg}</b><small>bu hafta gün${hd>=hg?' ✓':''}</small></div><div><b>${kn}</b><small>kalıcı kelime${kh?` · bu hafta +${kh}`:''}</small></div>`})()}</div>`;
  if(!filt().length){S.f.t='';if(!filt().length)S.f.l=''}fopts();$('#fn').value=String(S.dn||8);
  const rf=()=>{S.ci=0;S.mp=0;rvAll=false;LS=null;save();home();const d=document.querySelector('.plmore');if(d)d.open=true};
  $('#fl').onchange=e=>{S.f.l=e.target.value;rf()};$('#ft').onchange=e=>{S.f.t=e.target.value;rf()};$('#fn').onchange=e=>{S.dn=+e.target.value;rf()};$('#fhg').value=String(S.hg||5);$('#fhg').onchange=e=>{S.hg=+e.target.value;rf()};if($('#frr')){$('#frr').value=String(S.rr||.9);$('#frr').onchange=e=>{S.rr=+e.target.value;rf()}}
@@ -2612,7 +2626,7 @@ function hedefCard(){const h=HD();$('#main').insertAdjacentHTML('beforeend',`<di
  const s=$('#hdw');s.value=h.w||'';s.onchange=()=>{h.w=s.value||null;save();$('#hdx').innerHTML=h.w==='yds'?hdExamForm():'';if(h.w==='yds')hdExamBind()};if(h.w==='yds')hdExamBind()}
 // --- İngilizce karnesi ---
 function krData(){const sp=Object.values((S.fn&&S.fn.s)||{}).reduce((a,x)=>a+Object.keys(x.sp||{}).length,0);
- return {name:GMD().name||'',lvl:(S.plc&&S.plc.l)||S.lvl||'A1',plc:S.plc||null,w:words.filter(learned).length,u:UNITS.filter(unTestDone).length,st:S.streak||0,sp,xp:S.xp||0,hd:hdLine()}}
+ return {name:GMD().name||'',lvl:(S.plc&&S.plc.l)||S.lvl||'A1',plc:S.plc||null,w:words.filter(learned).length,u:UNITS.filter(unTestDone).length,st:seriVar(),sp,xp:S.xp||0,hd:hdLine()}}
 function krDraw(cv,cb){const W=1080,H=1350,c=cv.getContext('2d'),d=krData(),F=(w,s)=>`${w} ${s}px "Baloo 2","Nunito",system-ui,sans-serif`,N=(w,s)=>`${w} ${s}px "Nunito",system-ui,sans-serif`;cv.width=W;cv.height=H;
  const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#fff7ef');gr.addColorStop(1,'#ffe1c7');c.fillStyle=gr;c.fillRect(0,0,W,H);
  c.fillStyle='rgba(46,139,255,.10)';c.beginPath();c.arc(980,120,220,0,7);c.fill();c.fillStyle='rgba(255,107,44,.10)';c.beginPath();c.arc(80,1240,260,0,7);c.fill();
